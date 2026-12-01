@@ -2,6 +2,14 @@
 
 这个公开仓库存放给 Gemini 和 Antigravity 使用的项目指令。
 
+## 中文播客口播稿
+
+把这条指令和你的题目、素材或初稿一起发给 Gemini：
+
+> 请读取 https://raw.githubusercontent.com/pianissix7mo/geminiskills/main/skills/chinese-podcast-narration/SKILL.md ，按这份指令写成中文播客口播稿。
+
+[查看口播稿 Skill](skills/chinese-podcast-narration/SKILL.md)
+
 ## 批量搜图
 
 上传单篇 ZIP，或一个包含多篇口播稿小 ZIP 的合集，然后把这条指令发给 Antigravity：
