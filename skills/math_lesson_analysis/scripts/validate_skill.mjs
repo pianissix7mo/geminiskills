@@ -176,7 +176,7 @@ runCheck('6. Sample report schema compliance & 60-minute length budget (1200–2
 
   // Filename recommendation & required sections
   assert.match(md, /建议保存文件名：`[^`]+_\d{4}-\d{2}-\d{2}_课堂分析\.md`/);
-  assert.ok(md.includes('My Drive/Math Student Analysis'), 'Sample report missing Google Drive archive destination');
+  assert.ok(md.includes('My Drive/Math Student Analysis/Evan'), 'Sample report missing student-specific Google Drive archive destination');
   const requiredSections = [
     '## 一、本课速览',
     '## 二、逐题诊断',
