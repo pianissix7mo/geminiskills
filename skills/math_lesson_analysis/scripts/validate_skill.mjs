@@ -183,8 +183,7 @@ runCheck('6. Sample report schema compliance & 60-minute length budget (1500–2
     '### 3.1 知识点掌握表',
     '### 3.2 八维数学能力评分',
     '## 四、学生综合诊断与下节课建议',
-    '## 五、教师教学反馈',
-    '## 六、数据完整性与分析局限',
+    '## 五、数据完整性与分析局限',
   ];
   for (const sec of requiredSections) {
     assert.ok(md.includes(sec), `Sample report missing section: ${sec}`);
@@ -211,10 +210,11 @@ runCheck('6. Sample report schema compliance & 60-minute length budget (1500–2
     assert.match(blk, /\[\d{2}:\d{2}:\d{2}/, `Q${idx + 1} missing HH:MM:SS original timestamp`);
   });
 
-  // Check teacher feedback includes timestamp + replacement move
-  const teacherSec = md.split('## 五、教师教学反馈')[1].split('## 六、')[0];
-  assert.match(teacherSec, /\[\d{2}:\d{2}:\d{2}\]/, 'Teacher feedback missing timestamp');
-  assert.ok(teacherSec.includes('可替换做法'), 'Teacher feedback missing concrete replacement move');
+  // The archived report must not include teacher-only coaching; the chat template retains it.
+  assert.ok(!md.includes('教师教学反馈') && !md.includes('可替换做法'), 'Teacher-only coaching leaked into student report');
+  const template = fs.readFileSync(path.join(skillDir, 'references/report_template.md'), 'utf8');
+  const chatSection = template.split('## 4. 聊天中的教师反馈（不归档）')[1];
+  assert.ok(chatSection && chatSection.includes('可替换做法') && chatSection.includes('[HH:MM:SS]'), 'Separate chat coaching template missing concrete evidence or replacement move');
 
   // Check analytical Chinese character budget for 60-minute class (1500 - 2500)
   const stats = measureSampleReport(md);
