@@ -7,7 +7,7 @@
  *  3. GitHub Raw URL manifest integrity (every referenced raw URL maps to a real repo file)
  *  4. Core taxonomy & rubric code coverage across references
  *  5. math-classroom technical compatibility coverage (cross-checked against local repo if present)
- *  6. Sample report schema compliance, analytical Chinese character budget (60-min: 1500-2500), and token stats
+ *  6. Sample report schema compliance, analytical Chinese character budget (60-min: 1200-2000), and token stats
  *  7. Scoring examples coverage & privacy/PII hygiene
  */
 import assert from 'node:assert/strict';
@@ -170,12 +170,13 @@ runCheck('5. math-classroom actual export compatibility & edge-case coverage', (
   return `${requiredSpecs.length} specs verified`;
 });
 
-runCheck('6. Sample report schema compliance & 60-minute length budget (1500–2500 analytical Chinese chars)', () => {
+runCheck('6. Sample report schema compliance & 60-minute length budget (1200–2000 analytical Chinese chars)', () => {
   const samplePath = path.join(skillDir, 'examples/sample_report.md');
   const md = fs.readFileSync(samplePath, 'utf8');
 
   // Filename recommendation & required sections
   assert.match(md, /建议保存文件名：`[^`]+_\d{4}-\d{2}-\d{2}_课堂分析\.md`/);
+  assert.ok(md.includes('My Drive/Math Student Analysis'), 'Sample report missing Google Drive archive destination');
   const requiredSections = [
     '## 一、本课速览',
     '## 二、逐题诊断',
@@ -216,11 +217,11 @@ runCheck('6. Sample report schema compliance & 60-minute length budget (1500–2
   const chatSection = template.split('## 4. 聊天中的教师反馈（不归档）')[1];
   assert.ok(chatSection && chatSection.includes('可替换做法') && chatSection.includes('[HH:MM:SS]'), 'Separate chat coaching template missing concrete evidence or replacement move');
 
-  // Check analytical Chinese character budget for 60-minute class (1500 - 2500)
+  // Check analytical Chinese character budget for 60-minute class (1200 - 2000)
   const stats = measureSampleReport(md);
   assert.ok(
-    stats.analyticalChineseChars >= 1500 && stats.analyticalChineseChars <= 2500,
-    `60-min sample report analytical Chinese chars = ${stats.analyticalChineseChars}, expected 1500–2500`
+    stats.analyticalChineseChars >= 1200 && stats.analyticalChineseChars <= 2000,
+    `60-min sample report analytical Chinese chars = ${stats.analyticalChineseChars}, expected 1200–2000`
   );
   return `${problemBlocks.length} problems, ${stats.analyticalChineseChars} analytical Chinese chars, ~${stats.estTokens} est. tokens`;
 });
