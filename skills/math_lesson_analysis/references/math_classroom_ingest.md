@@ -6,7 +6,7 @@
 
 ## 1. `math-classroom` 导出文件结构与输入组合
 
-`math-classroom` 将每位学生的录课归档至 `<Root>/<Student>/Recordings/`，并在 `<Root>/<Student>/Analysis/` 预留分析报告目录（本 Skill 的实际新报告默认保存至 Google Drive `My Drive/Math Student Analysis/<学生姓名>`；本地目录仅保留为 math-classroom 原有结构说明）。常见提交给 Gemini 的文件组合如下：
+`math-classroom` 将每位学生的录课归档至 `<Root>/<Student>/Recordings/`，并在 `<Root>/<Student>/Analysis/` 预留分析报告目录（本 Skill 的实际新报告默认保存至 Google Drive `My Drive/Teaching/Recordings/<学生姓名>/Analysis`；与 math-classroom 的学生 Analysis 目录一致，Windows 同步路径为 `G:\My Drive\Teaching\Recordings\<学生姓名>\Analysis`）。常见提交给 Gemini 的文件组合如下：
 
 | 输入类型 | 典型文件名 | 核心内容与用途 |
 |---|---|---|
