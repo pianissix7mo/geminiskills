@@ -10,7 +10,7 @@
 ### 阶段一：数据盘点与原始时间轴对齐
 - 按 `math_classroom_ingest.md` 盘点所有输入文件（MP4 分段数、`timemap`、`speakers`、`activity`、独立音轨、PDF/图片）。
 - 还原统一**原始课堂时间轴 `HH:MM:SS`**，读取总时长、师生发言时长与占比（若 `timemap`/`speakers` 有提供）、连接/静音异常事件。
-- 识别录课中**左侧边栏状态**（`Student writing: locked/enabled`、教师墨水色、PDF 文件名与页码、临时截图 `Return to PDF` 切换）。
+- 识别录课中**顶栏状态胶囊与自动隐藏边栏状态**（顶栏常驻 `Student writing: locked/allowed`、边栏滑出时的工具/墨水色、PDF 文件名与页码、临时截图 `Return to PDF` 及截图移动缩放）。
 
 ### 阶段二：全课题目清点与独立数学核验
 - 按时间顺序枚举本课涉及的**每一道数学题**（含主讲题、临时截图插入题、现场变式检验题；跨 `_part1`/`_part2` 的同一题合并计为一题；纯闲聊或纯定理介绍不编题号）。

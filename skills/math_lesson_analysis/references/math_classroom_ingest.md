@@ -6,16 +6,17 @@
 
 ## 1. `math-classroom` 导出文件结构与输入组合
 
-`math-classroom` 将每位学生的录课归档至 `<Root>/<Student>/Recordings/`，并在 `<Root>/<Student>/Analysis/` 预留分析报告目录（本 Skill 的实际新报告默认保存至 Google Drive `My Drive/Teaching/Recordings/<学生姓名>/Analysis`；与 math-classroom 的学生 Analysis 目录一致，Windows 同步路径为 `G:\My Drive\Teaching\Recordings\<学生姓名>\Analysis`）。常见提交给 Gemini 的文件组合如下：
+`math-classroom` 仅在本地归档录课，默认路径为 `<Root>/<Student>/Recordings/`（例如 `E:\math-classroom\data\<Student>\Recordings\`），目录内直接保存**单个完整课程 ZIP**（原始素材保留在 `_raw/`，本地不生成 `Analysis/` 且不同步至 Google Drive）。教师手动将本地完整 ZIP 上传至 Gemini；Google Drive（`My Drive/Teaching/Recordings/<学生姓名>/Analysis`）仅由 Gemini 用于归档最终学情分析 Markdown 报告。常见输入组合如下：
 
 | 输入类型 | 典型文件名 | 核心内容与用途 |
 |---|---|---|
-| **标准导出视频（推荐）** | `<Student>_YYYY-MM-DD.mp4`<br>或 `_part1.mp4`, `_part2.mp4`…<br>（同日多节带 `_2`, `_3`） | H.264 (`yuv420p`) + 单声道 AAC，**1 FPS**。活跃语音与板书变化为 **1x**；静默且画面静止 **> 5 秒** 的片段被 **10x 加速**（静音）。若本地 FFmpeg 支持 `libass`，画面右下角含半透明黑底白字原始时间戳与当前说话人角标。 |
-| **时间映射表（强烈推荐）** | `<Student>_YYYY-MM-DD_timemap.txt`<br>及/或 `*_timemap.json` | 精确映射压缩视频时间 `[compressedStart - compressedEnd]` ↔ 原始课堂时间 `[originalStart - originalEnd]`，单列所有 `10x` 静默思考片段，末尾附原始时间轴 `Speaker Summary`。 |
-| **说话人日志（可选）** | `_raw/<stamp>_<lesson>/speakers.txt`<br>及/或 `speakers.json` | 统一 AudioContext 时钟 `t=00:00:00` 下的 VAD 逐段发言时间线、发言占比、发言轮次、师生进出/重连/静音事件（`participant-join/leave/reconnect`、`teacher-muted/unmuted`、`reassignedSlot`）与 `warnings`。 |
-| **视觉活动日志（可选）** | `_raw/<stamp>_<lesson>/activity.json` | 记录 `board-action`（明确板书操作）与 `frame-diff`（画布像素变化）时间戳。 |
-| **独立音轨与原始视频（可选/兜底）** | `_raw/.../lesson.webm`（未压缩 1 FPS）<br>`teacher.webm`, `student-1.webm`… | 未做 10x 加速的原始录课及分人独立单声道音轨；用于 FFmpeg 未导出时的兜底分析，或解决语音严重重叠时的身份核验。 |
-| **补充材料（可选）** | 题目 PDF / 截图 / 课后文字说明 / ZIP 包 | 若用户上传 ZIP，先识别包内所有文件并按上表归类；补充 PDF/截图优先用于核对低清画面中的题干原文。 |
+| **完整录课 ZIP 包（标准默认输入）** | `<Student>_YYYY-MM-DD.zip`<br>（同日多节带 `_2`, `_3`） | 打包本课全部分段 MP4、`timemap.txt/.json`、`speakers.txt/.json`、`activity.json`、师生独立音轨及 `README.txt`；先解压/盘点包内所有文件再按以下类别解析。 |
+| **导出视频（包内核心）** | `<Student>_YYYY-MM-DD.mp4`<br>或 `_part1.mp4`, `_part2.mp4`… | H.264 (`yuv420p`) + 单声道 AAC，**1 FPS**，单段严格 `<=60` 分钟。活跃语音与板书变化为 **1x**；静默且静止 **>5 秒** 为 **10x 加速**（静音）。支持 `libass` 时右下角含原始时钟与说话人角标。 |
+| **时间映射表** | `timemap.txt` / `timemap.json`<br>（或 `*_timemap.txt` / `*_timemap.json`） | 精确映射压缩时间 ↔ 原始课堂时间，单列所有 `10x` 静默段，末尾附 `Speaker Summary`。 |
+| **说话人日志** | `speakers.txt` / `speakers.json` | 统一时钟 `t=00:00:00` 下的 VAD 发言时间线、占比、轮次、进出/重连/静音事件与 `warnings`。 |
+| **视觉活动日志** | `activity.json` | 记录 `board-action`（板书操作）与 `frame-diff`（画布变化）原始时间戳。 |
+| **独立音轨与原始视频** | `teacher.webm`, `student-1.webm`…<br>兜底：`_raw/.../lesson.webm` | 分人独立单声道音轨（含在 ZIP 中，用于重叠语音身份核验）；`_raw/.../lesson.webm` 为未压缩 1 FPS 原始视频，用于兜底分析。 |
+| **补充材料（可选）** | 题目 PDF / 截图 / 课后说明 | 用于核对低清画面中的题干原文与图形细节。 |
 
 ---
 
@@ -24,7 +25,7 @@
 **硬性规则：报告中所有时间戳、解题耗时、阶段耗时、思考停顿与等待时间，一律使用原始课堂时间 `HH:MM:SS`（例如 `00:24:15` 或 `01:12:08`），绝不直接使用压缩 MP4 的播放器进度条时间。**
 
 ### 2.1 时间源优先级
-1. **第一优先**：`*_timemap.json` / `*_timemap.txt`（最精确，直接给出每个 `1x` 与 `10x` 片段的原始起止秒数）。
+1. **第一优先**：`timemap.json` / `timemap.txt`（最精确，直接给出每个 `1x` 与 `10x` 片段的原始起止秒数）。
 2. **第二优先**：视频右下角 ASS 叠字角标：
    - `1x` 活跃段格式：`HH:MM:SS  |  Teacher`、`HH:MM:SS  |  <Student>`、`HH:MM:SS  |  Teacher + <Student>` 或 `HH:MM:SS  |  Quiet`。
    - `10x` 压缩段格式：`HH:MM:SS-HH:MM:SS (10x)  |  Quiet`。
@@ -39,7 +40,7 @@
 - **1x 静默段**：说明无语音但白板持续变化，通常代表**静默板书书写/画图/翻页**。
 
 ### 2.3 长课多分段（`_part1.mp4`, `_part2.mp4`…）跨段衔接
-- `math-classroom` 每 60 分钟原始时长切一窗，每段压缩目标 `<= 55` 分钟（不可压缩时会进一步切分，绝不删减内容）。
+- `math-classroom` 严格保证**单个导出 MP4 不超过 60 分钟**：超过 60 分钟时自动分段（1–2 小时课一般生成 `_part1.mp4`、`_part2.mp4` 两段，更长课程生成更多段），全部分段打包在同一个课程 ZIP 中，绝不删减、重复或降低音画质量。
 - 每个分段 MP4 的视频内进度都会归零，但**原始时间戳连续递增**（如 Part 1 `00:00:00–01:00:00`，Part 2 `01:00:00–02:00:00`）。
 - **跨段连续题目合并规则**：若某道题在 Part 1 末尾开始、在 Part 2 开头继续，**必须合并为同一道题 `Qk`**，时间区间写为 `[00:55:20–01:07:45]`，严禁拆成两道假题。
 
@@ -55,15 +56,15 @@
 3. **小班课（2–3 名学生）核验**：`math-classroom` 最多支持 3 名学生（`student-1..3`），角标按录课弹窗录入顺序绑定槽位。若视频/日志出现多名学生，先确认本次报告目标学生（以文件名 `<Student>_YYYY-MM-DD` 或用户指定为准），并核验人声特征与姓名呼称是否一致；若槽位与实际发言人不匹配，须在“数据局限”中明确标注并按真实声音分析。
 
 ### 3.2 白板画面与书写归属识别（基于教师视角 UI 证据）
-录课捕获的是**教师端浏览器标签页**，界面本身携带极高价值的客观归属线索：
+录课捕获的是**教师端浏览器标签页**，界面本身携带高价值归属线索：
 
 | 界面位置 | 可观测元素 | 诊断含义 |
 |---|---|---|
-| **左侧边栏 `CLASSROOM`** | `Student writing: locked` vs `Student writing: enabled`（或解锁状态） | **最强归属铁证**：显示 `locked` 时，服务器强制禁止学生写入/擦除，**画面上 100% 的新增笔迹均来自教师**。 |
-| **左侧边栏 `TOOLS` / `INK`** | 当前高亮工具（`Pen/Select/Line/Rectangle/Ellipse/Erase/Text`）与高亮墨水色块（藏青 `#172b46`、蓝 `#2563eb`、红 `#d93f46`、绿 `#168b74`、紫 `#8f5cb6`） | 仅反映**教师**当前所选工具与颜色。学生只能使用 `Pen/Line/Rect/Ellipse/Erase`，**不能**使用 `Select`（青色虚线框 `#56a7b1`）、`Text`、`Clear page`、`Upload PDF` 或翻页。 |
-| **笔迹颜色与同步特征** | 新增笔迹颜色 ≠ 教师边栏当前选中颜色，或教师未切换工具却出现手写同步流，且与学生口述同步 | 强指向**学生书写**（注：学生默认颜色也为 `#172b46`，同色时须综合 `Student writing` 解锁状态、字迹风格、语音同步及擦除权限综合判断）。 |
-| **画布底栏 `board-footer`** | `Page X / Y`、缩放比 `100%–300%`、文件名（如 `2024_Euclid.pdf` / `Blank whiteboard`） | 用于追踪题目切换、识别教材/竞赛来源（如 PDF 文件名）、判断放大看细节行为。 |
-| **临时截图工作区** | 出现 `↩ Return to PDF` 按钮 | 表示教师用 `Ctrl+V` 粘贴了临时截图作单独草稿/插入题，原 PDF 与板书被快照保留，点击 `Return to PDF` 后恢复。**切勿将切换临时截图误判为“擦掉原题”或“新开无关课程”**；若中途插讲一道铺垫题后返回原题，须分别记录两题及原题的断点时间区间（如 `00:18:00–00:23:10, 00:29:40–00:35:00`）。 |
+| **顶栏状态胶囊与自动隐藏边栏** | 顶栏常驻 `Student writing: locked` vs `Student writing: allowed`；左侧边栏默认自动隐藏，仅鼠标移至最左边缘时浮层滑出 | **最强归属铁证**：显示 `locked` 时服务器强制禁止学生写入/擦除，**画面 100% 新增笔迹均属教师**。边栏自动隐藏后画面占满屏宽，切勿因未见侧边栏而误判。 |
+| **边栏 `TOOLS` / `INK`（滑出时可见）** | `Pen/Large Erase/Line/Rectangle/Ellipse/Erase/Text/Clear page` 与墨水色块（藏青 `#172b46`、蓝、红、绿、紫） | 仅反映**教师**当前工具与颜色（`Select` 已移除并替换为 5× 直径圆环预览的 `Large Erase`）。学生可用 `Pen/Line/Rect/Ellipse/Erase/Large Erase`（仅擦除本人笔迹），**不能**使用 `Text`、`Clear page`、翻页或拖动缩放截图。 |
+| **笔迹颜色与同步特征** | 新增笔迹颜色 ≠ 教师所选颜色，或与学生口述同步流式出现 | 强指向**学生书写**（同默认色 `#172b46` 时综合解锁状态、字迹、语音与擦除范围判定）。 |
+| **画布底栏 `board-footer`** | `Page X / Y`、缩放比 `50%–300%`、文件名（自动裁去 PDF 无效白边但保留页脚与图形） | 用于追踪题目切换、识别教材/竞赛来源；`Clear page` 无弹窗即时清屏且可 `Ctrl+Z` 瞬时恢复，若板书消失 1–2s 又复现属误点撤销而非重写。 |
+| **临时截图工作区与图片变换** | 出现 `↩ Return to PDF` 按钮及截图边框/顶部 `Move` 柄与四角缩放点 | `Ctrl+V` 粘贴的临时截图可拖动、等比缩放且直接在图上书写，原 PDF 与板书快照保留并在点击 `Return to PDF` 后恢复。**切勿将拖动/缩放截图或切入临时截图误判为“擦掉原题”或“新开无关课程”**；中途插讲铺垫题后返回原题须分段记录原始时间区间。 |
 
 **不确定性兜底**：若 `Student writing` 已解锁、师生使用相同墨水色且几乎静默同屏书写，无法可靠区分某笔归属时，必须标注 `[板书归属待确认]`，严禁硬猜。
 
