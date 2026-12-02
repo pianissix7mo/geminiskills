@@ -6,7 +6,7 @@
 
 ## 1. `math-classroom` 导出文件结构与输入组合
 
-`math-classroom` 仅在本地归档录课，默认路径为 `<Root>/<Student>/Recordings/`（例如 `E:\math-classroom\data\<Student>\Recordings\`），目录内直接保存**单个完整课程 ZIP**（原始素材保留在 `_raw/`，本地不生成 `Analysis/` 且不同步至 Google Drive）。教师手动将本地完整 ZIP 上传至 Gemini；Google Drive（`My Drive/Teaching/Recordings/<学生姓名>/Analysis`）仅由 Gemini 用于归档最终学情分析 Markdown 报告。常见输入组合如下：
+`math-classroom` 仅在本地归档录课，默认路径为 `<Root>/<Student>/Recordings/`（例如 `E:\math-classroom\data\<Student>\Recordings\`），目录内直接保存**单个完整课程 ZIP**（原始素材保留在 `_raw/`，本地不生成 `Analysis/` 且不同步至 Google Drive）。教师手动将本地完整 ZIP 上传至 Gemini；Gemini 交付本地可下载的学情 Markdown 文件及教学 Google Drive 同名副本（`My Drive/Math Student Analysis/<学生姓名>`）。常见输入组合如下：
 
 | 输入类型 | 典型文件名 | 核心内容与用途 |
 |---|---|---|
