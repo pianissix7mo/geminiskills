@@ -3,13 +3,13 @@ name: chinese-podcast-narration
 description: 根据用户给的题目、素材或初稿，创作、润色或审读中文单人播客口播稿。适用于按 Slide 配音、去 AI 腔、保留作者口吻和 Fish Audio 语气标签的任务。
 ---
 
-# 中文播客口播稿
+# 中文播客口播稿 V1.0
 
 ## 接到稿件时
 
 用户给题目，直接写这一期。给资料，先理清里面的人、事、时间和关系，再决定从哪里讲起。给初稿，先读完整篇，听出作者原来的口气，再动笔。题材、切入角度、节奏、情绪和收尾方式都可以随素材变化。用户指定页数、顺序或用途时照办，其余自行安排。
 
-每个 Slide 的朗读正文写 **140–200 个汉字**，标题和 Fish 标签另列。先把想讲的内容想清楚，再在自然停顿处切页。
+每个 Slide 的朗读正文写 **140–200 个汉字**，标题和 Fish 标签不计入字数。先把想讲的内容想清楚，再在自然停顿处切页。
 
 ## 单人播客的听感
 
@@ -63,19 +63,15 @@ Slide 用来切画面、分段配音。听众听到的是同一期节目。先�
 
 ## Fish Audio 与朗读
 
-每页标题后另起一行，放一个符合本页语气的英文小写方括号标签。普通讲述可以连续使用同一语气。故事本身已经有情绪时，配音可以克制些。句中确有停顿、转念或语气变化时再加指令。不要把中文舞台说明、剪辑备注和给模型的提示塞进口播正文。以下是原 Skill 的完整常用标签，按听感选用：
+使用 Fish Audio S3 Pro Free（`s3-pro-free`）写新稿或改未冻结稿时，每个 Slide 正文至少放一个英文自然语言指令，通常 1–3 个。沿用半角方括号；EXE 的标签识别、字幕清理和完整性校验依赖这个格式，不用尖括号。段首指令可以定下本页口气，段中指令紧贴真正发生语气变化的那句话。
 
-- **基础叙述与判断：** `[confident]`、`[curious]`、`[doubtful]`、`[excited]`、`[worried]`、`[emphasis]`、`[serious]`、`[calm]`、`[neutral]`、`[analytical]`、`[explanatory]`、`[conversational]`、`[narrator]`、`[thoughtful]`、`[reflective]`、`[relaxed]`、`[friendly]`。
-- **情绪与反应：** `[surprised]`、`[shocked]`、`[happy]`、`[sad]`、`[angry]`、`[satisfied]`、`[delighted]`、`[scared]`、`[upset]`、`[frustrated]`、`[empathetic]`、`[moved]`、`[proud]`、`[grateful]`、`[sarcastic]`、`[anxious]`、`[uncertain]`、`[confused]`、`[disappointed]`、`[regretful]`、`[hopeful]`、`[optimistic]`、`[pessimistic]`、`[nostalgic]`、`[sympathetic]`、`[compassionate]`、`[determined]`、`[resigned]`、`[relieved]`、`[mysterious]`、`[enthusiastic]`、`[encouraging]`、`[urgent]`。
-- **语速、音量与停顿：** `[soft tone]`、`[soft voice]`、`[low voice]`、`[whispering]`、`[speaking slowly]`、`[speaking quickly]`、`[pause]`、`[short pause]`、`[long pause]`、`[break]`、`[long-break]`。
-- **自然反应与呼吸：** `[sigh]`、`[sighing]`、`[chuckle]`、`[chuckling]`、`[laughing]`、`[inhale]`、`[exhale]`、`[gasp]`、`[gasping]`、`[clear throat]`、`[clears throat]`。
-- **历史人物与播客叙事：** `[warm]`、`[dramatic]`、`[amused]`、`[sincere]`、`[ironic]`、`[solemn]`、`[skeptical]`、`[firm]`、`[wistful]`、`[fearful]`、`[tender]`、`[tense]`、`[somber]`、`[quiet]`、`[awed]`、`[wry]`、`[gentle]`、`[melancholic]`、`[bittersweet]`、`[intense]`、`[dry]`、`[hesitant]`、`[playful]`、`[passionate]`。
+像给同一位播客主持人提朗读建议一样写标签。通常用 2–5 个英文单词说清情绪、语速或讲述方式，按表达需要调整长度，单词也可以。人物刚登场时可用 `[calm, engaging storytelling]`，转到他不得不做决定的一刻，可用 `[building tension, deliberate pacing]`。灾难叙述可用 `[somber, restrained]`，回望人物一生可用 `[reflective, warm, unhurried]`。按段落另拟指令，示例不限制用词。事实本身足够沉重时，让声音平稳下来，避免煽情、夸张和频繁换调。中文舞台说明和剪辑备注留在稿外。
 
 数字、单位、日期和外文型号要经得起只听一遍。关键精度要保留；精确型号确实决定比较结果时，第一次交代清楚，后面沿用好懂的简称。用中文能顺口讲明白的地方，不必来回拼读字母、股票代码或版本号。
 
 ## 交稿
 
-交稿前，确认已经实际完成上述联网核实，并将关键来源与未核实事项在稿外简明列出。遮住 Slide 标题，把各段正文接起来读一遍。听众能不能顺着听出谁做了什么、为什么值得讲？检查容易读错的名称，扫一遍防御性句式，确认每一页读起来自然、事实和作者意思都准确。能删掉却不损失任何信息、语气或节奏的句子，再考虑删。
+交稿前，确认已经实际完成上述联网核实，并将关键来源与未核实事项在稿外简明列出。逐页检查正文有英文方括号指令，段中变化落在对应词句前。连读相邻页，检查标签堆叠、机械换调或整期重复同一条指令。遮住 Slide 标题，把各段正文接起来读一遍。听众能不能顺着听出谁做了什么、为什么值得讲？检查容易读错的名称，扫一遍防御性句式，确认每一页读起来自然、事实和作者意思都准确。能删掉却不损失任何信息、语气或节奏的句子，再考虑删。
 
 交付成稿时，把完整节目放在同一个纯文本代码块里，第一行写节目标题，接着逐页写。开场写进 Slide 1。只把听众应该听见的话写进正文。示意格式如下：
 
@@ -83,10 +79,10 @@ Slide 用来切画面、分段配音。听众听到的是同一期节目。先�
 节目标题
 
 Slide 1｜本页短标题
-[conversational]
+[intrigued, conversational]
 这一页的口播正文。
 
 Slide 2｜本页短标题
-[thoughtful]
-自然承接上一页的口播正文。
+[calm, engaging storytelling]
+自然承接上一页的讲述。[reflective, warm, unhurried]在这里转入回望。
 ```
