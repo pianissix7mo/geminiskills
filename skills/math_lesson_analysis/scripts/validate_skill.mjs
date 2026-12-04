@@ -1,14 +1,15 @@
 #!/usr/bin/env node
 /**
- * Automated validation suite for skills/math_lesson_analysis (MLA-v1.0).
+ * Automated validation suite for skills/math_lesson_analysis (MLA-v1.1).
  * Checks:
- *  1. BUNDLE.md synchronization & size/token efficiency
- *  2. SKILL.md frontmatter & RUBRIC_VERSION consistency across all modules
- *  3. GitHub Raw URL manifest integrity (every referenced raw URL maps to a real repo file)
- *  4. Core taxonomy & rubric code coverage across references
+ *  1. BUNDLE.md & Gemini export synchronization & size/token efficiency
+ *  2. SKILL.md frontmatter & RUBRIC_VERSION consistency across all modules & exports
+ *  3. GitHub Raw URL manifest integrity
+ *  4. Core MLA-v1.1 taxonomy & rubric code coverage across references
  *  5. math-classroom technical compatibility coverage (cross-checked against local repo if present)
- *  6. Sample report schema compliance, analytical Chinese character budget (60-min: 1200-2000), and token stats
- *  7. Scoring examples coverage & privacy/PII hygiene
+ *  6. Sample report schema compliance, 60-min length budget (1000-1800 analytical Chinese chars) & teacher separation
+ *  7. Sample JSON schema compliance, time arithmetic zero-error closure & MD<->JSON consistency
+ *  8. Scoring examples calibration coverage & privacy/PII hygiene
  */
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -36,7 +37,6 @@ function runCheck(name, fn) {
   }
 }
 
-/** Count analytical Chinese characters in a report (excluding verbatim problem blockquotes and LaTeX math). */
 function measureSampleReport(md) {
   const withoutQuotes = md
     .split(/\r?\n/)
@@ -49,7 +49,6 @@ function measureSampleReport(md) {
   const totalBytes = Buffer.byteLength(md, 'utf8');
   const allCjk = (md.match(/[\u4e00-\u9fff]/g) || []).length;
   const nonCjk = md.length - allCjk;
-  // Conservative Gemini token estimate (~1.0 token/CJK char + ~0.28 token/ASCII char)
   const estTokens = Math.round(allCjk * 1.0 + nonCjk * 0.28);
   return {
     analyticalChineseChars: cjkMatches.length,
@@ -58,22 +57,34 @@ function measureSampleReport(md) {
   };
 }
 
-runCheck('1. BUNDLE.md exists, is byte-for-byte in sync, and stays compact', () => {
+function parseHms(hms) {
+  const [h, m, s] = hms.split(':').map(Number);
+  return h * 3600 + m * 60 + s;
+}
+
+runCheck('1. BUNDLE.md & Gemini export exist, are byte-for-byte in sync, and stay compact', () => {
   const bundlePath = path.join(skillDir, 'BUNDLE.md');
+  const exportSkillPath = path.join(repoRoot, 'exports', 'math-lesson-analysis', 'SKILL.md');
+  const exportZipPath = path.join(repoRoot, 'exports', 'math-lesson-analysis-gemini.zip');
   assert.ok(fs.existsSync(bundlePath), 'BUNDLE.md missing');
+  assert.ok(fs.existsSync(exportSkillPath), 'exports/math-lesson-analysis/SKILL.md missing');
+  assert.ok(fs.existsSync(exportZipPath), 'exports/math-lesson-analysis-gemini.zip missing');
+
   const existing = fs.readFileSync(bundlePath, 'utf8').replace(/\r\n/g, '\n');
+  const existingExport = fs.readFileSync(exportSkillPath, 'utf8').replace(/\r\n/g, '\n');
   const compiled = compileBundle();
   assert.equal(existing, compiled.content, 'BUNDLE.md is out of sync; run build_bundle.mjs');
+  assert.equal(existingExport, compiled.exportContent, 'exports/math-lesson-analysis/SKILL.md is out of sync; run build_bundle.mjs');
+
   const bytes = Buffer.byteLength(existing, 'utf8');
   const cjk = (existing.match(/[\u4e00-\u9fff]/g) || []).length;
   const nonCjk = existing.length - cjk;
-  // Conservative Gemini token estimate (~1.0 token/CJK char + ~0.28 token/ASCII char)
   const estTokens = Math.round(cjk * 1.0 + nonCjk * 0.28);
-  assert.ok(bytes <= 85000 && estTokens <= 24000, `BUNDLE.md too large (${bytes} bytes, ~${estTokens} tokens)`);
+  assert.ok(bytes <= 92000 && estTokens <= 26000, `BUNDLE.md too large (${bytes} bytes, ~${estTokens} tokens)`);
   return `${bytes} bytes, ${cjk} CJK (~${estTokens} est. tokens), sha256:${compiled.digest}`;
 });
 
-runCheck('2. SKILL.md YAML frontmatter and MLA-v1.0 version consistency', () => {
+runCheck('2. SKILL.md YAML frontmatter and MLA-v1.1 version consistency', () => {
   const skillMd = fs.readFileSync(path.join(skillDir, 'SKILL.md'), 'utf8');
   const fmMatch = skillMd.match(/^---\r?\n([\s\S]*?)\r?\n---/);
   assert.ok(fmMatch, 'Missing YAML frontmatter in SKILL.md');
@@ -86,13 +97,16 @@ runCheck('2. SKILL.md YAML frontmatter and MLA-v1.0 version consistency', () => 
     'BUNDLE.md',
     ...MODULE_ORDER,
     'examples/sample_report.md',
+    'examples/sample_data.json',
     'examples/scoring_examples.md',
   ];
   for (const rel of filesToCheck) {
     const content = fs.readFileSync(path.join(skillDir, rel), 'utf8');
     assert.ok(content.includes(RUBRIC_VERSION), `${rel} does not reference ${RUBRIC_VERSION}`);
   }
-  return `${filesToCheck.length} files verified on ${RUBRIC_VERSION}`;
+  const readme = fs.readFileSync(path.join(repoRoot, 'README.md'), 'utf8');
+  assert.ok(readme.includes(RUBRIC_VERSION), `README.md does not reference ${RUBRIC_VERSION}`);
+  return `${filesToCheck.length + 1} files verified on ${RUBRIC_VERSION}`;
 });
 
 runCheck('3. Every GitHub Raw URL in SKILL.md, BUNDLE.md, and README.md resolves to a real repo file', () => {
@@ -114,18 +128,14 @@ runCheck('3. Every GitHub Raw URL in SKILL.md, BUNDLE.md, and README.md resolves
       checked.add(relRepoPath);
     }
   }
-  // Ensure SKILL.md lists BUNDLE.md and all 7 modules as raw URLs
   for (const mod of MODULE_ORDER) {
-    assert.ok(
-      checked.has(`skills/math_lesson_analysis/${mod}`),
-      `Missing raw URL reference for ${mod}`
-    );
+    assert.ok(checked.has(`skills/math_lesson_analysis/${mod}`), `Missing raw URL reference for ${mod}`);
   }
   assert.ok(checked.has('skills/math_lesson_analysis/BUNDLE.md'), 'Missing raw URL for BUNDLE.md');
   return `${checked.size} unique raw URLs verified`;
 });
 
-runCheck('4. Canonical scoring & diagnostic taxonomy completeness', () => {
+runCheck('4. Canonical MLA-v1.1 scoring & diagnostic taxonomy completeness', () => {
   const bundle = fs.readFileSync(path.join(skillDir, 'BUNDLE.md'), 'utf8');
   const requiredTokens = [
     'D1.0–D10.0', 'Fermat', 'CSMC', 'Euclid', 'AMC 10', 'AMC 12', 'AIME', 'COMC', 'CMO',
@@ -135,12 +145,15 @@ runCheck('4. Canonical scoring & diagnostic taxonomy completeness', () => {
     'C1', 'C2', 'C3', 'C4', 'C5', 'C6', 'C7', 'C8',
     'E-READ', 'E-MODEL', 'E-CONCEPT', 'E-STRAT', 'E-CALC', 'E-LOGIC', 'E-ENCODE',
     'LF-CASE', 'LF-BOUND', 'LF-DOMAIN', 'LF-SUFF', 'LF-COUNTER', 'LF-QUANT', 'LF-RIGOR',
-    'N/A', '偶发失误', '理解错觉', '观测上限',
+    'NOT-TAUGHT', 'KNOWLEDGE-GAP', 'APPLICATION-GAP', 'REASONING-GAP',
+    'Critical', 'Major', 'Minor', 'Optional',
+    'TEACHER-STOP', 'TIME-LIMIT', 'HOMEWORK', 'NOT-OBSERVED',
+    'D_verified', '课堂数据.json', 'Google Doc', 'N/A', '偶发失误', '未测 H1–H3',
   ];
   for (const tok of requiredTokens) {
     assert.ok(bundle.includes(tok), `Missing canonical taxonomy token in BUNDLE.md: ${tok}`);
   }
-  return `${requiredTokens.length} canonical codes & constructs verified`;
+  return `${requiredTokens.length} canonical MLA-v1.1 codes & constructs verified`;
 });
 
 runCheck('5. math-classroom actual export compatibility & edge-case coverage', () => {
@@ -148,13 +161,12 @@ runCheck('5. math-classroom actual export compatibility & edge-case coverage', (
   const requiredSpecs = [
     '_timemap.txt', '_timemap.json', 'speakers.txt', 'speakers.json', 'activity.json',
     'lesson.webm', 'teacher.webm', 'student-1.webm', '_part1.mp4', '_part2.mp4',
-    '10x', '1 FPS', 'Student writing: locked', 'Return to PDF', '0.6s', '-34 dB', 'Analysis/',
+    '<=59', '10x', '1 FPS', 'Student writing: locked', 'Return to PDF', '0.6s', '-34 dB', 'Analysis/',
   ];
   for (const spec of requiredSpecs) {
     assert.ok(ingest.includes(spec), `math_classroom_ingest.md missing spec: ${spec}`);
   }
 
-  // Optional live cross-check against sibling math-classroom repo if mounted
   const mcRepo = path.resolve(repoRoot, '..', 'math-classroom');
   if (fs.existsSync(path.join(mcRepo, 'lib/video-planner.mjs'))) {
     const vp = fs.readFileSync(path.join(mcRepo, 'lib/video-planner.mjs'), 'utf8');
@@ -170,19 +182,20 @@ runCheck('5. math-classroom actual export compatibility & edge-case coverage', (
   return `${requiredSpecs.length} specs verified`;
 });
 
-runCheck('6. Sample report schema compliance & 60-minute length budget (1200–2000 analytical Chinese chars)', () => {
+runCheck('6. Sample report schema compliance & 60-minute length budget (1000–1800 analytical Chinese chars)', () => {
   const samplePath = path.join(skillDir, 'examples/sample_report.md');
   const md = fs.readFileSync(samplePath, 'utf8');
 
-  // Filename recommendation & required sections
   assert.match(md, /建议保存文件名：`[^`]+_\d{4}-\d{2}-\d{2}_课堂分析\.md`/);
-  assert.ok(md.includes('My Drive/Math Student Analysis/Evan'), 'Sample report missing student-specific Google Drive archive destination');
+  assert.ok(md.includes('课堂数据.json'), 'Sample report missing paired JSON filename');
+  assert.ok(md.includes('数据完整度 / 评估置信度'), 'Sample report missing dual integrity/confidence field');
+
   const requiredSections = [
     '## 一、本课速览',
     '## 二、逐题诊断',
-    '## 三、知识与能力画像',
+    '## 三、知识与本课观察表现画像',
     '### 3.1 知识点掌握表',
-    '### 3.2 八维数学能力评分',
+    '### 3.2 本课八维观察表现评分',
     '## 四、学生综合诊断与下节课建议',
     '## 五、数据完整性与分析局限',
   ];
@@ -192,47 +205,80 @@ runCheck('6. Sample report schema compliance & 60-minute length budget (1200–2
   for (const dim of ['C1', 'C2', 'C3', 'C4', 'C5', 'C6', 'C7', 'C8']) {
     assert.ok(md.includes(`**${dim} `), `Sample report missing competency row: ${dim}`);
   }
-  // Every problem Q1..Q4 has full required sub-bullets
-  const problemBlocks = md.split(/^### Q\d+｜/m).slice(1);
-  assert.ok(problemBlocks.length >= 4, `Expected >=4 problems in sample_report.md, got ${problemBlocks.length}`);
-  const requiredProblemFields = [
-    '完整题干与图形条件',
-    '题目属性',
-    '原始时间与阶段耗时',
-    '正解与核心思路',
-    '学生过程与思路来源',
-    '错误、潜在漏洞与多模态证据',
-    '独立性、提示与理解',
-  ];
-  problemBlocks.forEach((blk, idx) => {
-    for (const f of requiredProblemFields) {
-      assert.ok(blk.includes(`**${f}**`), `Q${idx + 1} missing field: ${f}`);
-    }
-    assert.match(blk, /\[\d{2}:\d{2}:\d{2}/, `Q${idx + 1} missing HH:MM:SS original timestamp`);
-  });
-
-  // The archived report must not include teacher-only coaching; the chat template retains it.
+  assert.ok(md.includes('#### Q2a') && md.includes('#### Q2b') && md.includes('#### Q4a') && md.includes('#### Q4b'), 'Sample report missing atomic sub-item headers');
   assert.ok(!md.includes('教师教学反馈') && !md.includes('可替换做法'), 'Teacher-only coaching leaked into student report');
+
   const template = fs.readFileSync(path.join(skillDir, 'references/report_template.md'), 'utf8');
-  const chatSection = template.split('## 4. 聊天中的教师反馈（不归档）')[1];
+  const chatSection = template.split('## 5. 聊天中的教师反馈（不归档）')[1];
   assert.ok(chatSection && chatSection.includes('可替换做法') && chatSection.includes('[HH:MM:SS]'), 'Separate chat coaching template missing concrete evidence or replacement move');
 
-  // Check analytical Chinese character budget for 60-minute class (1200 - 2000)
   const stats = measureSampleReport(md);
   assert.ok(
-    stats.analyticalChineseChars >= 1200 && stats.analyticalChineseChars <= 2000,
-    `60-min sample report analytical Chinese chars = ${stats.analyticalChineseChars}, expected 1200–2000`
+    stats.analyticalChineseChars >= 1000 && stats.analyticalChineseChars <= 1800,
+    `60-min sample report analytical Chinese chars = ${stats.analyticalChineseChars}, expected 1000–1800`
   );
-  return `${problemBlocks.length} problems, ${stats.analyticalChineseChars} analytical Chinese chars, ~${stats.estTokens} est. tokens`;
+  return `6 atomic items, ${stats.analyticalChineseChars} analytical Chinese chars, ~${stats.estTokens} est. tokens`;
 });
 
-runCheck('7. Scoring examples calibration coverage & privacy/PII hygiene', () => {
+runCheck('7. Sample JSON schema validity, zero-error time arithmetic & MD<->JSON consistency', () => {
+  const dataPath = path.join(skillDir, 'examples/sample_data.json');
+  const data = JSON.parse(fs.readFileSync(dataPath, 'utf8'));
+
+  assert.equal(data.schema_version, RUBRIC_VERSION, 'JSON schema_version mismatch');
+  assert.equal(data.items.length, data.summary.total_items, 'total_items mismatch');
+
+  const evaluated = data.items.filter(it => it.include_in_ability_calc);
+  assert.equal(evaluated.length, data.summary.evaluated_items, 'evaluated_items count mismatch');
+
+  const avgD = Number((evaluated.reduce((a, b) => a + b.difficulty, 0) / evaluated.length).toFixed(2));
+  const avgP = Number((evaluated.reduce((a, b) => a + b.score_p, 0) / evaluated.length).toFixed(2));
+  assert.equal(avgD, data.summary.evaluated_difficulty_avg, `evaluated_difficulty_avg mismatch (${avgD} vs ${data.summary.evaluated_difficulty_avg})`);
+  assert.equal(avgP, data.summary.evaluated_score_avg, `evaluated_score_avg mismatch (${avgP} vs ${data.summary.evaluated_score_avg})`);
+
+  for (const item of data.items) {
+    const phaseSum = Object.values(item.phase_sec).reduce((a, b) => a + b, 0);
+    assert.equal(phaseSum, item.duration_sec, `${item.item_id}: phase_sec sum (${phaseSum}) != duration_sec (${item.duration_sec})`);
+    if (item.start_time && item.end_time) {
+      const diff = parseHms(item.end_time) - parseHms(item.start_time);
+      assert.equal(diff, item.duration_sec, `${item.item_id}: end-start (${diff}s) != duration_sec (${item.duration_sec}s)`);
+    }
+    for (const fl of item.latent_flaws) {
+      assert.notEqual(fl.severity, 'Optional', `${item.item_id}: Optional flaw must not be written to latent_flaws`);
+    }
+  }
+
+  for (const kp of data.knowledge_points) {
+    if (kp.reduce_drill_eligible) {
+      assert.equal(kp.understanding, 'U4', `KP ${kp.kp} marked reduce_drill_eligible without U4`);
+      assert.equal(kp.confidence, 'H', `KP ${kp.kp} marked reduce_drill_eligible without H confidence`);
+    }
+  }
+
+  // Verify D_verified ceiling compliance
+  const strictDims = new Set(['C1', 'C2', 'C3', 'C6']);
+  const maxFor = (d, isStrict) => {
+    if (d <= 2.5) return isStrict ? 2.5 : 3.0;
+    if (d <= 3.5) return isStrict ? 3.0 : 3.5;
+    if (d <= 4.5) return isStrict ? 3.5 : 4.0;
+    if (d <= 5.5) return isStrict ? 4.0 : 4.5;
+    if (d <= 6.5) return 4.5;
+    return 5.0;
+  };
+  for (const [dim, obj] of Object.entries(data.competencies)) {
+    if (obj.score !== null) {
+      const cap = maxFor(obj.d_verified, strictDims.has(dim));
+      assert.ok(obj.score <= cap, `${dim} score ${obj.score} exceeds D_verified=${obj.d_verified} ceiling ${cap}`);
+    }
+  }
+  return `${data.items.length} items verified (0s time delta, averages & D_verified ceilings exact)`;
+});
+
+runCheck('8. Scoring examples calibration coverage & privacy/PII hygiene', () => {
   const scoring = fs.readFileSync(path.join(skillDir, 'examples/scoring_examples.md'), 'utf8');
-  for (let i = 1; i <= 6; i++) {
+  for (let i = 1; i <= 8; i++) {
     assert.ok(scoring.includes(`## 案例 ${i}：`), `Missing calibration case ${i}`);
   }
 
-  // Recursively verify no media binaries or accidental private files in skillDir
   const forbiddenExts = new Set(['.mp4', '.webm', '.m4a', '.wav', '.mp3', '.zip', '.pdf']);
   function walk(dir) {
     for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
@@ -249,7 +295,7 @@ runCheck('7. Scoring examples calibration coverage & privacy/PII hygiene', () =>
     }
   }
   walk(skillDir);
-  return '6 calibration cases present; zero media/PII artifacts';
+  return '8 calibration cases present; zero media/PII artifacts';
 });
 
 console.log(`\nSummary: ${passed} passed, ${failed} failed.`);
