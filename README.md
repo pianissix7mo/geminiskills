@@ -36,13 +36,13 @@ https://raw.githubusercontent.com/pianissix7mo/geminiskills/main/skills/math_les
 硬性要求（MLA-v1.1）：
 - 若未能成功读取完整规范，立即停止并列出失败 URL，提示我改为附件提供 BUNDLE.md，严禁自行编造评分标准。
 - 严格执行：原始课堂时间戳 HH:MM:SS 且每小问起止差=总耗时=各互斥阶段之和（0误差）；多小问大题强制按独立小问评分（Q1a/Q1b/...）；区分 NOT-TAUGHT 与能力不足；错误与潜漏标 Critical/Major/Minor/Optional（Optional 零扣分不入风险榜）；TEACHER-STOP/HOMEWORK 不判学生不会；口头称懂封顶 U1、单道常规原题做对封顶 U3（严控 U4）；八维标为本课观察表现并严格受 D_verified 封顶、无正式证明题时 C3 标 N/A；每个错误只在逐题诊断完整写一次，跨节仅引题号与代码。
-- 输出格式铁律：**严禁生成或转换为无法复制的 Google Doc！** 每节课必须输出两份可直接下载或一键复制的纯文件：`<学生姓名>_YYYY-MM-DD_课堂分析.md`（若我要求 Word 则给 `.docx`）与 `<学生姓名>_YYYY-MM-DD_课堂数据.json`（元数据与 schema_version 均为 MLA-v1.1，MD 与 JSON 数值 100% 一致）。若无文件下载能力，直接用完整可一键复制的代码块输出；仅当工具支持纯文本原文件上传且绝不转 Google Doc 时方可归档至教学小号 `My Drive/Math Student Analysis/<学生姓名>`，否则跳过云端保存。教师教学反馈仅在聊天正文独立展示，绝不写入学生 `.md` 或 `.json`。
+- 输出格式铁律：**严禁生成或转换为无法复制的 Google Doc！** 每节课必须输出两份可直接下载或一键复制的纯文件：`<学生姓名>_YYYY-MM-DD_课堂分析.md`（若我要求 Word 则给 `.docx`）与 `<学生姓名>_YYYY-MM-DD_课堂数据.json`（元数据与 schema_version 均为 MLA-v1.1，MD 与 JSON 数值 100% 一致）。若无文件下载能力，直接用完整可一键复制的代码块输出；必须主动使用已授权的 Google Drive 原文件上传工具归档：报告 → `My Drive/Math Student Analysis/<学生姓名>/`，JSON → `My Drive/Math Student Analysis/<学生姓名>/json/`（不存在则创建）；核验两份文件实际路径和原始格式后再结束。若工具能力或权限不允许，明确报告阻塞和未归档文件并提供下载/复制兜底，禁止默默跳过或改为 Google Docs。教师教学反馈仅在聊天正文独立展示，绝不写入学生 `.md` 或 `.json`。
 ```
 
 ### 方式二：可靠备用导入方式（Gemini Web 无法联网抓取时）
 
 - **Gemini Web Skill / Gem 知识文件导入**：直接上传最新 [`exports/math-lesson-analysis-gemini.zip`](exports/math-lesson-analysis-gemini.zip) 或单文件 [`exports/math-lesson-analysis/SKILL.md`](exports/math-lesson-analysis/SKILL.md) / [`BUNDLE.md`](skills/math_lesson_analysis/BUNDLE.md)（均已完整内嵌全部 7 份规范）。
-- **单次对话直拖**：在聊天框把本地 `BUNDLE.md` 与本课 MP4 + 元数据 ZIP 一并上传，附一句“按 `BUNDLE.md`（MLA-v1.1）分析本节录课，输出可下载/可复制的 `.md` 和 `.json`，不要生成 Google Doc”。
+- **单次对话直拖**：在聊天框把本地 `BUNDLE.md` 与本课 MP4 + 元数据 ZIP 一并上传，附一句“按 `BUNDLE.md`（MLA-v1.1）分析本节录课，生成 `.md` 和 `.json`，按规范自动归档到学生根目录及其 `json` 子目录并核验，不要生成 Google Doc”。
 - **Antigravity / Gemini CLI 本地目录**：直接挂载 `skills/math_lesson_analysis/` 即可自动发现。
 
 ### 模块结构与维护命令

@@ -6,7 +6,7 @@
 
 ## 1. `math-classroom` 导出文件结构与输入组合
 
-`math-classroom` 仅在本地归档录课，默认路径为 `<Root>/<Student>/Recordings/`（例如 `E:\math-classroom\data\<Student>\Recordings\`，本地不生成 `Analysis/`，原始素材暂存于 `data/_raw/`）。教师手动将录课文件上传至 Gemini；Gemini 输出可直接下载/一键复制的 `课堂分析.md`（或按需 `.docx`）与 `课堂数据.json`（**严禁生成或转换为 Google Doc**）。兼容新版与旧版两种导出组合：
+`math-classroom` 仅在本地归档录课，默认路径为 `<Root>/<Student>/Recordings/`（例如 `E:\math-classroom\data\<Student>\Recordings\`，本地不生成 `Analysis/`，原始素材暂存于 `data/_raw/`）。教师手动将录课文件上传至 Gemini；Gemini 生成 `课堂分析.md`（或按需 `.docx`）与 `课堂数据.json`，并按交付规范强制尝试原文件 Google Drive 归档（报告在学生根目录，JSON 在 `json` 子目录；**严禁生成或转换为 Google Doc**）；另提供可下载/可复制文件。兼容新版与旧版两种导出组合：
 
 | 输入类型 | 典型文件名 | 核心内容与用途 |
 |---|---|---|
