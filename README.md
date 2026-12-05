@@ -69,12 +69,24 @@ node skills/math_lesson_analysis/scripts/validate_skill.mjs
 
 ---
 
-## 批量搜图
+## 批量搜图（Image Gemini V2.0）
 
-上传单篇 ZIP，或一个包含多篇口播稿小 ZIP 的合集，然后把这条指令发给 Antigravity：
+统一支持全球城市档案、地球档案、历史人物、文明史、宇宙、史前世界、医学、商业工程等系列，逐 Slide 搜索并核验已有网络素材（真实摄影、历史档案、可靠科学图、非 AI 复原图）。
 
-> 请读取 https://raw.githubusercontent.com/pianissix7mo/geminiskills/main/skills/image_gemini/SKILL.md ，逐篇逐页搜索真实高清照片，完成后给我一个交接 ZIP。
+**严禁 AI 生图、AI 补图及生成式放大；找不到合格素材就记录缺图。** 优先明确可商业使用的素材，逐张记录来源与许可，按题材设置 60%–100% 搜图目标，保持原图 16:9 裁切后至少 1920×1080。
 
-每篇尽量搜齐，至少 60% 的 Slide 使用合格真实搜图。已有 TTS 的原 ZIP 整包只读复制，照片和缺图清单放在原包旁。将交接 ZIP 交给 GPT 后，由 GPT 补图、制作封面并完成 EXE 打包。
+### Mode A — Antigravity ZIP
+
+上传单篇 ZIP 或多篇口播稿合集，发送：
+
+> 请完整读取 https://raw.githubusercontent.com/pianissix7mo/geminiskills/main/skills/image_gemini/SKILL.md ，严格执行 Image Gemini V2.0 Mode A，逐篇逐 Slide 搜索已有网络素材，严禁 AI 生图，输出交接 ZIP。
+
+原 ZIP 字节只读复制并校验 SHA-256，合格图片与交接清单放在原包旁。
+
+### Mode B — Gemini Web + Google Drive 定时任务
+
+在 Gemini 任务中指定输入、输出 Google Drive 目录，发送：
+
+> 每次执行前完整读取 https://raw.githubusercontent.com/pianissix7mo/geminiskills/main/skills/image_gemini/SKILL.md ，严格执行 Image Gemini V2.0 Mode B。每轮最多处理 5 篇，按篇号检查已完成和未完成任务，逐 Slide 搜索、验收；每找到一张合格图片立即上传为原始文件，不等整篇完成，不打 ZIP，更新清单与状态。禁止 AI 生图，缺图如实记录。无法读取规范或实际上传时报告阻塞，不虚报完成。
 
 [查看完整搜图规则](skills/image_gemini/SKILL.md)
