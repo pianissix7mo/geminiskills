@@ -1,5 +1,5 @@
 {
-  "schema_version": "MLA-v1.1",
+  "schema_version": "MLA-v1.3",
   "lesson": {
     "student_name": "Evan",
     "lesson_date": "2026-10-18",
@@ -285,24 +285,42 @@
     {"code": "LF-BOUND", "severity": "Major", "item_ids": ["Q4a"]},
     {"code": "LF-RIGOR", "severity": "Minor", "item_ids": ["Q3", "Q4a"]}
   ],
-  "next_lesson_actions": [
+  "adaptive_homework": [
     {
-      "focus": "对数定义域与 Q4b 非负边界验真",
-      "target_kps": ["ALG/定义域与增根", "NT/完全平方数夹逼"],
-      "target_difficulty": [4.0, 6.5],
-      "verification_criterion": "H0–H1 独立舍增根并写出完整 WLOG 夹逼与 a=0/b=0 边界，达 U4"
+      "homework_id": "HW1",
+      "source_item_ids": ["Q1"],
+      "target_kps": ["ALG/定义域与增根"],
+      "target_step": "对数合并后主动检验真数定义域与增根",
+      "difficulty": 4.0,
+      "purpose": "consolidation",
+      "source_type": "original",
+      "source_reference": null,
+      "source_url": null,
+      "verification_status": "verified"
     },
     {
-      "focus": "恒等式与函数方程充要回代专练",
+      "homework_id": "HW2",
+      "source_item_ids": ["Q3"],
       "target_kps": ["FUNC/函数恒等式代换"],
-      "target_difficulty": [5.0, 5.5],
-      "verification_criterion": "连续 2 题无 H1 主动清零 LF-SUFF(Maj)"
+      "target_step": "特值求参后回代原恒等式验证充分性",
+      "difficulty": 5.5,
+      "purpose": "mastery_verification",
+      "source_type": "original",
+      "source_reference": null,
+      "source_url": null,
+      "verification_status": "verified"
     },
     {
-      "focus": "数论证明换路训练",
+      "homework_id": "HW3",
+      "source_item_ids": ["Q4a"],
       "target_kps": ["NT/完全平方数夹逼", "PROOF/对称性WLOG"],
-      "target_difficulty": [5.5, 6.0],
-      "verification_criterion": "单法 2 min 无进展主动换路，H1–H2 内切入放缩成证"
+      "target_step": "WLOG 设序与相邻平方数夹逼证明",
+      "difficulty": 5.5,
+      "purpose": "foundation",
+      "source_type": "original",
+      "source_reference": null,
+      "source_url": null,
+      "verification_status": "verified"
     }
   ]
 }

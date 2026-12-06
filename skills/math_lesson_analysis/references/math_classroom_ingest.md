@@ -1,83 +1,22 @@
-# `math-classroom` 多模态录课数据解析规范（MLA-v1.1）
+# `math-classroom` 多模态解析规范（`MLA-v1.3`）
 
-本文件定义如何准确解析 `pianissix7mo/math-classroom` 导出的录课文件，确保时间轴还原、师生身份识别、板书归属判定与边界容错高度可靠。
+## 1. 输入格式
 
----
+本地仅归档于 `<Root>/<Student>/Recordings/`（无 `Analysis/`，原始素材在 `data/_raw/`），兼容两种上传：
+- **新版分包（默认）**：独立 MP4（`<Student>_YYYY-MM-DD.mp4` 或 `_part1.mp4`, `_part2.mp4`…，单段 `<=59` 分钟，**1 FPS**，活跃 **1x**，静默静止 `>5s` 为 **10x** 静音快进，含右下角 ASS 原始时钟/说话人）+ 元数据 ZIP（`timemap.txt`/`timemap.json` 或 `*_timemap.txt`/`*_timemap.json`、`speakers.txt`/`speakers.json`、`activity.json`、`README.txt`；同日多节 `_2`/`_3`）。
+- **旧版完整 ZIP（兼容）**：内置分段 MP4（`<=60` 分钟）、上述元数据与独立音轨（`teacher.webm`, `student-1.webm`…）；未压缩兜底视频 `_raw/.../lesson.webm`（1x）。可附题目 PDF/截图核对低清题干。
 
-## 1. `math-classroom` 导出文件结构与输入组合
+## 2. 原始时间轴（禁压缩时间）
 
-`math-classroom` 仅在本地归档录课，默认路径为 `<Root>/<Student>/Recordings/`（例如 `E:\math-classroom\data\<Student>\Recordings\`，本地不生成 `Analysis/`，原始素材暂存于 `data/_raw/`）。教师手动将录课文件上传至 Gemini；Gemini 生成 `课堂分析.md`（或按需 `.docx`）与 `课堂数据.json`，并按交付规范强制尝试原文件 Google Drive 归档（报告在学生根目录，JSON 在 `json` 子目录；**严禁生成或转换为 Google Doc**）；另提供可下载/可复制文件。兼容新版与旧版两种导出组合：
+时间戳与耗时一律用原始课堂时间 `HH:MM:SS`。时间源优先级：`timemap` > ASS（`1x` 与 `(10x)`） > 左侧栏 `● Recording` > `speakers`/`activity.json`（均以原始 `t=00:00:00` 计）。
+- **`10x` ≠ 发呆**：据段后首句/落笔区分**纸面思考**（直出思路/结果）与**卡顿停滞**（求助/重读/没思路）；`1x` 静默多为书写/画图。
+- **跨段合并**：`_part1.mp4` 末至 `_part2.mp4` 初的连续同题合并为同一单元。
 
-| 输入类型 | 典型文件名 | 核心内容与用途 |
-|---|---|---|
-| **新版分包导出（当前默认）** | `<Student>_YYYY-MM-DD.mp4`（或 `_part1.mp4`, `_part2.mp4`…）+ `<Student>_YYYY-MM-DD.zip`（纯元数据 ZIP） | 每段独立 MP4 严格 `<=59` 分钟（1 FPS + 10x 静默加速 + 混音）；配套元数据 ZIP 不含音视频，仅含 `timemap`、`speakers`、`activity.json` 与 `README.txt`（同日多节带 `_2`, `_3`）。教师一起上传 MP4 与 ZIP。 |
-| **旧版完整录课 ZIP 包（兼容）** | `<Student>_YYYY-MM-DD.zip` | 单 ZIP 同时打包全部分段 MP4（单段 `<=60` 分钟）、`timemap.txt/.json`、`speakers.txt/.json`、`activity.json`、师生独立音轨及 `README.txt`；先解压盘点再逐项解析。 |
-| **导出视频（核心）** | `<Student>_YYYY-MM-DD.mp4`<br>或 `_part1.mp4`, `_part2.mp4`… | H.264 (`yuv420p`) + 单声道 AAC，**1 FPS**。活跃语音与板书变化为 **1x**；静默且静止 **>5 秒** 为 **10x 加速**（静音）。支持 `libass` 时右下角含原始时钟与说话人角标。 |
-| **时间映射表** | `timemap.txt` / `timemap.json`<br>（或 `*_timemap.txt` / `*_timemap.json`） | 精确映射压缩时间 ↔ 原始课堂时间，单列所有 `10x` 静默段，末尾附 `Speaker Summary`。 |
-| **说话人日志** | `speakers.txt` / `speakers.json` | 统一时钟 `t=00:00:00` 下的 VAD 发言时间线、占比、轮次、进出/重连/静音事件与 `warnings`。 |
-| **视觉活动日志** | `activity.json` | 记录 `board-action`（板书操作）与 `frame-diff`（画布变化）原始时间戳。 |
-| **独立音轨与原始视频（可选）** | `teacher.webm`, `student-1.webm`…<br>兜底：`_raw/.../lesson.webm` | 旧版包内分人独立单声道音轨（用于重叠语音身份核验）；`_raw/.../lesson.webm` 为未压缩 1 FPS 原始视频兜底。 |
-| **补充材料（可选）** | 题目 PDF / 截图 / 课后说明 | 用于核对低清画面中的题干原文与图形细节。 |
+## 3. 语音与板书归属
 
----
+- **语音**：以 ASS + `speakers` 为主，有 `teacher.webm`/`student-1.webm` 最优先校验。VAD 含 `0.6s` 拖尾，`<0.8s` 重叠不判抢话；教师噪声门 `-34 dB` 可能切轻声或误触笔/键声，以人声为准。小班（`student-1..3`）核对声线与呼称。
+- **板书**：`Student writing: locked` 时新增手写必属教师（PDF/截图文字不算手写；不可见不强推）。教师独用 `Text`/`Clear page`/翻页/拖放缩放；学生仅用 `Pen/Line/Rect/Ellipse/Erase/Large Erase`（只擦己迹）。异色或与学生口述流式同步指向学生。临时截图：`Ctrl+V` 换图属切题非擦除，同题重截/缩放不新编号；`Alt+Shift+R`（旧版 `Return to PDF`）返原题合并时间。解锁同色静默无法区分标 `[板书归属待确认]`。
 
-## 2. 原始时间轴还原协议（严禁使用压缩视频时间）
+## 4. 缺失与边界
 
-**硬性规则：报告与 JSON 中所有时间戳、解题耗时、阶段耗时、思考停顿与等待时间，一律使用原始课堂时间 `HH:MM:SS`（例如 `00:24:15` 或 `01:12:08`），绝不使用压缩 MP4 进度条时间；且每小问的起止时间差、总耗时与各互斥阶段耗时之和必须精确相等（容差 0 秒）。**
-
-### 2.1 时间源优先级
-1. **第一优先**：`timemap.json` / `timemap.txt`（最精确，直接给出每个 `1x` 与 `10x` 片段的原始起止秒数）。
-2. **第二优先**：视频右下角 ASS 叠字角标：
-   - `1x` 活跃段：`HH:MM:SS  |  Teacher`、`HH:MM:SS  |  <Student>`、`HH:MM:SS  |  Teacher + <Student>` 或 `HH:MM:SS  |  Quiet`。
-   - `10x` 压缩段：`HH:MM:SS-HH:MM:SS (10x)  |  Quiet`。
-3. **第三优先**：教师固定左侧栏（旧版顶栏）的录制状态 `● Recording · HH:MM:SS · Mic on/muted · N remote`；不可见时不强行推断。
-4. **第四优先**：`speakers.txt` / `speakers.json`（均以原始 `t=00:00:00` 为基准）。
-
-### 2.2 理解 `10x` 静默压缩段（防误判关键）
-`math-classroom` 的压缩规则为：语音前后保留 `±0.5s` 保护缓冲，板书变化保留前 `0.5s` / 后 `1.5s` 保护缓冲，仅将**同时满足无语音且白板无变化且 >5s** 的区间 10x 快进。
-- **10x 片段 ≠ 学生发呆**：一对一数学课中，学生极常在纸面/本地 iPad 演算或精读题干，此时共享白板静止且麦克风安静。必须结合 **10x 片段结束后学生的首句发言或落笔内容** 区分：
-  - 若随后直接报出完整思路/中间结果/完整式子 → **有效纸面思考/演草**；
-  - 若随后要求提示、重读条件或称“没思路” → **卡顿停滞**。
-- **1x 静默段**：无语音但白板持续变化，通常代表**静默板书书写/画图/翻页**。
-
-### 2.3 长课多分段（`_part1.mp4`, `_part2.mp4`…）跨段衔接
-- 单个导出 MP4 严格不超 59–60 分钟，超长课程自动分段，原始时间戳跨段连续递增（如 Part 1 `00:00:00–00:59:00`，Part 2 `00:59:00–01:58:00`）。
-- **跨段连续题目合并规则**：某题/小问在 Part 1 末尾开始、Part 2 开头继续，**必须合并为同一作答单元**，绝不拆成两道假题。
-
----
-
-## 3. 师生身份与板书归属识别协议
-
-### 3.1 语音身份识别
-1. **主锚点**：右下角 ASS 说话人标签 + `speakers.txt`/`.json`（`teacher` 为槽位 0，`student-1` 为默认学生槽位；若含 `teacher.webm`/`student-1.webm` 独立音轨可做最高优先校验）。
-2. **VAD 技术特征容错**：
-   - `recording-tracker.js` 的 VAD 含 `0.6s` 拖尾保持（`hangoverSec: 0.6`）和 `0.45s` 短停顿合并（`mergeGapSec: 0.45`）。说完后标签多亮 ~0.6s 或短暂显示 `Teacher + <Student>` 属正常，**不可仅凭 `<0.8s` 重叠判为“打断”**。
-   - 教师端麦克风经过 `mic-gate-processor.js` 噪声门（低于阈值衰减 `-34 dB`）。轻声自语可能被截断；敲键盘/手写笔声可能偶发触发短暂 VAD，以真实语音为准。
-3. **小班课（2–3 名学生）核验**：最多 3 名学生（`student-1..3`），按录入顺序绑定槽位；确认目标学生并核验人声与呼称一致，错位须在第五节标注。
-
-### 3.2 白板画面与书写归属识别（基于教师视角 UI 证据）
-
-| 界面位置 | 可观测元素 | 诊断含义 |
-|---|---|---|
-| **教师固定左侧栏（兼容旧版顶栏与自动隐藏边栏）** | `Student writing: locked` vs `Student writing: allowed`；常驻工具、录课、语音控制 | **最强归属证据**：确认 `locked` 时新增手写笔迹属教师；截图/PDF 自带文字不算手写笔迹。状态不可见时不得推定锁定或解锁。 |
-| **固定边栏 `TOOLS` / `INK`** | `Pen/Large Erase/Line/Rectangle/Ellipse/Erase/Text/Clear page` 与墨水色块（藏青 `#172b46`、蓝、红、绿、紫） | 仅反映**教师**当前工具与颜色（`Large Erase` 为 5× 直径圆环擦除）。学生仅能用 `Pen/Line/Rect/Ellipse/Erase/Large Erase`（仅擦除本人笔迹），**不能**用 `Text`、`Clear page`、翻页或拖动缩放截图。 |
-| **笔迹颜色与同步特征** | 新增笔迹颜色 ≠ 教师所选颜色，或与学生口述同步流式出现 | 强指向**学生书写**（同默认色 `#172b46` 时综合解锁状态、字迹、语音与擦除范围判定）。 |
-| **文档与清屏** | 新版无可见底栏/文件名/页码；旧版有 `board-footer`、`Page X / Y`、`50%–300%` | 新版按题干、画面变化、语音和 `activity.json` 识别切题；不可见出处不猜测。`Clear page` 可 `Ctrl+Z` 恢复。 |
-| **临时截图工作区与图片变换** | 教师主动 `Ctrl+V` 贴单题默认置于左上角、等比适配；可用 `Move` 与四角缩放 | 后续粘贴替换上一张临时截图及其板书，属切换题目而非主动擦除；同题重截/拖动/缩放不重复编号。`Alt+Shift+R`（旧版 `Return to PDF`）恢复原题，返回同题应合并分段原始时间。 |
-
-**不确定性兜底**：`Student writing` 已解锁且师生同色静默书写无法可靠区分时，标注 `[板书归属待确认]`，严禁硬猜。
-
----
-
-## 4. 数据缺失与边界情况处理矩阵
-
-| 边界场景 | 检测信号 | 标准处理策略 |
-|---|---|---|
-| **1. 缺少 `timemap`（仅上传 MP4）** | 无 `_timemap.txt/.json` | 读取右下角 ASS 原始时钟（含 `(10x)`）与 `● Recording` 计时还原真实耗时；第五节标明。 |
-| **2. 无 ASS 角标或仅原始 `lesson.webm`** | 画面右下角无文字 | 用 `timemap` + `speakers` + 可见录制时钟 + 声音/UI；原始 `lesson.webm` 本身即 1x 原始时间。 |
-| **3. 多段课程缺失部分分段** | 仅见 `_part1.mp4` 等不全分段 | 完整分析已提供分段；元数据标 `部分录课（仅含 Part 1/N）`；截断未完小问记 `completion_status: NOT-OBSERVED`, `P: N/A`, `U: N/A`，下调**评估置信度**。 |
-| **4. 录课中断 / 掉线 / 教师静音** | `speakers.json` 中 `participant-leave/reconnect`、`teacher-muted` 或 `warnings` | 将断线或教师短时未开麦标注为“含非有效交互 `00:XX`”，绝不误判为学生卡顿或教师冷场；保持时间算术闭环并在第五节记录。 |
-| **5. 画面模糊 / 音频失真** | 低清扫描、重影、噪声门切音 | 如实转录可见部分，标 `[画面模糊]`/`[音频不清]`，严禁补编数字或结论。 |
-| **6. 非 `math-classroom` 通用录课** | 无上述 UI 与 timemap | 降级为通用多模态分析，按原视频时间轴与声音/笔迹区分师生，第五节说明。 |
-| **7. 同日多节课冲突** | 文件名含 `_2`/`_3` 或 `startedAt` 含确切时分 | 命名加时分或序号：`学生姓名_YYYY-MM-DD_HHMM_课堂分析.md`（配套同名 `.json`）或 `_2`。 |
-| **8. 非题目环节（寒暄/纯概念讲授/考务规划）** | 无具体数学题 | 不编为 `Q#`，在速览注记其原始起止与时长，不污染解题均值统计。 |
+缺 `timemap` 用 ASS/`● Recording` 并在第五节注明；无 ASS/仅 `lesson.webm` 综合元数据与声画；缺分段标 `部分录课（Part X/N）`，截断未完问记 `NOT-OBSERVED`, `P/U: N/A` 并降 `assessment_confidence`；`speakers.json` 含 `participant-leave/reconnect`/`teacher-muted`/`warnings` 时注非有效交互；模糊/失真标 `[画面模糊]`/`[音频不清]`，禁补编；非 `math-classroom` 录课降级通用分析并说明；纯寒暄/考务不编 `Q#`，速览单行注时。

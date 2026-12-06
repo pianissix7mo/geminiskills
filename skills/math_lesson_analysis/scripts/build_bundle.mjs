@@ -7,7 +7,7 @@
  *
  * Usage:
  *   node skills/math_lesson_analysis/scripts/build_bundle.mjs          # write all artifacts
- *   node skills/math_lesson_analysis/scripts/build_bundle.mjs --check  # verify BUNDLE.md & export SKILL.md are in sync
+ *   node skills/math_lesson_analysis/scripts/build_bundle.mjs --check  # verify all compiled artifacts are in sync
  */
 import crypto from 'node:crypto';
 import fs from 'node:fs';
@@ -22,7 +22,7 @@ const bundlePath = path.join(skillDir, 'BUNDLE.md');
 const exportSkillPath = path.join(repoRoot, 'exports', 'math-lesson-analysis', 'SKILL.md');
 const exportZipPath = path.join(repoRoot, 'exports', 'math-lesson-analysis-gemini.zip');
 
-export const RUBRIC_VERSION = 'MLA-v1.1';
+export const RUBRIC_VERSION = 'MLA-v1.3';
 
 export const MODULE_ORDER = [
   'references/math_classroom_ingest.md',
@@ -45,28 +45,32 @@ function extractDescription(markdown) {
   return descMatch ? descMatch[1].trim().replace(/^["']|["']$/g, '') : '';
 }
 
-function makeGeminiStandaloneSkillBody(skillBody) {
+function makeEmbeddedSkillBody(skillBody, label) {
+  const pattern = /## 二、规范加载协议[\s\S]*?(?=\n---\n)/;
+  if (!pattern.test(skillBody)) {
+    throw new Error('Could not locate "## 二、规范加载协议" section in SKILL.md');
+  }
   return skillBody.replace(
-    /## 二、强制完整加载协议（防漏读评分标准与模板）[\s\S]*?(?=\n---\n)/,
+    pattern,
     [
-      '## 二、强制完整加载协议（Gemini 单文件导入版）',
+      `## 二、规范加载协议（${label}）`,
       '',
-      `执行课堂分析前，必须完整读取本 SKILL.md 内嵌的全部 7 份规范模块（${RUBRIC_VERSION}），严格执行文末评分标准、方法论、双文件模板（\`课堂分析.md\` + \`课堂数据.json\`）与 12 项自检门。所有模块已内嵌，不需要重新联网下载。若任一模块缺失或不可读，停止分析并明确指出缺失模块，不得自造评分标准或报告格式。`,
+      `本文件已完整内嵌 ${RUBRIC_VERSION} 全部 ${MODULE_ORDER.length} 份规范模块，无需联网重抓子文件；执行前须通读全文并严格按文末模板、JSON Schema、自适应作业规范与 4 项自检交付。`,
       '',
     ].join('\n')
   );
 }
 
 /** Minimal deterministic single-file ZIP builder (DEFLATE, zero external deps). */
-function createSingleFileZip(filename, contentUtf8) {
+export function createSingleFileZip(filename, contentUtf8) {
   const nameBuf = Buffer.from(filename, 'utf8');
   const dataBuf = Buffer.from(contentUtf8, 'utf8');
   const compressedBuf = zlib.deflateRawSync(dataBuf, { level: 9 });
   const crc = crc32(dataBuf);
 
-  // Fixed DOS timestamp for deterministic builds (2026-12-03 00:00:00)
+  // Fixed DOS timestamp for deterministic builds (2026-12-05 00:00:00)
   const dosTime = 0;
-  const dosDate = ((2026 - 1980) << 9) | (12 << 5) | 3;
+  const dosDate = ((2026 - 1980) << 9) | (12 << 5) | 5;
 
   const localHeader = Buffer.alloc(30);
   localHeader.writeUInt32LE(0x04034b50, 0);
@@ -169,17 +173,9 @@ export function compileBundle() {
     `<!-- AUTO-GENERATED FILE — DO NOT EDIT DIRECTLY. Run: node skills/math_lesson_analysis/scripts/build_bundle.mjs -->`,
     `<!-- RUBRIC_VERSION: ${RUBRIC_VERSION} | MODULES: ${modules.length} | SHA256_16: ${digest} -->`,
     '',
-    `# 数学课堂多模态分析 Skill 完整编译包（\`${RUBRIC_VERSION}\`）`,
+    `> **单链接完整规范（\`${RUBRIC_VERSION} Lean\`｜\`sha256:${digest}\`）**：已整合 \`SKILL.md\` 与全部 ${modules.length} 份规范模块，无需重抓子文件；报告与 JSON 均标 \`${RUBRIC_VERSION}\`，严禁生成或转换为 Google Doc。`,
     '',
-    `> **单链接完整加载声明**：本文件已完整整合 \`SKILL.md\` 及全部 ${modules.length} 份评分标准、解析规范、方法论与双文件模板（校验指纹 \`${digest}\`）。读取本文件后即具备全部执行依据，无需再次抓取子文件链接；请务必在最终报告与 JSON 中标明 \`${RUBRIC_VERSION}\`，且**严禁生成或转换为 Google Doc**。`,
-    '',
-    '## 目录清单（已全部内嵌于下文）',
-    '0. 核心执行指令（`SKILL.md`）',
-    ...modules.map((m, idx) => `${idx + 1}. \`${m.relPath}\``),
-    '',
-    '---',
-    '',
-    skillBody,
+    makeEmbeddedSkillBody(skillBody, '单链接完整编译包'),
     '',
     ...moduleLines,
   ];
@@ -191,24 +187,21 @@ export function compileBundle() {
     `description: "${description.replace(/"/g, '\\"')}"`,
     '---',
     '',
-    `# 数学课堂多模态分析 Skill 完整编译包（\`${RUBRIC_VERSION}\`）`,
+    `> **Gemini 单文件导入版（\`${RUBRIC_VERSION} Lean\`｜\`sha256:${digest}\`）**：已整合核心指令与全部 ${modules.length} 份规范模块；报告与 JSON 均标 \`${RUBRIC_VERSION}\`，严禁生成或转换为 Google Doc。`,
     '',
-    `> **完整内嵌规范**：此 Gemini Web 导入版已整合核心指令和全部 ${modules.length} 份规范模块（校验指纹 \`${digest}\`），直接读取本文件即可；报告与 JSON 均使用 \`${RUBRIC_VERSION}\`，且**严禁生成或转换为 Google Doc**。`,
-    '',
-    '## 目录清单（已全部内嵌于下文）',
-    '0. 核心执行指令（`SKILL.md`）',
-    ...modules.map((m, idx) => `${idx + 1}. \`${m.relPath}\``),
-    '',
-    '---',
-    '',
-    makeGeminiStandaloneSkillBody(skillBody),
+    makeEmbeddedSkillBody(skillBody, 'Gemini 单文件导入版'),
     '',
     ...moduleLines,
   ];
 
+  const content = bundleLines.join('\n');
+  const exportContent = exportLines.join('\n');
+  const zipBuffer = createSingleFileZip('SKILL.md', exportContent);
+
   return {
-    content: bundleLines.join('\n'),
-    exportContent: exportLines.join('\n'),
+    content,
+    exportContent,
+    zipBuffer,
     digest,
     moduleCount: modules.length,
   };
@@ -217,7 +210,7 @@ export function compileBundle() {
 const isMain = process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url);
 if (isMain) {
   const checkOnly = process.argv.includes('--check');
-  const { content, exportContent, digest, moduleCount } = compileBundle();
+  const { content, exportContent, zipBuffer, digest, moduleCount } = compileBundle();
 
   if (checkOnly) {
     if (!fs.existsSync(bundlePath) || !fs.existsSync(exportSkillPath) || !fs.existsSync(exportZipPath)) {
@@ -226,23 +219,26 @@ if (isMain) {
     }
     const existingBundle = fs.readFileSync(bundlePath, 'utf8').replace(/\r\n/g, '\n');
     const existingExport = fs.readFileSync(exportSkillPath, 'utf8').replace(/\r\n/g, '\n');
-    if (existingBundle !== content || existingExport !== exportContent) {
-      console.error('FAIL: BUNDLE.md or exports/math-lesson-analysis/SKILL.md is out of sync. Run build_bundle.mjs.');
+    const existingZip = fs.readFileSync(exportZipPath);
+    if (existingBundle !== content || existingExport !== exportContent || !existingZip.equals(zipBuffer)) {
+      console.error('FAIL: BUNDLE.md, exports/math-lesson-analysis/SKILL.md, or ZIP is out of sync. Run build_bundle.mjs.');
       process.exit(1);
     }
-    console.log(`OK: BUNDLE.md & Gemini export are in sync (${moduleCount} modules, ${Buffer.byteLength(content, 'utf8')} bytes, sha256:${digest}).`);
+    console.log(
+      `OK: All ${RUBRIC_VERSION} compiled artifacts are in sync ` +
+      `(${moduleCount} modules, BUNDLE=${content.length} chars, Export=${exportContent.length} chars, ZIP=${zipBuffer.length} bytes, sha256:${digest}).`
+    );
     process.exit(0);
   }
 
   fs.writeFileSync(bundlePath, content, 'utf8');
   fs.mkdirSync(path.dirname(exportSkillPath), { recursive: true });
   fs.writeFileSync(exportSkillPath, exportContent, 'utf8');
-  const zipBuf = createSingleFileZip('SKILL.md', exportContent);
-  fs.writeFileSync(exportZipPath, zipBuf);
+  fs.writeFileSync(exportZipPath, zipBuffer);
   console.log(
     `Built ${RUBRIC_VERSION} artifacts (${moduleCount} modules, sha256:${digest}):\n` +
-    `  - BUNDLE.md (${Buffer.byteLength(content, 'utf8')} bytes)\n` +
-    `  - exports/math-lesson-analysis/SKILL.md (${Buffer.byteLength(exportContent, 'utf8')} bytes)\n` +
-    `  - exports/math-lesson-analysis-gemini.zip (${zipBuf.length} bytes)`
+    `  - BUNDLE.md (${content.length} chars, ${Buffer.byteLength(content, 'utf8')} bytes)\n` +
+    `  - exports/math-lesson-analysis/SKILL.md (${exportContent.length} chars, ${Buffer.byteLength(exportContent, 'utf8')} bytes)\n` +
+    `  - exports/math-lesson-analysis-gemini.zip (${zipBuffer.length} bytes)`
   );
 }
