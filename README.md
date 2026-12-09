@@ -68,9 +68,9 @@ node skills/math_lesson_analysis/scripts/validate_skill.mjs
 
 ---
 
-## 全流程视频素材制作（Image Gemini V3.0）
+## 全流程视频素材制作（Image Gemini V3.1）
 
-默认收到完整口播稿、单篇或多篇 ZIP、既有搜图交接或 Drive 输入目录后，直接完成每篇 EXE Style 3 ZIP：锁稿及保护已配音原包 → 验收已有媒体 → 真实高清搜图与逐篇 60% 门槛 → Nano Banana 等实际图像生成补缺 → 独立封面 → metadata（含简介与 Hashtags）→ 视觉 QA → 官方及制作端校验 → 最终交付。
+默认收到完整口播稿、单篇或多篇 ZIP、既有搜图交接或 Drive 输入目录后，直接完成每篇 EXE Style 3 ZIP：锁稿及保护已配音原包 → 验收已有媒体 → 真实高清搜图与逐篇 60% 门槛 → Nano Banana 等实际图像生成补缺 → 全屏画面叠加短标题的独立封面 → metadata（含简介与 Hashtags）→ 视觉 QA → 官方及制作端校验 → 最终交付。
 
 保留原稿、已有合格媒体、TTS 音频、Manifest、回执和原路径；严禁自动重配音。多篇逐篇处理，未达搜图门槛或校验受阻的篇另列，不影响其他篇。普通批次默认全部完成；Drive 定时任务默认每轮五篇（用户指定优先），可从实际已有文件断点续作。Gemini 环境如无法实际生成、上传或运行目标版本官方检查器，必须报告阻塞，保留素材，不冒充已验证成品。
 
@@ -80,4 +80,4 @@ node skills/math_lesson_analysis/scripts/validate_skill.mjs
 
 明确要求「只搜图」时仍沿用 V2.1 轻量交接：每篇只保留原稿和编号图片，Drive 边搜边传，不生成 AI 图、封面或额外文件，不做 EXE 打包。
 
-[查看完整 V3.0 规则](skills/image_gemini/SKILL.md)
+[查看完整 V3.1 规则](skills/image_gemini/SKILL.md)
