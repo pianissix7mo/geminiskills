@@ -3,7 +3,7 @@ name: math-batch-production
 description: Standalone HardMathDecoded English competition math production skill. Process 100 assigned problems end-to-end, adapt teaching to the actual target grade, verify mathematics and source, and deliver independent Style 4 v2 ZIPs with batch reconciliation.
 ---
 
-# HardMathDecoded — Math Batch Production v2.0
+# HardMathDecoded — Math Batch Production v2.1
 
 本文件是完整独立的生产规范，无需另外加载 mathskills 或旧版批量 Skill。内嵌原版学生优先教学规范（来源 mathskills/SKILL.md，blob 035c2cd66f8d882186998b19f4a596ece652b898），新增年级适配与100题批量生产。A 部分规定生产执行，B 部分规定完整教学与素材契约。原版十年级默认规则由 A1 年级适配替代；其余教学与技术硬条件继续有效。用户明确指定的年级优先。任何示例只用于示范方法，不作为套题模板。
 
@@ -32,17 +32,17 @@ description: Standalone HardMathDecoded English competition math production skil
 
 每题先独立求解，再对照官方答案（可得时）并进行适当的独立核验：不同推导、准确代入、边界条件、穷举或程序验证。选项吻合不等于证明正确；例子不是一般证明。审查全部分问、条件、定义域、分类穷尽互斥、图形约束、增根和最终所问。无法确认则 MATH_UNVERIFIED，继续下一题，不为错误数学制作成品。
 
-严格执行 B 部分教学规范及 A1 目标年级规则。简单题可以直接用小学方法；难题解释动机、尝试、困难、突破、推导与必要回顾。先写完整自然英文稿，再冻结稿件并同步创建 Fish Manifest 和 Style 4 v2 板书；后续修改须重新核对相关文本、哈希、分段和动作。不要固定视频时长、口播词数、页数或 Fish beats，不凑时长。优先用真实数学图形、程序化 SVG/PNG 和可复用的封面布局，不依赖100次 AI 生图。每题一张真实可用的独立封面，以正确的题目核心视觉/数学问题为中心；不展示最终答案作为封面卖点。所有公式必须可渲染。
+严格执行 B 部分教学规范及 A1 目标年级规则。简单题可以直接用小学方法；难题解释动机、尝试、困难、突破、推导与必要回顾。先写完整自然英文稿，再冻结稿件并同步创建 Fish Manifest 和 Style 4 v2 板书；后续修改须重新核对相关文本、哈希、分段和动作。不要固定视频时长、口播词数、页数或 Fish beats，不凑时长。按 §6.4.2 强制实现具有教学必要性的程序化 SVG 图解与具体思维桥梁；纯计算题不强制配图。优先用真实数学图形和可复用的封面布局，不依赖100次 AI 生图。每题一张真实可用的独立封面，以正确的题目核心视觉/数学问题为中心；不展示最终答案作为封面卖点。所有公式必须可渲染。
 
 ## A4. 生产与交付契约
 
-每题独立 ZIP 根目录必须包含 original_narration.txt、fish_manifest.json、math_script.json（schema_version: 2, mode: "math_board_v2"）、metadata.json、恰好一个 thumbnail.png/jpg/jpeg，以及确需且符合现有 EXE 契约的引用素材。详细契约见 B 部分。保持现有 Style 4 v2，不改 EXE，不猜测未知字段/动作。若提供官方 schema、验证器、成功样包，以其实际契约核对；缺少必要契约而无法可靠生成时明确 FORMAT_FAILED。首段真实英文来源介绍及15秒读题页（最后5秒静音倒计时），首段 actions: []，Fish segment 与 beat 一一按序对应。画面1920×1080、数学内容 Y≤1000、无内嵌字幕、无 PAGE 标签、无裸露 TeX、无裁切；不能在同一 beat 中假装多个动作先后播放。metadata 完整且与题面一致，description 含全部 hashtags 和 long 映射。此阶段不生成 MP3、TTS 或 MP4，不声称已配音或已渲染。
+每题独立 ZIP 根目录必须包含 original_narration.txt、fish_manifest.json、math_script.json（schema_version: 2, mode: "math_board_v2"）、metadata.json、恰好一个 thumbnail.png/jpg/jpeg，以及确需且符合现有 EXE 契约的引用素材。详细契约见 B 部分。保持现有 Style 4 v2，不改 EXE，不猜测未知字段/动作。可视化按 §6.4.2 使用当前样包已有的 add_svg 动作；新动作或字段必须另行验证渲染器后才能使用。若提供官方 schema、验证器、成功样包，以其实际契约核对；缺少必要契约而无法可靠生成时明确 FORMAT_FAILED。首段真实英文来源介绍及15秒读题页（最后5秒静音倒计时），首段 actions: []，Fish segment 与 beat 一一按序对应。画面1920×1080、数学内容 Y≤1000、无内嵌字幕、无 PAGE 标签、无裸露 TeX、无裁切；不能在同一 beat 中假装多个动作先后播放。metadata 完整且与题面一致，description 含全部 hashtags 和 long 映射。此阶段不生成 MP3、TTS 或 MP4，不声称已配音或已渲染。
 
 ## A5. 批量执行与 QA
 
 收到任务即从第一条做到最后一条，内部可按试卷或小组处理，无需逐题/逐组批准或发送 checkpoint。使用真实文件工具和可复用的确定性打包程序增量写入，每题隔离，先完成并验证一题再纳入成品集合。仅重试、修复失败题，已合格的题不要重做。不能写文件时明报限制，不给虚构链接；资源耗尽时交付真实已完成结果并标为 PARTIAL，列出未处理 ID。不得因批量任务而降低后半批质量或缩减必要讲解。
 
-每题验收：身份、完整题干、数学、目标年级教学、文件契约、JSON 可解析与必填类型、原稿与 manifest 哈希/正文、segment ID 唯一及 beat 顺序、intro、支持的动作/页码/资产引用、metadata 与 hashtags、封面实际解码及尺寸、LaTeX 和布局。可用时运行 KaTeX、真实页面检查及官方验证器；检查每页最满末帧。无法运行真实 EXE 或音频时如实只称静态检查，不标记未执行的检查为通过。每个小 ZIP 重新解包检查，失败定点修复。
+每题验收：身份、完整题干、数学（含全部中间算术与 metadata 条件）、目标年级教学、§6.4.2 必需图解与非显然转化桥梁、每 beat 至多一次翻页及连续页码、文件契约、JSON 可解析与必填类型、原稿与 manifest 哈希/正文、segment ID 唯一及 beat 顺序、intro、支持的动作/页码/资产引用、metadata 与 hashtags、封面实际解码及尺寸、LaTeX 和布局。可用时运行 KaTeX、真实页面检查及官方验证器；检查每页最满末帧。无法运行真实 EXE 或音频时如实只称静态检查，不标记未执行的检查为通过。每个小 ZIP 重新解包检查，失败定点修复。
 
 ## A6. 批次结果与对账
 
@@ -215,6 +215,26 @@ batch_manifest.json 记录 batch_id、requested_count、completed_count、skippe
 - EXE 中数学字幕层必须实际不渲染：Style 4 的 Remotion 主渲染不叠加 CaptionLayer，数学处理路径输出空 captions 数组，不以字幕变化额外取帧。Fish 音轨照常生成并加入视频。视频自带语音仍可作为日后另行制作平台字幕的来源，但最终板书画面不显示内嵌字幕。
 - **最终成片逐页检查**：检查内容累积最多的末帧、长分式/根号/下标、多行文字和 SVG 下沿，保证公式全部显示且在 Y≤1000 之内，字幕确实不出现；不能因为关闭字幕就允许数学内容溢出、黑屏或闪烁。仅静态检查的素材包不得宣称已经通过 Windows EXE 实机渲染。
 - 需要翻页时，在 math_script.json.pages 中使用连续 page-N，在新页面首个 Fish beat 增加 new_page，保持 Fish segment 与 beat 顺序和数学推导一致。EXE 支持最多 100 页，但没有人为最少/最多页数指标；根据实际理解与画面需要安排。
+
+
+### 6.4.2 必须可视化的数学思路（Visual Board v1.0；兼容 Style 4 v2）
+
+**图形是教学证明的一部分，不是装饰。** 解题后、冻结英文口播前，逐题判断关键思路是否依赖空间、位置、对应、分类、变化或小规模实例。几何、网格/染色、骨牌铺设、图论、路径、数轴、坐标图像、面积/分割、排列与组合构造、树状分类、集合关系，以及低年级需要具体物体/条形模型的题，凡图能实质解释关键思路，必须在解题板书中提供真实可读、数学正确的图解；仅在封面放图不算。纯代数或简单计算若公式与逐步板书已足够清楚，不强制画图或延长视频。
+
+**实现：结构化 JSON 驱动，SVG 为现有图形载体。** 保留 `schema_version: 2`、`mode: "math_board_v2"` 及已支持的动作，不发明 draw_grid、diagram_action、shade_cells、place_arrow、highlight 等新 EXE action，也不增加未经核实的根字段。本批样包已使用 `add_svg`，其已观察到的格式如下（这是单个现有 action 示例，不是完整题包）：
+
+```json
+{"type":"add_svg","id":"grid_stage_1","svg":"<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 240 100\"><rect x=\"20\" y=\"20\" width=\"80\" height=\"40\" fill=\"none\" stroke=\"#94A3B8\" stroke-width=\"2\"/><path d=\"M60 20V60\" stroke=\"#94A3B8\" stroke-width=\"2\"/><path d=\"M32 40H47L42 35M47 40L42 45\" fill=\"none\" stroke=\"#38BDF8\" stroke-width=\"2\"/></svg>"}
+```
+
+- 先在生成过程内部构造结构化数学对象（不另加 EXE 字段）：网格的行列和单元格坐标、箭头的起终点、染色/骨牌的覆盖格；几何的点坐标/线段/圆/角及标注；表格/数轴/坐标系/树图的值、标签、边与范围。由这些对象确定性生成 inline SVG 字符串，写入当前 beat 的 `add_svg`。使用自包含的基本 SVG 图元、明确 viewBox、可读的文字和高对比配色；不依赖外部资源、脚本、远程字体、AI 生图或未经验证的 SVG 特性。
+- 分阶段显示：先画出学生需要观察的初始对象，再在对应的后续 Fish beats 显示染色、辅助线、示例、配对、高亮或构造结果。每一步图必须对应当时口播的内容，不提前展示解答。用已核实的 `replace` SVG 能力时才可原位更新；未核实时，使用独立 ID 的 `add_svg` 静态阶段图，并通过必要的 `new_page` 管理空间，禁止叠放导致遮挡或假装同一 beat 内有逐动作动画。每个 beat 最多一次 `new_page`，放在其首位；每个实际新页面仅在首个对应 beat 翻页一次，页码连续。
+- **非显然的转化必须有具体桥梁。** 例如从箭头排列变为完美匹配、从匹配变为骨牌、从具体排列变为递推：至少展示一个完整可验证的具体例子，明确每一步对应关系、逆向构造、为何不重不漏，以及独立性（如涉及）。递推先展示基本情形及具体对象，再以图解释穷尽且互斥的分类，最后写出递推式及实际代入。不准只写术语名称、直接跳到结论或以口播的惊叹代替解释。
+- OMC Q25 教学例（只作方法示例，不可套用于其他题）：2×6 网格；12 个箭头与 12 个格推出每格恰有一个入箭头；展示棋盘染色；分别展示黑→白、白→黑的完整合法匹配与骨牌覆盖，解释两组选择互不限制且合成后每格恰有一个入箭头和一个出箭头；画出 2×n 左端竖放一块与横放两块两种情况；显示 d₀=1、d₁=1 及 d₂ 至 d₆ 的递推得到 13，最终 13²=169。可用多张逐阶段 SVG 配合公式和自然英文讲解，不强制页数、词数或时长。
+- 原题必需的图表、数字线索与标注必须忠实于已核验题面，并让学生在读题阶段即可独立尝试，不能到公布解法时才展示；不得把通用三角形或想象的图替代原题。如果当前 intro 契约没有已核实的图形承载能力，先寻找合规且等价的完整题面表示；仍无法在读题页完整呈现时，标记 FORMAT_FAILED（或来源本身缺失则 SOURCE_UNVERIFIED），不要擅自扩展 intro schema、改变首段 actions: [] 或交付不完整题目。
+- 图形 QA：逐个核对点线关系、比例/非按比例标识、角度/长度/数字、箭头邻接与方向、网格边界、匹配唯一性、骨牌覆盖是否无重叠无漏格、分类实例是否合法及最终答案一致；运行可用的程序校验或独立计算。检查 SVG XML 解析、实际图像可读性、标签不重叠、末帧不超过 Y=1000、图和文字的出现与口播同步。数学正确但缺少必需图解，属于教学 QA 失败，定点修复后再打包；不能运行 EXE 时只报告静态兼容性检查。
+
+**讲解语气与深度：** 使用自然、耐心的英文数学老师口吻，避免反复使用 WHOA、BOOM、STOP AND STARE 等夸张表达或全大写喊话。难题必须让普通目标年级学生理解为什么会想到关键技巧、为什么它成立；需要时主动增加例子、图解、证明和相应口播。简单题讲清即可。不设置机械词数下限，也不能因批量任务压缩必要的推导。
 
 ## 6.5 HardMathDecoded 题目 ZIP：`metadata.json` 必须生成
 
