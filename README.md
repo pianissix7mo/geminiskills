@@ -85,9 +85,9 @@ node skills/math_lesson_analysis/scripts/validate_skill.mjs
 
 ---
 
-## HardMathDecoded 数学视频批量生产（v2.0）
+## HardMathDecoded 数学视频批量生产（v2.2）
 
-单文件独立 Skill，完整内嵌原版学生优先教学规范，逐题自适应目标年级（五年级题须让普通五年级学生听懂；高中难题默认十年级基础）。标准每批100道指定题目：核实原题、去重、难度筛选、独立解题与验算、英文讲解、Style 4 v2 板书、独立封面、metadata、逐题 QA、独立题目 ZIP 及总包对账。此阶段不做 TTS 或视频渲染。
+单文件独立 Skill，完整内嵌原版学生优先教学规范，逐题自适应目标年级（五年级题须让普通五年级学生听懂；高中难题默认十年级基础）。标准每批100道指定题目：核实原题、去重、难度筛选、独立解题与验算、英文讲解、Style 4 v2 板书、独立封面、metadata、逐题 QA、独立题目 ZIP 及总包对账。v2.2 增加强制 Teaching Quality QA：独立数学复核、适龄教学桥梁、有效口播词数诊断、口播清稿、图解同步与逐题证据；支持已有题包定点修复。此阶段不做 TTS 或视频渲染。
 
 **AI Studio / Gemini / Antigravity 入口：**
 
