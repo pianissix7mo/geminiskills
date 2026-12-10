@@ -42,8 +42,8 @@ Automatically activate Finance Mode whenever the script centers on stocks, earni
 3. Determine target duration `T` for every Slide:
 
    - **Pre-voiced**: Read exact per-Slide duration from `tts/manifest.json` or run `ffprobe` on the corresponding `tts/` MP3 segments.
-   - **Unvoiced**: Estimate `T` from narration text (Chinese: `char_count / 4.2` seconds; English: `word_count / 2.4` seconds), minimum 5.0 seconds per Slide.
-4. Set each Slide's required video duration to `T_target = T + 1.5` seconds.
+   - **Unvoiced**: First strip Fish Audio bracket tags (such as `[serious, engaging storytelling]`) and whitespace so only spoken narration text is counted. Then estimate `T` using calibrated speaking rates (Chinese: `spoken_chars_with_punct / 4.8` seconds — or `spoken_cjk_alnum / 4.5` seconds, calibrated from ~5.26–5.47 chars/s real TTS output to prevent both freeze-frames and excessive end-clipping; English: `word_count / 2.4` seconds), minimum 5.0 seconds per Slide.
+4. Set each Slide's required video duration to `T_target = T + 1.5` seconds (or `T + 2.0` seconds for unvoiced slides with heavy pauses).
 
 ### Step 2: Break Each Slide into Sub-Shots
 
