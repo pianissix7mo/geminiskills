@@ -1,137 +1,179 @@
 ---
 name: image-gemini
-description: V3.1｜完整口播稿到 EXE Style 3 ZIP 的批量视觉制作：验收、真实高清搜图、AI 补图、全屏图片叠加短标题的独立封面、发布资料、已配音保护、官方与制作端校验；也兼容明确指定的纯搜图模式。
+description: V4.1｜完整口播稿、预配音 ZIP 或既有静态包到 EXE Style 3 动态视觉包的批量制作（纪录片与财经新闻双模式）：多镜头 1080p 无声 slideN.mp4（4-6 秒快节奏剪辑，财经题材自动启用 Python 实绘可核验数据图表并允许停留 8-12 秒）、严格商用与二次修改授权核验、已有静态包与合格封面自动复用、全屏独立封面（超粗短标题、按题材核验真人肖像、单张实拍免抠硬优先、原尺寸轮廓完整性与 120×68 缩览双验收）、简介禁提 AI、已配音字节级保护与 SHA-256 校验、Google Drive 防超限分批上传及 EXE Style 3 兼容打包。
 ---
+# Image Gemini V4.1 — 全流程动态纪录片与财经视频视觉制作
 
-# Image Gemini V3.1 — 全流程视频素材制作
+Full-pipeline production skill for fast-paced, documentary and financial-news EXE Style 3 packages in Chat mode and Task mode. Instead of one static image per Slide, each Slide is assembled into a silent, full-bleed 1080p `slideN.mp4` made of 4-6 second sub-shots (or 8-12 second holds for key financial data charts) combining compliant real video B-roll, real HD archival/news photos with Ken Burns motion, Python-rendered verifiable financial charts (for finance/economics topics), and targeted AI reconstructions.
 
-## 0. 默认任务与执行原则
+## When to Use
 
-收到一篇或多篇完整口播稿、文件夹、ZIP（包括多层合集）、Drive 输入目录或之前的搜图交接包，默认从头到尾完成每篇的 Style 3 素材内包，最终交付可下载或已上传核实的成品。无需另一个 AI 接手。只在用户明确要求「只搜图」「只做封面」「单张测试」时缩小任务范围。用户明确指定本轮数量或篇号时按其要求；普通批次处理全部输入，不默认只做五篇。Drive 定时任务若未指定数量，每轮处理五篇，优先恢复未完成篇目；用户指定从后往前等顺序时遵守。
+- The user provides one or more narration scripts, pre-voiced ZIPs, existing static-image Style 3 ZIPs to upgrade, or Google Drive folders to produce EXE Style 3 packages.
+- The user wants documentary-style or financial-news dynamic `slideN.mp4` visual packages with full-bleed thumbnail, YouTube metadata, and audit report.
+- Only narrow scope (for example, thumbnail-only or single-slide test) when the user explicitly requests it.
 
-制作流程：盘点与冻结 → 逐页验收已有媒体 → 真实搜图与补搜 → 每篇 60% 门槛 → 逐缺页实际生成 → 独立封面 → metadata → 逐页 QA → 内包打包 → 双校验 → 外层合集或 Drive 成品 → 逐篇结案。不得只给方案、prompt、图片网址、搜索预览、空 ZIP、占位图或中途交接冒充成品。能使用工具就实际完成，无需逐页请求用户批准；能力或配额不足时保留实物、继续其他篇，明确缺项，禁止声称后台会继续或虚报成功。
+## Core Constraints
 
-本 Skill 是可独立阅读的 Gemini 入口；正式导入行为以目标 EXE 对应的 V6 源码及官方检查器为准。如果能够访问生产仓库，开工前读取同一 main 提交下的高清搜图、V6 入口、WORK_AUTO_V6.md、references/channels.md、art-direction.md、thumbnail.md 与必要检查器；不能访问时可按本 Skill 制作素材，但不可伪造官方校验或宣称版本兼容。纯搜图仍可独立执行。
+- **Protect existing TTS and narration**: Keep `original_narration.txt` byte-exact (including title, Slide order, Fish bracket tags, BOM, and line endings). If audio, manifests, or `.receipt.json` files exist, permanently mark the item as pre-voiced, keep `tts/` untouched in original relative paths, and verify SHA-256 hashes before and after packaging. Never re-voice, transcode, or alter bound text.
+- **Reuse existing qualified assets on upgrades**: When upgrading existing static-image ZIP packages, automatically reuse all relevant, high-quality, commercially licensed images and only thumbnails that pass Step 5, including subject selection, full-res contour integrity, and the 120×68 check. Preserve narration and TTS byte-exactly. Only acquire additional assets when necessary to improve visual quality, pacing, or factual accuracy. Avoid unnecessary regeneration and quota consumption.
+- **Silent video only**: Every generated `slideN.mp4` must have no audio track (`-an`), matching Style 3 EXE expectations. Do not attempt to keep or splice external interview audio.
+- **Strictly longer than voiceover**: Style 3 freezes the last frame if `slideN.mp4` is shorter than narration and cleanly trims if longer. Always make each `slideN.mp4` duration `>= T + 1.5s` (minimum `T + 1.0s`), where `T` is the exact Slide audio duration (or estimated narration duration).
+- **Strict commercial-use license verification**: Every external video, photograph, and thumbnail asset must have a verified license permitting commercial use and modification. Public accessibility does not constitute permission. Reject unknown licenses, editorial-only assets, `CC BY-NC`, and `CC BY-ND`. Prefer Public Domain, `CC0`, `CC BY`, and commercial-safe stock (`Pexels`/`Pixabay`) over `CC BY-SA` when keeping Standard YouTube License. Fulfill all attribution and applicable ShareAlike requirements, and include required external-asset credits in the YouTube `description` or video. If licensing cannot be verified, replace the asset with compliant stock footage or, where allowed, AI reconstruction. For covers follow Step 5A. Never fabricate license information. Never scrape copyrighted documentaries (such as Netflix, Vice, or paid streaming) or blur out burned-in subtitles with grey bars.
+- **No AI mentions in YouTube metadata**: Never mention AI, AI-generated visuals, or AI reconstruction in `metadata.json` (`long.title` or `long.description`); keep AI provenance strictly in `sources_and_audit.md`.
+- **Bottom 15% clean**: Keep full-bleed 16:9 visuals extending to all four edges with no artificial black bars or caption boxes, because EXE overlays subtitles at the bottom. All Python-rendered charts must keep axes, legends, and source lines above the bottom 15% safe zone.
 
-## 1. 盘点、锁稿与冻结 TTS
+## Finance & Economics Mode (Auto-Detected)
 
-- 安全检查 ZIP 路径、重复成员、CRC、解压大小；逐层定位每篇原稿、原篇号、标题、连续 Slide、已有图片、MP4、封面、metadata 和音频依赖。先读全篇。使用篇号、相对路径、原稿字节及 SHA-256 唯一匹配；冲突不猜测。每篇独立工作目录，原输入不动。
-- 完整口播稿默认定稿，无论是否配音；保留原始正文、标题、Slide 顺序、Fish 方括号语气标签及原文件字节（包括 BOM、换行）。只有用户明确要求改稿才编辑。已有合格图、MP4 和独立封面直接复用；不得为统一风格而全部重做。
-- 用户声明已配音，或发现音频、Manifest、回执、时长等，立即永久标记本篇必须复用 TTS。保留完整原 ZIP，制作仅在副本上进行；冻结原稿、原音频、Manifest、回执、发音配置及依赖的原始相对路径和字节，并记录 SHA-256。即使后续目录缺失也不能解除复用标记。禁止重新配音、转码、移动路径、重签、补造回执、猜测时长或修改已绑定的文本／语言。
-- 已配音搜图交接若仅有原稿加图片，必须与完整原配音包配对；不能以交接目录替换原包。缺原包时保留素材并阻断成品。
-- 当前 EXE 递归寻找唯一的 original_narration.txt 或 narration.txt；已配音原稿只是文件名不识别时，可在同级增加字节完全一致的 original_narration.txt，保留原文件；不得产生两个可识别原稿。分镜必须连续，解析失败不得静默改冻结稿。
-- 原稿同级 tts/ 保留 manifest.json、manifest-validation.json、rendered_segments.json、每段原 MP3 和匹配的 .receipt.json（例如 001-seg-001.mp3 与 001-seg-001.receipt.json）。清单音频路径保持 tts/<原文件名>。不向 tts/ 增加文件。最终内包逐冻结成员比对原路径、字节与 SHA-256；保留音频语言设置及所有绑定字段。仅修改视觉和未绑定的发布字段。
+Automatically activate Finance Mode whenever the script centers on stocks, earnings, corporate revenue, valuation, investing, business finance, or macroeconomic indicators:
 
-## 2. 真实高清搜图
+- **Real Python-rendered data charts only**: Plot real stock prices, earnings, valuation multiples, revenue growth, and macroeconomic series programmatically with `scripts/render_finance_chart.py` (Python/matplotlib, 1920x1080). Never use AI image generation to draw charts, graphs, or financial tables.
+- **100% verifiable data**: Every plotted figure must come from verifiable primary/market sources (company IR / SEC / exchange filings, official central banks / statistics bureaus, FRED, Google Finance / verified market data). Every chart must display explicit **Source, As-of Date, and Unit** on-chart and in `sources_and_audit.md`. Never invent, estimate, or fabricate numbers.
+- **Target visual mix (Finance Mode)**: Aim for approximately **35% real video B-roll, 30% Python financial charts, 20% real HD photos, 15% AI scene reconstructions** (keeping real + programmatic non-AI coverage around 85%).
+- **Pacing for charts**: Keep normal shots at **4.0 to 6.0 seconds**, and allow important data charts to hold **8.0 to 12.0 seconds** using `motion: "gentle_zoom"` in `scripts/assemble_slide.py` so labels and numbers stay crisp and easy to read.
+- **Professional financial-news aesthetic**: Keep visuals grounded in authentic financial journalism (stock exchanges, company HQs, products/factories, macro/shipping/energy scenes, real executives/landmarks). Avoid irrelevant generic stock footage and never fabricate fake news websites, fake Bloomberg/terminal screenshots, or fake headline cards.
+- **Finance thumbnail**: Decide who or what drives the story before searching. Apply Step 5 to both new and reused covers. Reserve a verified real portrait for person-led stories. The slide mix and Tier C reconstruction fallback do not apply to finance/news covers.
 
-| 题材 | 优先网络素材 |
-|---|---|
-| 全球城市档案、旅游 | 指定城市实景、街景、地标、美食、交通、建筑 |
-| 地球档案、自然、动物 | 指定地点风景、山川地质、真实动物摄影、可靠观测 |
-| 人类群星录、历史 | 有年代的人物肖像、古画、文物、遗址、历史档案 |
-| 文明战争史、灾难谜案 | 历史照片、事件档案、地图、遗址 |
-| 宇宙档案 | NASA、ESA、ESO 观测图及可靠科学图 |
-| 史前世界 | 化石、骨架、博物馆、可靠非 AI 科学复原 |
-| 人体、健康 | 医学摄影、解剖、显微、专业科学图 |
-| 商业、财经、科技、工程 | 公司、产品、人物、工厂、真实新闻图、权威数据图 |
-| 万物简史、世界如何运转、职业教育 | 实物、设备、行业场景、设施、可靠示意 |
-| 全球美食 | 指定菜品、原料、制作过程、当地饮食场景 |
-| 书籍、思想、神话 | 原版书、手稿、艺术品、文物、能说明主题的相关实景；不把后世想象当史实 |
+## Workflow
 
-1. 按 Slide 正文而非仅标题搜索。优先精确主体、地点、年代、事件、型号、角度或馆藏号；用英文、当地语言、原名及必要中文。城市、自然与动物尽量全部采用真实对应照片；其他也尽量搜齐。先复用用户提供且通过验收的素材，只补缺页或不合格页。
-2. 优先 Commons、官方档案、博物馆、大学、科研机构、原始数据与明确可商业使用的素材；追溯来源页、原图、作者/权利人、许可、所需署名和裁切。可访问不等于可商业使用；许可无法履行、来源不明或仅搜索缩略图则换图。Commons 可查询 imageinfo 的 url、size、extmetadata。
-3. 核验图中对象、场景、年代、地点及证据用途。仅确认属于该事件的照片才作现场；允许相关真实场景、其他时期同主体、档案、文物和科学图，但不得暗示错误身份、时间、地点或因果。历史档案、古画、地图、可靠科学图及非 AI 专业复原适合题材时可计入真实网络素材；生成图、AI 扩图、AI 放大、疑似生成且无法核实的素材不计。
-4. 下载实际原图并打开检查，原生可用 16:9 裁切区域至少 1920×1080；仅等比裁切或缩小，保留主体和必要信息。排除水印、拼版、边框、缩略图、损坏、伪高清及同篇重复原图（不同裁切也算重复）。连续三张高度相似构图不得通过；交替远景、局部、场景、实物或证据，让每页增加新观察。
-5. 找到合格图立即保存；Drive 模式边做边上传到工作目录，不等整篇。困难页最后集中换关键词、来源、角度或证据类型补搜。不要无效循环或用不相关图片凑数。
+### Step 1: Inventory, Lock Script, and Calculate Slide Durations
 
-## 3. 每篇 60% 硬门槛
+1. Inspect the input (single script, folder, ZIP, or Drive directory). Work in a separate copy so the original input stays untouched.
+2. Parse continuous Slide numbers (`Slide 1`, `Slide 2`, ...) and full text. Detect whether the episode is **General Documentary Mode** or **Finance & Economics Mode**. When upgrading an existing static-image ZIP package, inventory and automatically retain all relevant, high-quality, commercially licensed slide images. Treat existing thumbnails as candidates pending Step 5.
+3. Determine target duration `T` for every Slide:
 
-分母 N 为本篇全部正文 Slide。最低合格真实网络图页数为 ceil(0.60*N)，整数公式 (3*N+4)//5。每页只计实际采用的一份不重复、合格、可追溯非 AI 网络素材；用户提供且通过同标准验收的图可计。封面、MP4、AI 图、AI 放大、来源不明、不合格图不计。10 页至少 6 张；11 页至少 7 张。不得按整批平均计算。
+   - **Pre-voiced**: Read exact per-Slide duration from `tts/manifest.json` or run `ffprobe` on the corresponding `tts/` MP3 segments.
+   - **Unvoiced**: First strip Fish Audio bracket tags (such as `[serious, engaging storytelling]`) and whitespace so only spoken narration text is counted. Then estimate `T` using calibrated speaking rates (Chinese: `spoken_chars_with_punct / 4.8` seconds — or `spoken_cjk_alnum / 4.5` seconds, calibrated from ~5.26–5.47 chars/s real TTS output to prevent both freeze-frames and excessive end-clipping; English: `word_count / 2.4` seconds), minimum 5.0 seconds per Slide.
+4. Set each Slide's required video duration to `T_target = T + 1.5` seconds (or `T + 2.0` seconds for unvoiced slides with heavy pauses).
 
-先补搜并尽量搜齐，达到门槛才开始该篇 AI 缺图制作。若补搜仍不足，保留合格资产，报告已达数／总数、最低要求、差几张与缺页，继续其他篇。不可用 AI 伪装真实网络图或将搜图篇悄悄改称独立生图项目以绕过门槛。若用户明确提出与搜图任务不同的独立纯生成项目，才采用独立 V6 模式，并如实标记；不得把原本失败的搜图篇自动切换。
+### Step 2: Break Each Slide into Sub-Shots
 
-## 4. AI 补图（Gemini 实际图像生成）
+1. Read the entire script first to establish topic tone (investigative, historical, crime/case archive, geopolitics, science, urban documentary, or financial news).
+2. Split every Slide into sequential sub-shots summing to at least `T_target`:
 
-- 达标后才处理缺页；保留已验收媒体。使用当前 Gemini 环境实际可调用的图像生成能力（例如 Nano Banana），每个缺页独立生成、独立文件。不能调用、无法取得实际图像或配额不足时标明缺页，不拿代码绘图、文字卡占位、prompt、网图冒充 AI 成品。
-- 先读整篇，归纳观看理由，按每页任务决定主体、场景、位置、原理、关系、证据或氛围。根据题材确定写实摄影感、档案风格、可靠科学解释图或艺术隐喻；不套统一画面，不强制每页排字。财经以真实业务和人物、专业新闻编辑及可核实数据为主；禁止虚构行情屏、伪造新闻图、假会面。城市与自然优先保持地标与地貌正确。历史同一人以可靠参考固定身份、年代和年龄；涉及服饰、建筑与器物按时代核对。
-- 每页明确画面用途、唯一主体、参考图作用、须保真细节、精确可见文字（可明确无字）。原生 16:9 全画幅，目标 1920×1080 或更高；底部最后 15% 是同一自然画面并延伸至最底边，无留白字幕带、黑边、假页脚。EXE 自动叠字幕。严禁拼图切片、多页合成一图、同底图换字、程序化占位、伪 MP4、硬拉伸及空图。若生成器无法原生输出目标像素，保留实际尺寸并检查 16:9 可用清晰度，不伪称原生 1080p；必要时重生。
-- 中文口播新增文字用简体中文，英文口播用英文，必要专名、型号除外；真实原照的牌匾、铭牌和文献不改。数据、地图、科学结构先核对权威参考，实际成图逐字读数、核方向、比例、箭头、单位、时代；稿外新事实无可靠来源不加。拟真重建、合成若可能被误认为事件实录，画面以口播语言明确标注「场景重建」或等价文字，包外记披露事项；不得用假监控、假新闻台标、假签名等冒充证据。
-- 打开每张实际生成图检查构图、边缘、清晰度、主体、文字、事实和相邻页重复；失败仅重做该页。连续失败换表达方式，不无限重试。MP4 仅使用用户提供合格素材，检查首中尾画面和静音可用性。
+   - Standard shots: **4.0 to 6.0 seconds** (`K = max(1, round(T_target / 5.0))`).
+   - Key financial data chart shots (Finance Mode): **8.0 to 12.0 seconds** so viewers can digest the numbers.
+3. Vary framing across adjacent shots (for example: establishing wide shot -> environmental B-roll -> verifiable data chart or archive close-up -> detail or transition shot). Never repeat the same clip or photo twice in the same episode, and avoid three consecutive visually identical compositions.
 
-## 5. 独立封面（V3.1：全屏画面＋叠加短标题）
+### Step 3: Gather Visual Assets & Render Financial Charts
 
-仅沿用符合新版构图的已有合格独立封面，否则实际调用 Gemini 图像生成。单独设计一张 thumbnail.jpg 或 thumbnail.png，原生 16:9、目标 1920×1080；不得将 Slide 1 改名充数。封面与标题共同兑现本篇观看理由：城市突出真实可辨地标／生活场景，历史突出人物与关键遗物，科技突出实际设备，财经和人物政治新闻以真实肖像、真实业务摄影和关键事实为基础做编辑构图，不生成假新闻现场。
+Target at least 60% real non-AI visual coverage in General Documentary Mode, or the **35% real video / 30% Python charts / 20% real HD photos / 15% AI** mix in Finance Mode. Track every asset's URL, creator, license, data source, and type in `sources_and_audit.md`.
 
-### 5.1 强制全屏构图
+**Thumbnail sourcing**: Apply Step 5A now. Search for the cover subject separately from Slide B-roll. If a real portrait is needed, secure it before settling on a background.
 
-- 全出血（full-bleed）：同一完整视觉场景铺满 16:9 画布四边，标题下方也必须有连续的图像内容。禁止左侧或右侧纯黑／纯色标题区、半屏黑底、独立文字面板、上下色块、硬分割图文布局及为文字留出的人工空白区。允许主体偏置，但不能将另一半替换为背景色。封面不是 PPT 图文分栏。
-- 先设计有辨识度、有点击吸引力的完整画面，再将短标题直接叠加在画面上；根据主体和视觉重心选择上、中、下、左或右的位置，不固定模板，不要求为了排字牺牲图像内容。以真实主体的特写、尺度、光影、动作、反差或空间纵深创造视觉吸引力。避免千篇一律的人物半身照＋大字、通用科技背景、无关装饰及虚假戏剧场面。财经保持真实新闻摄影风格，避免廉价 3D 科技插画；其他题材按频道选择合适的真实或明确非纪实表达。
-- 可用醒目粗体、高对比字色、少量强调色、描边、柔和阴影或轻微局部渐变辅助读字；渐变下方必须仍看得见图像，不可形成大面积黑色面板。标题不能遮住人物脸部、关键主体、证据；避开右下角 YouTube 时长标记。
+**Download & Rate-Limit Hygiene**:
+- When fetching from Wikimedia Commons, request `iiurlwidth=2048` thumbnails for huge multi-megapixel photos to stay fast while keeping full HD quality.
+- Throttle downloads politely (`<= 2` concurrent workers or `0.8-1.5s` spacing between requests) to avoid HTTP `429 Too Many Requests` lockouts.
+- Strip query parameters (`url.split('?')[0]`) before passing media URLs to `ffmpeg`, and trim remote video clips cleanly to ~7.5-8.0s segments instead of downloading full multi-hundred-MB source videos.
 
-### 5.2 短标题与生图提示
+1. **Tier A - Real Compliant Video B-roll (Priority for motion and pacing)**:
 
-每张封面默认必须包含醒目、清晰可读的主短标题（仅用户明确要求无字封面时例外）。中文使用简体中文，英文使用英文；优先提炼本期核心冲突、亮点或观看理由，而非照搬完整发布标题。中文优先约 4–12 字，英文优先约 2–6 个词，通常 1–2 行；必要专名或事实可适当放宽。副标题仅在确有信息增量时添加。主标题须具有明显字号层级、高对比度及充足安全边距，不使用夸大事实的文案。封面标题与发布标题互补，不改原稿或发布标题来适配封面。
+   - Search by concrete visual subjects from the Slide text using English and local-language keywords.
+   - Primary sources: Pexels Video, Pixabay Video, Wikimedia Commons video, Internet Archive (public-domain newsreels and archival documentaries), NASA/NOAA/government public-domain footage.
+   - Verify commercial-use & modification license (reject unknown, editorial-only, `CC BY-NC`, `CC BY-ND`), downloadable MP4/MOV/WebM, landscape orientation (or clean 16:9 crop), usable resolution (1080p preferred, 720p minimum for genuine historical footage), no watermarks, and no burned-in subtitles. If a compliant archive clip has tiny edge text, crop cleanly via `crop_bottom_pct` (max 10%) instead of adding a blur bar.
 
-每次实际生图提示均明确写出准确的逐字标题、主体、真实参考及以下约束（明确要求无字时去掉标题要求）：
+2. **Tier B1 - Verifiable Python Financial Charts (Finance Mode, ~30% target)**:
 
-> Full-bleed image across the entire 16:9 canvas, 1920×1080 target. Bold short title overlaid directly on the image. Choose text placement according to the scene and visual focal point. The image remains visible behind the title and extends to all four edges. No black title panel, no split layout, no empty text-only region, no opaque text block. Use subtle local shading, outline or shadow only if needed for readability. Preserve the main subject and mobile readability.
+   - Retrieve real, verified figures from official filings, market data tools, or statistical sources before plotting.
+   - Render 1920x1080 dark financial-news charts using `scripts/render_finance_chart.py`:
 
-### 5.3 实际成图验收
+```bash
+python scripts/render_finance_chart.py --spec work/charts/chart_s03.json --output work/assets/charts/chart_s03.png
+```
 
-打开实际成图核对错字、漏字、标题内容、主体识别及全画幅覆盖；按 320×180 手机缩览及右下角时长遮挡验收，再放大核对人脸、文字、事实和边缘。任何黑底／纯色分栏、人工空白标题区、主标题缺失（明确无字任务除外）、文字不可读、关键主体被字遮挡，均为封面不合格，必须仅针对封面修正，不得重做合格正文、配音或其他媒体。旧封面只有符合新规则才算合格；不自动批量返工已经交付的历史作品。默认一张，未获合格封面不能标记完成。
+   - Verify every chart includes exact **title, unit, as-of date, and source**, has zero overlapping text, and leaves the bottom 15% clear for EXE subtitles. Animate with `motion: "gentle_zoom"` for 8-12s.
 
-## 6. 发布资料
+3. **Tier B2 - Real HD Photos Animated with Ken Burns (Priority for exact people, places, and evidence)**:
 
-主动生成 UTF-8 metadata.json，形式如下（示例值须替换）：
+   - Reuse qualified existing slide images from upgraded packages first, then fetch verified real HD photos (`>= 1920x1080` usable 16:9 crop) with verified commercial-use & modification licenses from Wikimedia Commons, museums, official archives, or verified public sources only for remaining gaps.
+   - Animate each photo into a 4-6 second smooth zoom or pan clip (`zoom_in`, `zoom_out`, `pan_left`, `pan_right`), alternating motion direction between adjacent shots.
+
+4. **Tier C - AI Reconstruction Fallback and Optional Hook Boost**:
+
+   - Generate realistic 16:9 AI stills (via available Gemini image generation) only for unfilmable scenes, historical reconstructions, conceptual financial scenes, or gaps after real search / unverifiable licensing, then animate them with subtle Ken Burns motion. Never use AI for data charts or fake news screenshots.
+   - If a photorealistic AI reconstruction could be mistaken for actual documentary evidence, add a subtle corner label ("场景重建" for Chinese scripts, "Reconstruction" for English scripts) in the top-right corner (well clear of the bottom 15% subtitle zone) and note it in `sources_and_audit.md` (never in YouTube `description`).
+   - **Optional Veo Hook**: If Veo video generation is available and within daily quota and outputs can be saved locally, spend at most 1-2 generations strictly on Slide 1 (opening hook) or the single highest-impact climax shot. Never rely on Veo to fill the whole episode.
+
+### Step 4: Assemble `slideN.mp4` via FFmpeg
+
+1. Use the bundled helper script `scripts/assemble_slide.py` to normalize and assemble each Slide's sub-shots into a single `1920x1080`, `30fps`, `yuv420p`, H.264, silent (`-an`) `slideN.mp4`.
+   - The script uses 1.33x supersampling (`2560x1440`), `-preset veryfast`, stream-copy concat (`+faststart`), and Drive-safe bitrate capping (`-crf 24 -maxrate 1350k -bufsize 2700k` by default, keeping each 30-37s slide around 3.5-6.5 MB and ~15-20s to render on 2-core sandboxes). Pass `--high-bitrate` only if uncompressed archival bitrate is explicitly requested for local-only delivery.
+   - Supported image motions: `zoom_in`, `zoom_out`, `pan_left`, `pan_right`, and `gentle_zoom` (1.03x ultra-subtle zoom recommended for 8-12s financial charts).
+2. Build a JSON plan per Slide matching the schema in `scripts/assemble_slide.py`, then run:
+
+```bash
+python scripts/assemble_slide.py --plan work/slide1_plan.json --output work/out/slide1.mp4 --qa-dir work/qa
+```
+
+3. Verify the script exits 0 and confirms `actual_duration >= target_duration` and `has_audio == false`.
+4. Stitch all generated QA keyframes (`slideN_first.jpg`, `slideN_mid.jpg`, `slideN_last.jpg`) into 1-2 compact contact sheets and visually inspect them for black frames, broken aspect ratios, watermarks, visual mismatch, burned-in archive subtitles, overlapping chart labels, or garbled AI text. Re-shoot and re-assemble only failed shots.
+5. **Fallback if shell/FFmpeg is unavailable**: Do not fabricate empty or placeholder MP4 files. Save all verified sub-shot clips, HD photos, charts, JSON plans, and scripts in the output folder, and clearly report that FFmpeg assembly must be run locally.
+
+### Step 5: Independent Full-Bleed Thumbnail (`thumbnail.jpg` or `thumbnail.png`)
+
+Apply these rules to new covers and **before reusing** any existing cover. Produce one independent full-bleed 1920×1080 thumbnail per episode. Never rename Slide 1. Keep the script and publishing title intact.
+
+#### 5A. 先选主角，再搜封面图
+
+- 读完标题、开场和核心论据，先用一句话回答「谁做了什么，或哪个指标发生了什么变化？」按下列顺序选主体。历史人物没有存世照片时，可用来源和身份可靠、许可合规的历史肖像或相关实物，不伪造照片。财经、科技、政治新闻一律用真实新闻摄影或真实照片的编辑合成，禁用插画、卡通、3D、虚构新闻现场和 AI 仿真人脸。
+- **人物主导，必须有本人**。人物专访、讲话、决策、政策表态、人物冲突，以及由特定高管亲自宣布或推动的事件，使用该当事人可辨认的真实近景。不能只放总部、机房、交易所、国旗或走势图。两人确为冲突双方时才放双人。
+- **单家公司主导，主动找人**。财报、业绩指引、业务转型、战略争议，即便标题没写人名，也先查报道时点的负责人和发言人，优先选与本篇直接相关的 CEO 或业务负责人，搭配一个真实业务线索。例如英伟达渠道战略优先找黄仁勋，博通财报解读优先找 Hock Tan。核实人物、任期及与本篇的关系，不能把分析师推测写成本人宣布。纯产品细节或个股行情且人物没有实质作用时，用产品或事件现场。
+- **事件或数据主导**。油价、指数涨跌、宏观数据用可辨认的油轮、交易现场等，让关键数字成为视觉重点。只有报道明确围绕某人行动时才切换到人物构图。禁止为吸睛硬塞名人。
+- 需要真人照片时，用姓名中英文或当地拼写配合公司、职务、事件、`keynote`、`portrait` 等检索。首选合规原图，缺图就换关键词和来源，核对原始图注、身份及商用改编许可。不得以背影、路人、相似脸、合成表情或无关名人替代。补搜仍无合规照片时，需要真人照片的人物主导篇标记封面待补并继续其他篇。公司主导篇可退到具体产品或业务实景，记录原因。
+- **单张原生实拍硬优先，严控高风险抠图**：只要能检索到**自带暗调或干净环境背景的单张高清真人近景**（如发布会、舞台、访谈、会场实拍），一律直接原图裁切并在文字区做局部柔和压暗，**严禁抠图换背景**。仅当完全找不到可用带环境单图且具备可靠人像分割模型时，才允许合规肖像与相关实景自然融合。**严禁在「浅色/白墙背景 + 银发、浅发或戴眼镜人物」上使用 OpenCV GrabCut、颜色阈值或泛洪填充硬抠**；沙盒缺少专业人像分割模型时，宁可继续换关键词补搜单张带环境实拍图，也不强行抠图拼接。
+
+#### 5B. 做成小图也能看清的标题
+
+- 只说一个重点。中文以 **4–9 字、每行约 2–5 字** 为起点，英文 2–6 词。优先两行大字，第一行交代主体，第二行突出动作、疑问或数字。短句可单行。去掉小字副标题、角标、重复说明、倾斜色条和多余标点。放不下先改短文案或换行，禁止缩成左上角两行小字。保留数字单位、涨跌方向、预测与疑问语气，勿将营收增幅说成股价涨幅。
+- 例（仅演示断行，事实以本篇为准，`/` 不印在图上）：`英伟达 / 绕过OEM？`、`油价跌破 / 78美元`、`道指大跌 / 1586点`。不要把发布标题整句搬上来。
+- 先选无字照片，再用可控文字图层排字。中文优先思源黑体 Heavy、Noto Sans CJK SC Black 或同级超粗黑体，缺字重时用 Bold 加实心同色扩边。**字面 100% 不透明，主字纯白，重点用亮黄（#FFDF32），深色实描边**。1920×1080 下从 220–300 px 字号、12–18 px 外描边试排，保持字腔清晰。禁用细体、半透明字、灰金渐变和只靠发光或阴影提亮。文字背后可局部柔和压暗，保留照片细节，人物面部保持明亮。
+- 默认左字右人，可按视线调换。两行合计约占画面高度 42–60%，两行都要能独立读清。单人脸部从额头到下巴约占画高 45–65%，眼睛清楚，文字避开五官。四边留约 5% 文字安全距。右下角宽 32% × 高 25% 留给时长，避开眼口、数字和关键词。照片铺满四边，禁止黑色分栏、纯色文字面板和硬拼接。
+
+#### 5C. 原尺寸轮廓与缩略图双验收，不合格只返工封面
+
+1. **第一道一票否决（1920×1080 全尺寸实看）**：打开最终导出原图，先逐项核查错字、缺字、身份、事实、裁切、授权，并**专门检查人物头顶、发际线/银发边缘、双耳、镜框、下颌与肩部轮廓是否 100% 完整自然**——确认无啃边、无缺头/缺发、无白边光晕、无残留原背景块、无肩部硬直切缝。只要出现任何一处抠图缺损或拼接硬缝，直接判不通过，**优先换单张免抠带环境实拍图重做**，不得用糊边掩盖。
+2. **第二道小图实看（320×180 与 120×68）**：生成 320×180 和 **120×68** 两档内部预览（模拟右下角时长遮挡，预览只作内部检查，勿写入成品或 ZIP）。在 120×68 原尺寸、不放大的情况下，能否一眼读出全部标题、数字与单位，并认出主体？人物主导篇是否能看清当事人的脸？字淡、过小、拥挤、主体错漏或被遮挡都不通过。先删冗词、增大加粗、加强明暗分离或重裁主体，再导出复查。旧图同标准。未能实际查看时标记未验收，禁止报通过。
+3. 仅修本次任务中不合格的封面，保留合格正文媒体和配音。不得自动回改历史发布内容。
+
+### Step 6: Metadata, Style 3 Packaging, Google Drive Upload, and Audit Report
+
+1. Write UTF-8 `metadata.json`:
 
 ```json
 {
   "long": {
-    "title": "正式 YouTube 标题",
-    "description": "自然完整、与稿件一致的发布简介\n\n#相关标签"
+    "title": "YouTube 发布标题（1-100 字符）",
+    "description": "自然完整的简介正文\n\n#标签1 #标签2\n\nCredits:\n- Asset Title by Creator (CC BY 4.0)"
   },
   "language": "zh"
 }
 ```
 
-long.title 1–100 字符；long.description 为字符串、不超过 5000 字符，末尾添加相关 Hashtags。简介自然可发布而非制作说明；可列已核实新闻来源，不编造事实、来源或标签。language 为 zh 或 en，以正文为准，已配音保留原设置及绑定字段。原稿标题不因发布标题而被修改。逐图来源、许可、署名和必要 AI 披露记录留在 EXE 内包外；不可用内部文件名或制作日志填充简介。
+   - Append a concise credits block at the bottom of `long.description` listing only required attribution for external `CC BY` / `CC BY-SA` assets used in the episode.
+   - **Never include any mention of AI, AI-generated imagery, or AI reconstructions** anywhere in `long.title` or `long.description`.
 
-## 7. Style 3 内包结构
+2. Package into `原篇号_标题.zip` with exact Style 3 structure:
 
-普通未配音篇根目录直接包含：
+   - Root contains: `original_narration.txt`, `metadata.json`, `slide1.mp4` ... `slideM.mp4`, `thumbnail.jpg` (or `.png`), and optional `fish_pronunciation.json` if present.
+   - If pre-voiced, keep the exact frozen `tts/` directory and original filenames intact; re-verify every frozen file's SHA-256 against the original input.
+   - No extra temp folders, logs, or planning files inside the ZIP. Windows-safe member names only; total uncompressed size `<= 2 GiB`.
 
-```text
-原篇号_标题.zip
-  original_narration.txt
-  metadata.json
-  slide1.jpg
-  slide2.png
-  slide3.mp4
-  ...
-  thumbnail.jpg
-  fish_pronunciation.json  (仅已有或确需且通过校验时)
-```
+3. Save `sources_and_audit.md` outside the ZIP (or alongside it in Drive) documenting:
 
-原稿为 UTF-8、第一非空行为主标题（最多 100 字符），Slide 1 起连续编号，正文非空。普通稿如原名不符合导入命名，按原字节复制到 original_narration.txt；原输入另行保留，不在内包制造歧义。无法无损兼容时报告阻断，不静默改稿。已配音篇按 §1 保留原有层级和冻结成员，根目录白名单不能覆盖冻结规则。
-每页恰好一份最终媒体，允许 png/jpg/jpeg/webp/mp4，扩展名匹配真实格式；不得有缺号或同页重复。原有 MP4 静音播放，短于配音冻结末帧、长于配音截断，不循环、不在 ZIP 指定时长。封面独立，≤50 MB。普通包不造 TTS Manifest、无独立 HOOK/hook.mp4、无额外顶层文件夹、无规划/状态/临时图；Windows 安全成员名，不得绝对路径、..、反斜杠、重复成员；每内包最多 500 文件、未压缩合计 ≤2 GiB。已配音冻结依赖为白名单特例，不能绕过实际导入安全限制。
-每篇实际写出 ZIP，打开读回，检查 CRC、安全路径、媒体可解码、页数、metadata、封面及冻结字节。包外保留最终采用的真实网络图独立目录（APPROVED_DIR，只含按 Slide 编号命名的最终采用图），以及必要的来源与署名记录、校验结果。可以合并为一份包外记录，不逐页产生冗余文件。
+   - Per-Slide target duration vs actual `slideN.mp4` duration.
+   - Sub-shot breakdown (source URL, creator, verified license, or chart data source/date/unit; real video vs chart vs real photo vs AI, noting reused existing assets). Flag any `CC BY-SA` asset explicitly.
+   - Thumbnail subject and rationale, portrait source/identity/license or fallback reason, reuse/rework status, full-res contour integrity check, and actual 320×180 and 120×68 review results.
+   - Visual mix percentages (real video / financial charts / real photos / AI).
+   - Pre-voiced TTS SHA-256 verification status (if applicable).
+   - Official EXE validator status: run `studio/validate_zip.py` if the repo is accessible; otherwise explicitly mark official repo validation as "Not executed in cloud environment - ready for local EXE check". Never fabricate validation passes.
 
-## 8. 官方导入与制作端双校验
+4. **Google Drive Upload Strategy (10 MB Base64 Single-File Limit)**:
+   - `drive:create_file` enforces a 10 MB request payload cap (~7.2 MB raw binary per file), so uploading a single 100-300 MB ZIP directly will fail or time out.
+   - When delivering to Google Drive, create an episode folder (`原篇号_标题_v4`), upload `original_narration.txt`, `metadata.json`, `thumbnail.jpg`, each `< 7 MB` `slideN.mp4` (in parallel batches of 8-10), and split `tts/` into byte-exact `<= 6.8 MB` parts (`tts_part1.zip`, `tts_part2.zip`, ...), plus `sources_and_audit.md`. Verify every uploaded file exists with non-zero size before closing.
 
-必须使用目标 EXE 对应同一版本生产仓库实际检查器及依赖，不能编写简化脚本冒充官方校验。以仓库根目录为工作目录，对每篇执行：
+## Gotchas
 
-```bash
-python studio/validate_zip.py VIDEO.zip --root . --visual-theme style3
-python scripts/check_style3_delivery.py VIDEO.zip --approved-photos APPROVED_DIR
-```
-
-搜图且已配音的第二条必须追加 --require-precomputed-tts；独立 V6 已配音模式第二条仅用 --require-precomputed-tts。独立 V6 普通稿依当前官方合约运行官方校验并人工确认封面和视觉 QA，不谎报不适用的搜图配额检查。搜图任务两个检查器均必须退出 0 且 JSON ok: true。已配音还要求官方 precomputed_tts: true、制作端 precomputed_tts_imported: true，并确认 Stage 3 原稿／语言／分段 Manifest 验证、Stage 4 实际导入预配音成功（回执、文本、模型兼容、成员、音频哈希和 ffprobe 实测正时长，声明差不超过 0.02 秒），才能说明具备复用音频进入 Stage 5 的条件。不可把实际未运行的 EXE Stage 5 称为已渲染成功。不发 Fish 请求、不重配音，不调用付费视频渲染或发布。
-
-检查器只验证结构和导入，不能替代素材语义、许可、逐页视觉及冻结 SHA-256 QA。Gemini Web／Drive 若无 shell、生产仓库权限、检查器或依赖，必须明确标记「素材包，官方校验未执行／不可确认可导入」；保留原包及已完成素材，绝不伪造 ok 或 Stage 5 结果。校验失败修复允许修改的视觉和未绑定字段后重跑，冻结 TTS 失败则阻断并保留原包。不要把未验证 ZIP 混进已验证成品合集。
-
-## 9. 批量执行、Drive 续作与交付
-
-- 本地 ZIP、单篇、多篇外层 ZIP、旧版 approved-photos/ + 交接.md、V2.1 原稿＋编号图目录、Drive 均支持。优先保留合格成果。运行前检查实际已有文件、篇号、原稿和素材哈希；仅复查新增/变更页及受影响相邻页、封面和内包。短暂失败保留成果并检查已有输出再重试，不重复下载或生成。
-- Drive 使用用户指定的输入输出目录及篇号，工作素材边完成边上传；成品每篇一个真实 EXE ZIP，上传后回读确认文件存在、大小与实际内容，不用空目录或链接替代。可使用独立工作区与成品区，保留原输入。用户指定每五篇打一个外包时按其分组；否则多篇合为一个外层 ZIP（只含通过的内包），体积或上传限制时分组并说明。外包解开后逐个导入；每篇内包不能再嵌套多篇。未通过篇另存保留包。
-- 一轮结束必须逐篇简报：篇号、合格真实网络图数/正文总页数、最低门槛与差额、已有 MP4、AI 补图页码、封面状态、官方校验、制作端校验、已配音复用状态及可下载/已核实上传位置。单列未完成篇、具体缺页和阻塞原因；已完成篇照常交付。不得把进度、计划或待生成页称为完成。
-- 对于明确的「只搜图」任务，沿用 V2.1 轻量输出：每篇一个原篇号_原标题目录，只含原始口播稿（原名原格式原字节）和 slide1.jpg/slide2.png 等编号合格真实图，缺页不重编号；不生成 AI 图、封面、metadata、报告、状态文件或新 Manifest，不打 EXE ZIP；Drive 边搜边传，本地仅按用户要求打 ZIP；必要署名与缺页只在聊天中说明。已有 TTS 原包完整保护，不得删除或重新配音。明确恢复全流程时，从已有合格素材继续，不重搜。
+- **Never fake durations with static freeze**: If a Slide needs 18 seconds, do not put one 5-second clip and hope EXE handles it. EXE will freeze the last frame for 13 seconds, ruining documentary pacing. Always assemble enough sub-shots to exceed `T + 1.0s`.
+- **Never plot unverified or AI-drawn numbers**: In Finance Mode, if an exact series cannot be verified from a real source, omit the chart or plot only the verified subset rather than guessing missing quarters or letting AI draw fake axes.
+- **Keep stock footage grounded**: Avoid glossy corporate/commercial clips that clash with investigative or financial-news scripts. When stock video looks off-era or generic, prefer authentic archival/news photos or verified Python data charts.
+- **Batch size in Task mode**: When running in Task mode with Drive inputs, process 1 episode first for an experimental run (or 3-5 episodes max per batch in production) so quality and visual inspection do not degrade over long runs.
+- **Note on local `check_style3_delivery.py`**: Because legacy Style 3 photo-quota checks count static image files rather than assembled MP4s, expect legacy static-photo validators to flag `slideN.mp4` until updated. Rely on `studio/validate_zip.py` for EXE import compatibility and `sources_and_audit.md` for asset ratio auditing.
