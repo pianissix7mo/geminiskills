@@ -1,6 +1,6 @@
 ---
 name: image-gemini
-description: V4.0｜完整口播稿、预配音 ZIP 或既有静态包到 EXE Style 3 动态视觉包的批量制作（纪录片与财经新闻双模式）：多镜头 1080p 无声 slideN.mp4（4-6 秒快节奏剪辑，财经题材自动启用 Python 实绘可核验数据图表并允许停留 8-12 秒）、严格商用与二次修改授权核验、已有静态包与合格封面自动复用、全屏独立短标题封面、简介禁提 AI、已配音字节级保护与 SHA-256 校验、Google Drive 防超限分批上传及 EXE Style 3 兼容打包。
+description: V4.0｜完整口播稿、预配音 ZIP 或既有静态包到 EXE Style 3 动态视觉包的批量制作（纪录片与财经新闻双模式）：多镜头 1080p 无声 slideN.mp4（4-6 秒快节奏剪辑，财经题材自动启用 Python 实绘可核验数据图表并允许停留 8-12 秒）、严格商用与二次修改授权核验、已有静态包与合格封面自动复用、全屏独立封面（超粗短标题、按题材核验真人肖像、120×68 缩览验收）、简介禁提 AI、已配音字节级保护与 SHA-256 校验、Google Drive 防超限分批上传及 EXE Style 3 兼容打包。
 ---
 # Image Gemini V4.0 — 全流程动态纪录片与财经视频视觉制作
 
@@ -15,10 +15,10 @@ Full-pipeline production skill for fast-paced, documentary and financial-news EX
 ## Core Constraints
 
 - **Protect existing TTS and narration**: Keep `original_narration.txt` byte-exact (including title, Slide order, Fish bracket tags, BOM, and line endings). If audio, manifests, or `.receipt.json` files exist, permanently mark the item as pre-voiced, keep `tts/` untouched in original relative paths, and verify SHA-256 hashes before and after packaging. Never re-voice, transcode, or alter bound text.
-- **Reuse existing qualified assets on upgrades**: When upgrading existing static-image ZIP packages, automatically reuse all relevant, high-quality, commercially licensed images and qualified thumbnails. Preserve narration and TTS byte-exactly. Only acquire additional assets when necessary to improve visual quality, pacing, or factual accuracy. Avoid unnecessary regeneration and quota consumption.
+- **Reuse existing qualified assets on upgrades**: When upgrading existing static-image ZIP packages, automatically reuse all relevant, high-quality, commercially licensed images and only thumbnails that pass Step 5, including subject selection and the 120×68 check. Preserve narration and TTS byte-exactly. Only acquire additional assets when necessary to improve visual quality, pacing, or factual accuracy. Avoid unnecessary regeneration and quota consumption.
 - **Silent video only**: Every generated `slideN.mp4` must have no audio track (`-an`), matching Style 3 EXE expectations. Do not attempt to keep or splice external interview audio.
 - **Strictly longer than voiceover**: Style 3 freezes the last frame if `slideN.mp4` is shorter than narration and cleanly trims if longer. Always make each `slideN.mp4` duration `>= T + 1.5s` (minimum `T + 1.0s`), where `T` is the exact Slide audio duration (or estimated narration duration).
-- **Strict commercial-use license verification**: Every external video, photograph, and thumbnail asset must have a verified license permitting commercial use and modification. Public accessibility does not constitute permission. Reject unknown licenses, editorial-only assets, `CC BY-NC`, and `CC BY-ND`. Prefer Public Domain, `CC0`, `CC BY`, and commercial-safe stock (`Pexels`/`Pixabay`) over `CC BY-SA` when keeping Standard YouTube License. Fulfill all attribution and applicable ShareAlike requirements, and include required external-asset credits in the YouTube `description` or video. If licensing cannot be verified, replace the asset with compliant stock footage or AI reconstruction. Never fabricate license information. Never scrape copyrighted documentaries (such as Netflix, Vice, or paid streaming) or blur out burned-in subtitles with grey bars.
+- **Strict commercial-use license verification**: Every external video, photograph, and thumbnail asset must have a verified license permitting commercial use and modification. Public accessibility does not constitute permission. Reject unknown licenses, editorial-only assets, `CC BY-NC`, and `CC BY-ND`. Prefer Public Domain, `CC0`, `CC BY`, and commercial-safe stock (`Pexels`/`Pixabay`) over `CC BY-SA` when keeping Standard YouTube License. Fulfill all attribution and applicable ShareAlike requirements, and include required external-asset credits in the YouTube `description` or video. If licensing cannot be verified, replace the asset with compliant stock footage or, where allowed, AI reconstruction. For covers follow Step 5A. Never fabricate license information. Never scrape copyrighted documentaries (such as Netflix, Vice, or paid streaming) or blur out burned-in subtitles with grey bars.
 - **No AI mentions in YouTube metadata**: Never mention AI, AI-generated visuals, or AI reconstruction in `metadata.json` (`long.title` or `long.description`); keep AI provenance strictly in `sources_and_audit.md`.
 - **Bottom 15% clean**: Keep full-bleed 16:9 visuals extending to all four edges with no artificial black bars or caption boxes, because EXE overlays subtitles at the bottom. All Python-rendered charts must keep axes, legends, and source lines above the bottom 15% safe zone.
 
@@ -31,14 +31,14 @@ Automatically activate Finance Mode whenever the script centers on stocks, earni
 - **Target visual mix (Finance Mode)**: Aim for approximately **35% real video B-roll, 30% Python financial charts, 20% real HD photos, 15% AI scene reconstructions** (keeping real + programmatic non-AI coverage around 85%).
 - **Pacing for charts**: Keep normal shots at **4.0 to 6.0 seconds**, and allow important data charts to hold **8.0 to 12.0 seconds** using `motion: "gentle_zoom"` in `scripts/assemble_slide.py` so labels and numbers stay crisp and easy to read.
 - **Professional financial-news aesthetic**: Keep visuals grounded in authentic financial journalism (stock exchanges, company HQs, products/factories, macro/shipping/energy scenes, real executives/landmarks). Avoid irrelevant generic stock footage and never fabricate fake news websites, fake Bloomberg/terminal screenshots, or fake headline cards.
-- **Finance thumbnail**: Keep full-bleed real financial-news photography style (edge-to-edge, no black panels) with a bold, high-contrast short title.
+- **Finance thumbnail**: Decide who or what drives the story before searching. Apply Step 5 to both new and reused covers. Reserve a verified real portrait for person-led stories. The slide mix and Tier C reconstruction fallback do not apply to finance/news covers.
 
 ## Workflow
 
 ### Step 1: Inventory, Lock Script, and Calculate Slide Durations
 
 1. Inspect the input (single script, folder, ZIP, or Drive directory). Work in a separate copy so the original input stays untouched.
-2. Parse continuous Slide numbers (`Slide 1`, `Slide 2`, ...) and full text. Detect whether the episode is **General Documentary Mode** or **Finance & Economics Mode**. When upgrading an existing static-image ZIP package, inventory and automatically retain all relevant, high-quality, commercially licensed slide images and qualified thumbnails before acquiring any new shots.
+2. Parse continuous Slide numbers (`Slide 1`, `Slide 2`, ...) and full text. Detect whether the episode is **General Documentary Mode** or **Finance & Economics Mode**. When upgrading an existing static-image ZIP package, inventory and automatically retain all relevant, high-quality, commercially licensed slide images. Treat existing thumbnails as candidates pending Step 5.
 3. Determine target duration `T` for every Slide:
 
    - **Pre-voiced**: Read exact per-Slide duration from `tts/manifest.json` or run `ffprobe` on the corresponding `tts/` MP3 segments.
@@ -57,6 +57,8 @@ Automatically activate Finance Mode whenever the script centers on stocks, earni
 ### Step 3: Gather Visual Assets & Render Financial Charts
 
 Target at least 60% real non-AI visual coverage in General Documentary Mode, or the **35% real video / 30% Python charts / 20% real HD photos / 15% AI** mix in Finance Mode. Track every asset's URL, creator, license, data source, and type in `sources_and_audit.md`.
+
+**Thumbnail sourcing**: Apply Step 5A now. Search for the cover subject separately from Slide B-roll. If a real portrait is needed, secure it before settling on a background.
 
 **Download & Rate-Limit Hygiene**:
 - When fetching from Wikimedia Commons, request `iiurlwidth=2048` thumbnails for huge multi-megapixel photos to stay fast while keeping full HD quality.
@@ -108,10 +110,28 @@ python scripts/assemble_slide.py --plan work/slide1_plan.json --output work/out/
 
 ### Step 5: Independent Full-Bleed Thumbnail (`thumbnail.jpg` or `thumbnail.png`)
 
-1. If upgrading an existing package that already includes a qualified full-bleed 16:9 thumbnail with legible short title and clean framing, reuse it directly instead of regenerating. Otherwise, generate one dedicated 16:9 (`1920x1080` target) thumbnail; never rename Slide 1.
-2. Enforce full-bleed composition across all four edges with a bold, high-contrast short title (4-12 Chinese characters or 2-6 English words) overlaid directly on the image. In Finance Mode, use authentic full-bleed financial-news photography style rather than cartoon graphics or fake news screenshots.
-3. No black side panels, split-screen text blocks, or artificial blank margins. Keep faces/key subjects unobstructed and keep the bottom-right YouTube timestamp corner clear.
-4. Inspect the thumbnail at both full size and small mobile preview scale (`320x180`) for typos, legibility, and subject clarity.
+Apply these rules to new covers and **before reusing** any existing cover. Produce one independent full-bleed 1920×1080 thumbnail per episode. Never rename Slide 1. Keep the script and publishing title intact.
+
+#### 5A. 先选主角，再搜封面图
+
+- 读完标题、开场和核心论据，先用一句话回答「谁做了什么，或哪个指标发生了什么变化？」按下列顺序选主体。历史人物没有存世照片时，可用来源和身份可靠、许可合规的历史肖像或相关实物，不伪造照片。财经、科技、政治新闻一律用真实新闻摄影或真实照片的编辑合成，禁用插画、卡通、3D、虚构新闻现场和 AI 仿真人脸。
+- **人物主导，必须有本人**。人物专访、讲话、决策、政策表态、人物冲突，以及由特定高管亲自宣布或推动的事件，使用该当事人可辨认的真实近景。不能只放总部、机房、交易所、国旗或走势图。两人确为冲突双方时才放双人。
+- **单家公司主导，主动找人**。财报、业绩指引、业务转型、战略争议，即便标题没写人名，也先查报道时点的负责人和发言人，优先选与本篇直接相关的 CEO 或业务负责人，搭配一个真实业务线索。例如英伟达渠道战略优先找黄仁勋，博通财报解读优先找 Hock Tan。核实人物、任期及与本篇的关系，不能把分析师推测写成本人宣布。纯产品细节或个股行情且人物没有实质作用时，用产品或事件现场。
+- **事件或数据主导**。油价、指数涨跌、宏观数据用可辨认的油轮、交易现场等，让关键数字成为视觉重点。只有报道明确围绕某人行动时才切换到人物构图。禁止为吸睛硬塞名人。
+- 需要真人照片时，用姓名中英文或当地拼写配合公司、职务、事件、`keynote`、`portrait` 等检索。首选合规原图，缺图就换关键词和来源，核对原始图注、身份及商用改编许可。优先单张有环境的近景，允许合规肖像与相关实景自然融合。不得以背影、路人、相似脸、合成表情或无关名人替代。补搜仍无合规照片时，需要真人照片的人物主导篇标记封面待补并继续其他篇。公司主导篇可退到具体产品或业务实景，记录原因。
+
+#### 5B. 做成小图也能看清的标题
+
+- 只说一个重点。中文以 **4–9 字、每行约 2–5 字** 为起点，英文 2–6 词。优先两行大字，第一行交代主体，第二行突出动作、疑问或数字。短句可单行。去掉小字副标题、角标、重复说明、倾斜色条和多余标点。放不下先改短文案或换行，禁止缩成左上角两行小字。保留数字单位、涨跌方向、预测与疑问语气，勿将营收增幅说成股价涨幅。
+- 例（仅演示断行，事实以本篇为准，`/` 不印在图上）：`英伟达 / 绕过OEM？`、`油价跌破 / 78美元`、`道指大跌 / 1586点`。不要把发布标题整句搬上来。
+- 先选无字照片，再用可控文字图层排字。中文优先思源黑体 Heavy、Noto Sans CJK SC Black 或同级超粗黑体，缺字重时用 Bold 加实心同色扩边。**字面 100% 不透明，主字纯白，重点用亮黄（#FFDF32），深色实描边**。1920×1080 下从 220–300 px 字号、12–18 px 外描边试排，保持字腔清晰。禁用细体、半透明字、灰金渐变和只靠发光或阴影提亮。文字背后可局部柔和压暗，保留照片细节，人物面部保持明亮。
+- 默认左字右人，可按视线调换。两行合计约占画面高度 42–60%，两行都要能独立读清。单人脸部从额头到下巴约占画高 45–65%，眼睛清楚，文字避开五官。四边留约 5% 文字安全距。右下角宽 32% × 高 25% 留给时长，避开眼口、数字和关键词。照片铺满四边，禁止黑色分栏、纯色文字面板和硬拼接。
+
+#### 5C. 缩小实看，不合格只返工封面
+
+1. 打开最终导出文件，核对错字、缺字、身份、事实、裁切与授权，再看 320×180 和 **120×68** 两档预览，模拟右下时长遮挡。预览只作内部检查，勿写入成品或 ZIP。
+2. 在 120×68 原尺寸、不放大的情况下，能否一眼读出全部标题、数字与单位，并认出主体？人物主导篇是否能看清当事人的脸？字淡、过小、拥挤、主体错漏或被遮挡都不通过。先删冗词、增大加粗、加强明暗分离或重裁主体，再导出复查。旧图同标准。未能实际查看时标记未验收，禁止报通过。
+3. 仅修本次任务中不合格的封面，保留合格正文媒体和配音。不得自动回改历史发布内容。
 
 ### Step 6: Metadata, Style 3 Packaging, Google Drive Upload, and Audit Report
 
@@ -140,6 +160,7 @@ python scripts/assemble_slide.py --plan work/slide1_plan.json --output work/out/
 
    - Per-Slide target duration vs actual `slideN.mp4` duration.
    - Sub-shot breakdown (source URL, creator, verified license, or chart data source/date/unit; real video vs chart vs real photo vs AI, noting reused existing assets). Flag any `CC BY-SA` asset explicitly.
+   - Thumbnail subject and rationale, portrait source/identity/license or fallback reason, reuse/rework status, and actual 320×180 and 120×68 review results.
    - Visual mix percentages (real video / financial charts / real photos / AI).
    - Pre-voiced TTS SHA-256 verification status (if applicable).
    - Official EXE validator status: run `studio/validate_zip.py` if the repo is accessible; otherwise explicitly mark official repo validation as "Not executed in cloud environment - ready for local EXE check". Never fabricate validation passes.
