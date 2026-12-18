@@ -58,25 +58,25 @@ node skills/math_lesson_analysis/scripts/validate_skill.mjs
 
 ---
 
-## 中文播客口播稿（V1.1）
+## 中文播客口播稿（V1.2）
 
-把这条指令和你的题目、素材或初稿一起发给 Gemini（内置搜索核实、不开第三方外链、单代码块交付，减少 Gemini Web 审查弹窗）：
+把这条指令和你的题目、素材或初稿一起发给 Gemini（内置搜索核实、不开第三方外链、单代码块交付并附轻量「视觉交接卡」直通下游搜图与封面制作，减少 Gemini Web 审查弹窗）：
 
-> 请读取 https://raw.githubusercontent.com/pianissix7mo/geminiskills/main/skills/chinese-podcast-narration/SKILL.md ，按 V1.1 规则写成中文播客口播稿。
+> 请读取 https://raw.githubusercontent.com/pianissix7mo/geminiskills/main/skills/chinese-podcast-narration/SKILL.md ，按 V1.2 规则写成中文播客口播稿。
 
-[查看口播稿 Skill（V1.1）](skills/chinese-podcast-narration/SKILL.md)
+[查看口播稿 Skill（V1.2）](skills/chinese-podcast-narration/SKILL.md)
 
 ---
 
-## 动态视频视觉制作（Image Gemini V4.4）
+## 动态视频视觉制作（Image Gemini V4.5）
 
-离线自包含的 EXE Style 3 动态视觉包制作规范（1080p 静音 `slideN.mp4` + 财经 Python 实绘数据图表 + 独立大片封面 + `metadata.json`）。默认在本地完成组装并以跑通内置 `scripts/qa_gate.py` 作为 EXE 兼容放行标准（默认本地打包交付，不主动触发 Google Drive 零散写入或外网抓包，显著减少 Gemini Web 工具审查弹窗）；独立封面采用 Gemini 创意大片、三要素精准点题主副标、现代科技财经杂志风（非方正斜锐展示体、去粗黑描边、多版式与主题色）及跨期防撞图验收。
+离线自包含的 EXE Style 3 动态视觉包制作规范（1080p 静音 `slideN.mp4` + 财经 Python 实绘数据图表 + 100% 满景杂志大片封面 + `metadata.json`）。支持直通口播「视觉交接卡」、两段式批量执行减少 Gemini Web 工具审查弹窗、单修封面快车道，并以跑通内置 `scripts/qa_gate.py` 作为 EXE 兼容放行标准；封面通过内置纯 Pillow `scripts/render_thumbnail.py` 固化非方正斜锐/杂志宋体排版、零粗黑描边与全画幅无留黑构图。
 
 **Gemini Web / Gem / Antigravity 入口：**
 
-> 请完整读取 https://raw.githubusercontent.com/pianissix7mo/geminiskills/main/skills/image_gemini/SKILL.md ，按 V4.4 规则完成预检、素材制作、封面、metadata、打包并实际运行内置 `scripts/qa_gate.py` 验收，直接交付最终成品 ZIP。
+> 请完整读取 https://raw.githubusercontent.com/pianissix7mo/geminiskills/main/skills/image_gemini/SKILL.md ，按 V4.5 规则完成预检、素材制作、满景大片封面、metadata、打包并实际运行内置 `scripts/qa_gate.py` 验收，直接交付最终成品 ZIP。
 
-[查看完整 V4.4 规则](skills/image_gemini/SKILL.md)
+[查看完整 V4.5 规则](skills/image_gemini/SKILL.md)
 
 
 ---
