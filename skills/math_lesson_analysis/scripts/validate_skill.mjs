@@ -320,7 +320,7 @@ runCheck('5. math-classroom actual export compatibility & edge-case coverage', (
   const requiredSpecs = [
     '_timemap.txt', '_timemap.json', 'speakers.txt', 'speakers.json', 'activity.json',
     'lesson.webm', 'teacher.webm', 'student-1.webm', '_part1.mp4', '_part2.mp4',
-    '<=59', '10x', '1 FPS', 'Student writing: locked', 'Return to PDF', '0.6s', '-34 dB', 'Analysis/',
+    '<=59', '10x', '1 FPS', 'Student writing: locked', 'Return to original', 'Return to PDF', '0.6s', '-34 dB', 'Analysis/',
   ];
   for (const spec of requiredSpecs) {
     assert.ok(ingest.includes(spec), `math_classroom_ingest.md missing spec: ${spec}`);
@@ -335,7 +335,7 @@ runCheck('5. math-classroom actual export compatibility & edge-case coverage', (
     assert.ok(vp.includes('idleThresholdSec: 5.0'), 'math-classroom idleThresholdSec changed from 5.0');
     assert.ok(rt.includes('hangoverSec: 0.6'), 'math-classroom hangoverSec changed from 0.6');
     assert.ok(html.includes('Student writing: locked'), 'math-classroom UI writing lock string changed');
-    assert.ok(html.includes('Return to PDF'), 'math-classroom Return to PDF button text changed');
+    assert.ok(html.includes('Return to original') || html.includes('Return to PDF'), 'math-classroom return-to-document button text changed');
     return `${requiredSpecs.length} specs verified + live cross-checked with math-classroom source`;
   }
   return `${requiredSpecs.length} specs verified`;

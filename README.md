@@ -58,29 +58,25 @@ node skills/math_lesson_analysis/scripts/validate_skill.mjs
 
 ---
 
-## 中文播客口播稿
+## 中文播客口播稿（V1.1）
 
-把这条指令和你的题目、素材或初稿一起发给 Gemini：
+把这条指令和你的题目、素材或初稿一起发给 Gemini（内置搜索核实、不开第三方外链、单代码块交付，减少 Gemini Web 审查弹窗）：
 
-> 请读取 https://raw.githubusercontent.com/pianissix7mo/geminiskills/main/skills/chinese-podcast-narration/SKILL.md ，按这份指令写成中文播客口播稿。
+> 请读取 https://raw.githubusercontent.com/pianissix7mo/geminiskills/main/skills/chinese-podcast-narration/SKILL.md ，按 V1.1 规则写成中文播客口播稿。
 
-[查看口播稿 Skill](skills/chinese-podcast-narration/SKILL.md)
+[查看口播稿 Skill（V1.1）](skills/chinese-podcast-narration/SKILL.md)
 
 ---
 
-## 全流程视频素材制作（Image Gemini V3.1）
+## 动态视频视觉制作（Image Gemini V4.4）
 
-默认收到完整口播稿、单篇或多篇 ZIP、既有搜图交接或 Drive 输入目录后，直接完成每篇 EXE Style 3 ZIP：锁稿及保护已配音原包 → 验收已有媒体 → 真实高清搜图与逐篇 60% 门槛 → Nano Banana 等实际图像生成补缺 → 全屏画面叠加短标题的独立封面 → metadata（含简介与 Hashtags）→ 视觉 QA → 官方及制作端校验 → 最终交付。
-
-保留原稿、已有合格媒体、TTS 音频、Manifest、回执和原路径；严禁自动重配音。多篇逐篇处理，未达搜图门槛或校验受阻的篇另列，不影响其他篇。普通批次默认全部完成；Drive 定时任务默认每轮五篇（用户指定优先），可从实际已有文件断点续作。Gemini 环境如无法实际生成、上传或运行目标版本官方检查器，必须报告阻塞，保留素材，不冒充已验证成品。
+离线自包含的 EXE Style 3 动态视觉包制作规范（1080p 静音 `slideN.mp4` + 财经 Python 实绘数据图表 + 独立大片封面 + `metadata.json`）。默认在本地完成组装并以跑通内置 `scripts/qa_gate.py` 作为 EXE 兼容放行标准（默认本地打包交付，不主动触发 Google Drive 零散写入或外网抓包，显著减少 Gemini Web 工具审查弹窗）；独立封面采用 Gemini 创意大片、三要素精准点题主副标、现代科技财经杂志风（非方正斜锐展示体、去粗黑描边、多版式与主题色）及跨期防撞图验收。
 
 **Gemini Web / Gem / Antigravity 入口：**
 
-> 请完整读取 https://raw.githubusercontent.com/pianissix7mo/geminiskills/main/skills/image_gemini/SKILL.md ，按最新全流程规则处理输入，从头到尾完成搜图、补图、封面、metadata、打包和校验，逐篇交付；保留原稿及已有配音，不重复处理合格素材。
+> 请完整读取 https://raw.githubusercontent.com/pianissix7mo/geminiskills/main/skills/image_gemini/SKILL.md ，按 V4.4 规则完成预检、素材制作、封面、metadata、打包并实际运行内置 `scripts/qa_gate.py` 验收，直接交付最终成品 ZIP。
 
-明确要求「只搜图」时仍沿用 V2.1 轻量交接：每篇只保留原稿和编号图片，Drive 边搜边传，不生成 AI 图、封面或额外文件，不做 EXE 打包。
-
-[查看完整 V3.1 规则](skills/image_gemini/SKILL.md)
+[查看完整 V4.4 规则](skills/image_gemini/SKILL.md)
 
 
 ---
