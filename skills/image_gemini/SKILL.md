@@ -1,19 +1,19 @@
 ---
 name: image-gemini
-description: V4.5｜离线自包含的动态纪录片与财经视频视觉制作 + Python 程序验收（以跑通内置 qa_gate.py 为 EXE 放行标准；支持口播视觉交接卡直通、两段式批量执行降 Gemini Web 弹窗与单修封面快车道；封面采用 100% 满景无留黑 Gemini 大片 + 内置 render_thumbnail.py 非方正斜锐/杂志宋体排版）。
+description: V4.6｜离线自包含的动态纪录片、科技/AI与财经视频视觉制作 + Python 程序验收（以跑通内置 qa_gate.py 为 EXE 放行标准；支持口播视觉交接卡直通、Slide 1 前30秒快节奏留存开场、财经与科技/AI 通用纯 Pillow 对比信息图 hbar/vs_card、两段式批量执行降弹窗、单修封面快车道及 100% 满景杂志风封面）。
 ---
-# Image Gemini V4.5 — 动态视频视觉制作与离线 Python 验收
+# Image Gemini V4.6 — 动态视频视觉制作与离线 Python 验收
 
 面向 EXE Style 3 动态视觉包（1080p 静音 `slideN.mp4` + 独立杂志大片封面 + `metadata.json`）的精简离线全流程规范。**先原稿预检，再生产，最后跑通内置 `scripts/qa_gate.py` 即完成 EXE 兼容放行。**
 
 ## 0. 执行原则、免审查弹窗与快捷模式
 
 - **完全离线自包含**：不访问 GitHub，不依赖外部官方仓库；运行内置 `scripts/qa_gate.py` 通过即视为 EXE 兼容达标。单文件导入时从附录 A–D 原样提取脚本到 `scripts/` 后实际执行，禁止用人工口算或手写 JSON 冒充程序输出。
-- **直通口播视觉交接卡**：若输入附带口播 Skill 的「视觉交接卡」，直接采用其中已核实的可画图数据与封面建议起稿，不重复联网查证。
+- **直通口播视觉交接卡**：若输入附带口播 Skill 的「视觉与信息图交接卡」，直接采用其中已核实的对比数据、信息图建议与封面钩子起稿，不重复联网查证。
 - **最小化 Gemini Web 工具审查弹窗（两段式批量脚本纪律）**：
   1. **默认本地打包交付，不主动写 Google Drive**：工作区一次性组装、验图并跑通 `qa_gate.py` 后直接输出成品 ZIP 供下载；**仅当用户明确要求传 Drive 时**才写 Drive，且优先单次上传整包（禁止逐页散传素材、反复建子目录或逐个回读）。
   2. **两段式批量执行、少开外链**：尽量把任务合并为 2 次批量 Python 脚本执行（**第 1 批**：`qa_gate.py preflight` + 批量拉取素材 + `render_finance_chart.py`；**第 2 批**：批量 `assemble_slide.py` + `render_thumbnail.py` + `qa_gate.py release`），把 20–30 次零散工具调用压到 3–5 次；优先复用输入包合格素材 + 交接卡/稿内数据绘图表 + 稳定 API 直取源（如 Wikimedia Commons `iiurlwidth=2048`）+ Gemini 内置生图，避免逐页打开第三方随机网页。
-  3. **零运行时外网装包/下字体**：封面与图表均基于本地已有字体与纯 Pillow/matplotlib 离线渲染，不在运行时联网下载字体或依赖包。
+  3. **零运行时外网装包/下字体**：封面脚本与图表/对比卡脚本均为**纯 Pillow（零 matplotlib/numpy 依赖）**，均基于本地已有字体离线渲染，不在运行时联网下载字体或第三方依赖。
 - **单修封面快车道**：用户要求「只出封面 / 重做封面」时，直接跳至第 3 节——生成 1 张 100% 满景无字大片底图，调用 `scripts/render_thumbnail.py` 一次性渲染 **2–3 套不同版式/主题色/字形风格候选封面 + QA 预览拼图** 供挑选，不碰正文、不跑完整打包。其他局部任务（只修格式/只搜图/单页测试）同样严控范围，不重做合格媒体。
 
 ## 1. 原始包保护与制作前门禁（`qa_gate.py preflight`）
@@ -47,20 +47,24 @@ python scripts/qa_gate.py preflight --plan plan.json --state original-state.json
 
 必须真实退出 0 且 `ok: true` 才可进入生产；局部失败单列，不得删减本轮篇数伪造全通过。
 
-## 2. 正文动态视觉、财经图表与 FFmpeg 组装
+## 2. 正文动态视觉、信息图表与 FFmpeg 组装
 
-### 2.1 节奏与模式
+### 2.1 节奏、前 30 秒留存开场与双模式
 
-- 自动区分**纪录片模式**（目标 ≥60% 成片时长为真实非 AI 素材）与**财经模式**（股票/财报/估值/宏观；目标约 35% 实拍视频 + 30% Python 实绘数据图表 + 20% 高清实拍照片 + 15% AI 场景重建）。
+- 自动区分**纪录片/科技模式**（目标 ≥60% 成片时长为真实非 AI 素材或程序实绘可核验信息图）与**财经模式**（股票/财报/估值/宏观；目标约 35% 实拍视频 + 30% Python 实绘数据图表 + 20% 高清实拍照片 + 15% AI 场景重建）。**科技/AI 题材每集同样默认安排 1–2 张程序实绘信息图或双阵营对比卡（`hbar` / `vs_card`）**，提供文字之外“值得暂停截图”的视觉增量。
+- **Slide 1 前 30 秒高留存视觉开场**：Slide 1 镜头切分更紧凑（**3.0–4.5 秒/镜头**），前 5 秒首镜头必须直接视觉呼应封面核心冲突、数字或对决焦点，严禁拿缓慢通用空镜或平淡远景敷衍开场。
 - **时长估算**：先剥离方括号语气标签与空白，中文按 `含标点字符数 / 4.8`（或仅 CJK/字母数字 `/ 4.5`）、英文按 `词数 / 2.4` 估算 `T`（最低 5 秒；若原包自带每页音频则用 `ffprobe` 实测时长）。目标视频时长 `T_target = T + 1.5s`（重停顿 `T + 2.0s`，最低 `T + 1.0s`），严禁靠末帧冻结补长度。
-- **镜头切分**：常规镜头 4–6 秒（约 `max(1, round(T_target / 5))` 个），财经核心图表可停留 8–12 秒（`gentle_zoom`）。广景、环境、特写、图表交替，禁止同集重复素材或连续三镜头雷同；画面铺满 16:9 四边，**底部 15% 保持干净留给字幕**（禁黑边、字幕盒、灰条遮罩）。
+- **镜头切分**：常规镜头 4–6 秒（约 `max(1, round(T_target / 5))` 个），核心信息图/对比卡可停留 7–11 秒（`gentle_zoom`）。广景、环境、特写、信息图交替，禁止同集重复素材或连续三镜头雷同；画面铺满 16:9 四边，**底部 15% 保持干净留给字幕**（禁黑边、字幕盒、灰条遮罩）。
 
 ### 2.2 素材授权与三级来源
 
 正文外部视频、照片及封面直接拼入的外部原图须核实商用且允许修改的许可（优先 PD / CC0 / CC BY / 合规 Pexels / Pixabay；拒未知许可、editorial-only、CC BY-NC、CC BY-ND、水印图及盗录流媒体；CC BY-SA 须履行署名与 ShareAlike）。
 
 - **Tier A 实拍视频**：横屏或干净 16:9 裁切（1080p 优先，历史档案最低 720p），无水印/烧录字幕（极细边缘文字最多 `crop_bottom_pct <= 0.10`）；远程长片只截 7.5–8 秒片段。
-- **Tier B1 Python 财经图表（财经模式）**：使用 `scripts/render_finance_chart.py` 实绘 1920×1080 深色图表，**严禁 AI 画数据图或伪造终端截图**。每组数字须可核实（优先直取交接卡/稿内核实数据，或来自 IR/SEC/央行/统计局/权威行情），图内与审计均标注 `title`、`unit`、`source`、`as_of_date`，底部留足 15% 安全区，无文字重叠。
+- **Tier B1 Python 实绘信息图与对比卡（财经与科技/AI 通用）**：使用纯 Pillow 脚本 `scripts/render_finance_chart.py`（见附录 C）实绘 1920×1080 深色广播级视觉，**严禁 AI 画数据图或伪造终端截图**。支持 6 种图型：
+  - 财经/趋势：`line`、`bar`、`grouped_bar`、`dual_line`；
+  - **科技/AI 对比专用**：`hbar`（性能/速度/定价横条对比）与 `vs_card`（双阵营架构/成本/生态对比卡，如 `$42/小时 vs 免费` 或 `英伟达+昇腾混训拆解`）。
+  - 所有数字与要点须可核实（优先直取口播交接卡/稿内核实内容，或官方发布/IR/SEC/央行/权威基准），图内与审计均标注 `title`、`source`、`as_of_date`（数值图另标 `unit`），底部留足 15% 安全区。
 - **Tier B2 高清照片**：1920×1080 原生可用裁切，用 Ken Burns（交替 `zoom_in`/`zoom_out`/`pan_left`/`pan_right`）生成 4–6 秒镜头。
 - **Tier C AI 重建补缺**：用于无法实拍/历史重建/概念场景；可能被误认为纪实证据的画面右上角加小字「场景重建」/「Reconstruction」，来源记于外置审计。
 
@@ -184,12 +188,12 @@ python scripts/qa_gate.py release --plan plan.json --state original-state.json -
 
 ```python
 #!/usr/bin/env python3
-"""Image Gemini V4.5 offline Style 3 QA gate (self-contained, zero GitHub dependency)."""
+"""Image Gemini V4.6 offline Style 3 QA gate (self-contained, zero GitHub dependency)."""
 import argparse, hashlib, io, json, math, os, re, shutil, stat, subprocess, sys, tempfile, zipfile
 from pathlib import Path, PurePosixPath
 from fractions import Fraction
 
-VERSION = 'Image Gemini V4.5'
+VERSION = 'Image Gemini V4.6'
 SLIDE = re.compile(r'^\s*#{0,6}\s*(?:【|\[)?\s*(?:Slide|Scene)\s*(\d+)(?:\s*[｜|:：\-–—]\s*.*|\s*[】\]]\s*|\s*)$', re.I)
 MEDIA = re.compile(r'^(?:slide|scene)[-_ ]*0*([1-9]\d*)(?:[-_ ][^.]*)?\.(png|jpg|jpeg|webp|mp4)$', re.I)
 TAG = re.compile(r'\[(?=[^\[\]\r\n]*[^\W\d_])[^\[\]\r\n]+\]')
@@ -541,48 +545,397 @@ def main():
 if __name__=='__main__':main()
 ```
 
-## 附录 C：离线财经图表辅助脚本
+## 附录 C：离线财经与科技/AI 信息图脚本（纯 Pillow，支持 `hbar`/`vs_card`）
 
 文件名：`scripts/render_finance_chart.py`。已有本地脚本时直接沿用，否则提取使用。
 
 ```python
 #!/usr/bin/env python3
-"""Offline financial chart renderer. Source data must be independently verified."""
-import argparse,json,math,os
-from pathlib import Path
-import matplotlib
-matplotlib.use('Agg')
-import matplotlib.pyplot as plt
-from matplotlib import font_manager
-import numpy as np
+"""Render 1920x1080 broadcast-grade Finance & Tech/AI charts and VS comparison cards (pure Pillow).
 
-def main():
-    p=argparse.ArgumentParser();p.add_argument('--spec',required=True);p.add_argument('--output',required=True);a=p.parse_args();s=json.loads(Path(a.spec).read_text(encoding='utf-8-sig'));out=Path(a.output);out.parent.mkdir(parents=True,exist_ok=True)
-    for k in ('chart_type','title','unit','source','as_of_date','labels','series'):
-        if not s.get(k):raise ValueError(f'missing {k}')
-    x=np.arange(len(s['labels']));series=s['series'];kind=s['chart_type'];assert kind in ('line','bar','grouped_bar','dual_line')
-    assert all(len(v['values'])==len(x) and all(type(y) in (int,float) and math.isfinite(y) for y in v['values']) for v in series)
-    if kind=='bar':assert len(series)==1
-    if kind=='dual_line':assert len(series)==2 and series[1].get('unit'),'dual_line requires two series and second unit'
-    for f in ['/usr/share/fonts/opentype/noto/NotoSansCJK-Medium.ttc','/usr/share/fonts/opentype/noto/NotoSansCJK-Regular.ttc','C:/Windows/Fonts/msyh.ttc']:
-        if os.path.isfile(f):font_manager.fontManager.addfont(f);plt.rcParams['font.sans-serif']=[font_manager.FontProperties(fname=f).get_name(),'DejaVu Sans'];break
-    plt.rcParams['axes.unicode_minus']=False;bg='#0B1220';fg='#F8FAFC';muted='#94A3B8';palette=['#38BDF8','#F59E0B','#34D399','#F87171','#A78BFA'];fig=plt.figure(figsize=(19.2,10.8),dpi=100,facecolor=bg);ax=fig.add_axes([.08,.24,.84,.55],facecolor='#111A2E');ax2=ax.twinx() if kind=='dual_line' else None
-    for axis in [ax]+([ax2] if ax2 else []):
-        axis.tick_params(colors=muted,labelsize=14);axis.spines[['top','right','left','bottom']].set_color('#22304A')
-    ax.grid(axis='y',color='#22304A',linestyle='--');ax.set_axisbelow(True);handles=[]
-    for i,v in enumerate(series):
-        c=v.get('color') or palette[i%len(palette)];target=ax2 if ax2 and i==1 else ax
-        if kind in ('line','dual_line'):
-            line,=target.plot(x,v['values'],color=c,linewidth=3.5,marker='o',label=v['name']);handles.append(line)
-            if s.get('highlight_last',True):target.annotate(f"{v['values'][-1]:g}",(x[-1],v['values'][-1]),xytext=(0,10),textcoords='offset points',ha='center',color=c,fontsize=15)
+Zero matplotlib/numpy dependencies. Enforces verifiable source & as_of_date metadata, dark editorial
+aesthetic, verified SC CJK font loading, and a strictly clean bottom 15% safe zone for EXE subtitles.
+
+Supported chart_type values:
+- "line" | "bar" | "grouped_bar" | "dual_line" : classic financial/trend data charts
+- "hbar"    : horizontal tech/AI benchmark, speed, or pricing comparison bars
+- "vs_card" : two-column tech/product/architecture VS comparison card
+
+VS card spec example:
+{
+  "chart_type": "vs_card",
+  "title": "AI 接管电脑正面交锋：成本与能力对比",
+  "subtitle": "同一天发布的两条产品路线",
+  "source": "OpenAI / Google 官方发布说明",
+  "as_of_date": "2026-12-15",
+  "left":  {"name": "OpenAI 语音接管", "highlight": "$42 / 小时", "color": "#38BDF8", "points": ["按小时计费面向重度专业场景", "主打端到端语音控制桌面", "API 与算力门槛较高"]},
+  "right": {"name": "Google 免费方案", "highlight": "$0 免费开放", "color": "#F59E0B", "points": ["零付费门槛直接拉新", "深度集成浏览器与生态", "主打高频轻任务普及"]}
+}
+"""
+import argparse
+import json
+import math
+import os
+import sys
+from pathlib import Path
+
+from PIL import Image, ImageDraw, ImageFont
+
+W, H = 1920, 1080
+SAFE_BOT_Y = int(H * 0.84)  # Strictly above bottom 15% EXE subtitle zone
+
+PALETTE = ["#38BDF8", "#F59E0B", "#34D399", "#F87171", "#A78BFA"]
+BG = (10, 15, 28)
+PANEL = (17, 25, 44)
+CARD = (20, 30, 52)
+GRID = (36, 50, 78)
+TXT = (248, 250, 252)
+MUTED = (148, 163, 184)
+
+
+def hex_rgb(c: str) -> tuple[int, int, int]:
+    c = c.lstrip("#")
+    return tuple(int(c[i:i + 2], 16) for i in (0, 2, 4))
+
+
+def pick_cjk_fonts() -> tuple[tuple[str, int], tuple[str, int]]:
+    def find(cands):
+        for p in cands:
+            if not os.path.isfile(p):
+                continue
+            best = 0
+            if p.lower().endswith(".ttc"):
+                for idx in range(8):
+                    try:
+                        f = ImageFont.truetype(p, 28, index=idx)
+                        fam = " ".join(str(x) for x in f.getname())
+                        if "SC" in fam and "Mono" not in fam:
+                            best = idx
+                            break
+                    except Exception:
+                        break
+            return p, best
+        raise FileNotFoundError("No usable CJK font found.")
+
+    bold = find([
+        "/usr/share/fonts/opentype/noto/NotoSansCJK-Bold.ttc",
+        "/usr/share/fonts/truetype/noto/NotoSansCJK-Bold.ttc",
+        "/usr/share/fonts/opentype/noto/NotoSansCJK-Medium.ttc",
+        "/usr/share/fonts/opentype/noto/NotoSansCJK-Regular.ttc",
+        "/usr/share/fonts/truetype/wqy/wqy-zenhei.ttc",
+        "C:/Windows/Fonts/msyhbd.ttc",
+        "C:/Windows/Fonts/msyh.ttc",
+    ])
+    reg = find([
+        "/usr/share/fonts/opentype/noto/NotoSansCJK-Regular.ttc",
+        "/usr/share/fonts/truetype/noto/NotoSansCJK-Regular.ttc",
+        "/usr/share/fonts/opentype/noto/NotoSansCJK-Medium.ttc",
+        "/usr/share/fonts/opentype/noto/NotoSansCJK-Bold.ttc",
+        "/usr/share/fonts/truetype/wqy/wqy-zenhei.ttc",
+        "C:/Windows/Fonts/msyh.ttc",
+    ])
+    return bold, reg
+
+
+def font(spec: tuple[str, int], size: int) -> ImageFont.FreeTypeFont:
+    return ImageFont.truetype(spec[0], max(12, int(size)), index=spec[1])
+
+
+def fmt_num(v: float) -> str:
+    if abs(v) >= 1000 and float(v).is_integer():
+        return f"{int(v):,}"
+    return f"{v:g}"
+
+
+def wrap_text(draw: ImageDraw.ImageDraw, text: str, f: ImageFont.FreeTypeFont, max_w: int) -> list[str]:
+    lines, cur = [], ""
+    for ch in text:
+        if ch == "\n":
+            lines.append(cur)
+            cur = ""
+            continue
+        if cur and draw.textlength(cur + ch, font=f) > max_w:
+            lines.append(cur)
+            cur = ch
         else:
-            w=min(.75/len(series),.5);b=target.bar(x+(i-(len(series)-1)/2)*w,v['values'],width=w*.92,color=c,label=v['name']);handles.append(b)
-            if len(x)*len(series)<=24:target.bar_label(b,fmt='%g',color=fg,fontsize=12,padding=3)
-    step=max(1,math.ceil(len(x)/10));ax.set_xticks(x);ax.set_xticklabels([v if i%step==0 or i==len(x)-1 else '' for i,v in enumerate(s['labels'])]);ax.set_ylabel(series[0].get('unit',s['unit']) if ax2 else s['unit'],color=muted,fontsize=15)
-    if ax2:ax2.set_ylabel(series[1]['unit'],color=muted,fontsize=15)
-    ax.legend(handles,[v['name'] for v in series],loc='upper left',frameon=False,labelcolor=fg,fontsize=14)
-    fig.text(.08,.94,s['title'],color=fg,fontsize=32,weight='bold',va='top');fig.text(.08,.875,f"{s.get('subtitle','')}  |  {s['unit']}",color=muted,fontsize=17,va='top');fig.text(.08,.188,f"Source: {s['source']}  |  As of: {s['as_of_date']}",color=muted,fontsize=13,va='top');fig.savefig(out,dpi=100,facecolor=bg);plt.close(fig);print(json.dumps({'ok':True,'output':str(out),'title':s['title'],'source':s['source'],'as_of_date':s['as_of_date']},ensure_ascii=False))
-if __name__=='__main__':main()
+            cur += ch
+    if cur:
+        lines.append(cur)
+    return lines or [""]
+
+
+def nice_bounds(vals: list[float], force_zero: bool = True) -> tuple[float, float, list[float]]:
+    lo, hi = min(vals), max(vals)
+    if force_zero:
+        lo = min(0.0, lo)
+        hi = max(0.0, hi)
+    if hi == lo:
+        hi = lo + (abs(lo) * 0.2 if lo else 1.0)
+    span = hi - lo
+    raw_step = span / 4.0
+    mag = 10 ** math.floor(math.log10(raw_step))
+    for mult in (1, 2, 2.5, 5, 10):
+        step = mult * mag
+        if span / step <= 5.5:
+            break
+    lo_n = math.floor(lo / step) * step
+    hi_n = math.ceil(hi / step) * step
+    if hi_n - hi < step * 0.25 and hi > 0:
+        hi_n += step
+    ticks = []
+    cur = lo_n
+    while cur <= hi_n + step * 1e-6:
+        ticks.append(round(cur, 8))
+        cur += step
+    return lo_n, hi_n, ticks
+
+
+def draw_header_footer(img: Image.Image, spec: dict, fb, fr) -> None:
+    d = ImageDraw.Draw(img)
+    # Top subtle accent line
+    d.rectangle([0, 0, W, 6], fill=hex_rgb(PALETTE[0]))
+    f_title = font(fb, 46)
+    f_sub = font(fr, 24)
+    f_cite = font(fr, 20)
+
+    d.text((120, 48), spec["title"], font=f_title, fill=TXT)
+    sub_parts = [p for p in (spec.get("subtitle", ""), f"单位：{spec['unit']}" if spec.get("unit") else "") if p]
+    if sub_parts:
+        d.text((120, 114), "   |   ".join(sub_parts), font=f_sub, fill=MUTED)
+
+    cite = f"数据来源：{spec['source']}    |    截至日期：{spec['as_of_date']}"
+    d.text((120, SAFE_BOT_Y - 38), cite, font=f_cite, fill=MUTED)
+
+
+def render_vs_card(img: Image.Image, spec: dict, fb, fr) -> None:
+    for side in ("left", "right"):
+        if not isinstance(spec.get(side), dict) or not spec[side].get("name") or not spec[side].get("points"):
+            raise ValueError(f"vs_card requires '{side}' object with 'name' and non-empty 'points'.")
+    d = ImageDraw.Draw(img)
+    top_y, bot_y = 178, SAFE_BOT_Y - 68
+    card_w, gap = 796, 88
+    left_x, right_x = 120, 120 + card_w + gap
+
+    for idx, (side_key, cx) in enumerate((("left", left_x), ("right", right_x))):
+        side = spec[side_key]
+        col = hex_rgb(side.get("color") or PALETTE[idx])
+        d.rounded_rectangle([cx, top_y, cx + card_w, bot_y], radius=22, fill=CARD, outline=GRID, width=2)
+        d.rounded_rectangle([cx, top_y, cx + card_w, top_y + 12], radius=6, fill=col)
+
+        d.text((cx + 40, top_y + 36), side["name"], font=font(fb, 38), fill=TXT)
+        cur_y = top_y + 100
+        if side.get("highlight"):
+            f_hi = font(fb, 54)
+            d.text((cx + 40, cur_y), str(side["highlight"]), font=f_hi, fill=col)
+            cur_y += 82
+        d.line([(cx + 40, cur_y), (cx + card_w - 40, cur_y)], fill=GRID, width=2)
+        cur_y += 28
+
+        f_pt = font(fr, 28)
+        for pt in side["points"][:5]:
+            wrapped = wrap_text(d, str(pt), f_pt, card_w - 115)
+            d.ellipse([cx + 42, cur_y + 12, cx + 56, cur_y + 26], fill=col)
+            for wl in wrapped:
+                d.text((cx + 74, cur_y), wl, font=f_pt, fill=(226, 232, 240))
+                cur_y += 40
+            cur_y += 14
+
+    # Center glowing VS emblem
+    vx, vy, vr = W // 2, (top_y + bot_y) // 2, 46
+    d.ellipse([vx - vr - 6, vy - vr - 6, vx + vr + 6, vy + vr + 6], fill=(15, 23, 42), outline=hex_rgb(PALETTE[0]), width=3)
+    f_vs = font(fb, 36)
+    vb = d.textbbox((0, 0), "VS", font=f_vs)
+    d.text((vx - (vb[2] - vb[0]) // 2, vy - (vb[3] - vb[1]) // 2 - vb[1]), "VS", font=f_vs, fill=TXT)
+
+
+def render_hbar(img: Image.Image, spec: dict, fb, fr) -> None:
+    d = ImageDraw.Draw(img)
+    labels = spec["labels"]
+    s = spec["series"][0]
+    vals = [float(v) for v in s["values"]]
+    colors = s.get("colors") or []
+    base_col = hex_rgb(s.get("color") or PALETTE[0])
+
+    px0, py0, px1, py1 = 120, 178, W - 120, SAFE_BOT_Y - 68
+    d.rounded_rectangle([px0, py0, px1, py1], radius=18, fill=PANEL, outline=GRID, width=2)
+
+    f_lbl = font(fb, 28)
+    f_val = font(fb, 30)
+    max_lbl_w = min(460, max(int(d.textlength(str(l), font=f_lbl)) for l in labels) + 32)
+    bar_x0 = px0 + 36 + max_lbl_w + 16
+    bar_x1 = px1 - 190
+    max_v = max(max(vals), 1e-9)
+
+    n = len(labels)
+    inner_h = (py1 - py0) - 64
+    row_h = inner_h / max(1, n)
+    bar_h = min(64, max(26, int(row_h * 0.54)))
+
+    # Vertical faint gridlines
+    _, hi_n, ticks = nice_bounds(vals, force_zero=True)
+    for t in ticks:
+        if t < 0:
+            continue
+        gx = int(bar_x0 + (bar_x1 - bar_x0) * (t / max(hi_n, 1e-9)))
+        d.line([(gx, py0 + 24), (gx, py1 - 24)], fill=GRID, width=1)
+
+    for i, (lbl, v) in enumerate(zip(labels, vals)):
+        cy = int(py0 + 32 + row_h * (i + 0.5))
+        lb = d.textbbox((0, 0), str(lbl), font=f_lbl)
+        d.text((bar_x0 - 24 - (lb[2] - lb[0]), cy - (lb[3] - lb[1]) // 2 - lb[1]), str(lbl), font=f_lbl, fill=TXT)
+
+        col = hex_rgb(colors[i]) if i < len(colors) else (hex_rgb(PALETTE[i % len(PALETTE)]) if spec.get("color_by_row", True) else base_col)
+        bw = max(6, int((bar_x1 - bar_x0) * (max(0.0, v) / max(hi_n, 1e-9))))
+        d.rounded_rectangle([bar_x0, cy - bar_h // 2, bar_x0 + bw, cy + bar_h // 2], radius=10, fill=col)
+
+        vtxt = f"{fmt_num(v)} {spec.get('value_suffix', '')}".strip()
+        vb = d.textbbox((0, 0), vtxt, font=f_val)
+        d.text((bar_x0 + bw + 18, cy - (vb[3] - vb[1]) // 2 - vb[1]), vtxt, font=f_val, fill=col)
+
+
+def render_cartesian(img: Image.Image, spec: dict, fb, fr) -> None:
+    d = ImageDraw.Draw(img)
+    kind = spec["chart_type"].lower()
+    labels = spec["labels"]
+    series = spec["series"]
+    n = len(labels)
+
+    px0, py0, px1, py1 = 155, 195, W - (155 if kind == "dual_line" else 120), SAFE_BOT_Y - 108
+    d.rounded_rectangle([px0, py0, px1, py1], radius=14, fill=PANEL, outline=GRID, width=2)
+
+    # Legend top-left inside header strip
+    lx = px0 + 18
+    f_leg = font(fb, 22)
+    for idx, s in enumerate(series):
+        c = hex_rgb(s.get("color") or PALETTE[idx % len(PALETTE)])
+        name = s.get("name", "")
+        if name:
+            d.rounded_rectangle([lx, py0 + 16, lx + 26, py0 + 30], radius=4, fill=c)
+            d.text((lx + 36, py0 + 10), name, font=f_leg, fill=TXT)
+            lx += int(d.textlength(name, font=f_leg)) + 74
+
+    plot_y0, plot_y1 = py0 + 58, py1 - 24
+    plot_x0, plot_x1 = px0 + 36, px1 - 36
+
+    all_vals_0 = [float(v) for s in (series[:1] if kind == "dual_line" else series) for v in s["values"]]
+    lo0, hi0, ticks0 = nice_bounds(all_vals_0, force_zero=(kind in ("bar", "grouped_bar")))
+
+    f_tick = font(fr, 20)
+    def y_map(v, lo, hi):
+        return plot_y1 - (plot_y1 - plot_y0) * ((v - lo) / max(hi - lo, 1e-9))
+
+    for t in ticks0:
+        yy = int(y_map(t, lo0, hi0))
+        d.line([(px0 + 12, yy), (px1 - 12, yy)], fill=GRID, width=1)
+        tl = fmt_num(t)
+        tb = d.textbbox((0, 0), tl, font=f_tick)
+        d.text((px0 - 16 - (tb[2] - tb[0]), yy - (tb[3] - tb[1]) // 2 - tb[1]), tl, font=f_tick, fill=MUTED)
+
+    if kind == "dual_line":
+        vals1 = [float(v) for v in series[1]["values"]]
+        lo1, hi1, ticks1 = nice_bounds(vals1, force_zero=False)
+        for t in ticks1:
+            yy = int(y_map(t, lo1, hi1))
+            d.text((px1 + 14, yy - 12), fmt_num(t), font=f_tick, fill=hex_rgb(series[1].get("color") or PALETTE[1]))
+
+    xs = [plot_x0 + (plot_x1 - plot_x0) * (i / max(1, n - 1)) for i in range(n)] if n > 1 else [(plot_x0 + plot_x1) / 2]
+    if kind in ("bar", "grouped_bar"):
+        slot_w = (plot_x1 - plot_x0) / max(1, n)
+        xs = [plot_x0 + slot_w * (i + 0.5) for i in range(n)]
+        k = len(series)
+        bw = min(slot_w * 0.72 / k, 88)
+        f_val = font(fb, 22 if k == 1 else 18)
+        y_zero = y_map(0.0, lo0, hi0)
+        for idx, s in enumerate(series):
+            c = hex_rgb(s.get("color") or PALETTE[idx % len(PALETTE)])
+            for i, v in enumerate(s["values"]):
+                v = float(v)
+                cx = xs[i] + (idx - (k - 1) / 2.0) * (bw + 6)
+                yv = y_map(v, lo0, hi0)
+                top, bot = (yv, y_zero) if v >= 0 else (y_zero, yv)
+                d.rounded_rectangle([cx - bw / 2, top, cx + bw / 2, bot], radius=6, fill=c)
+                if n * k <= 24:
+                    vt = fmt_num(v)
+                    vb = d.textbbox((0, 0), vt, font=f_val)
+                    d.text((cx - (vb[2] - vb[0]) / 2, top - (vb[3] - vb[1]) - 10), vt, font=f_val, fill=TXT)
+    else:
+        for idx, s in enumerate(series):
+            c = hex_rgb(s.get("color") or PALETTE[idx % len(PALETTE)])
+            lo, hi = (lo1, hi1) if (kind == "dual_line" and idx == 1) else (lo0, hi0)
+            pts = [(xs[i], y_map(float(v), lo, hi)) for i, v in enumerate(s["values"])]
+            if len(pts) > 1:
+                d.line(pts, fill=c, width=6, joint="curve")
+            for px, py in pts:
+                d.ellipse([px - 7, py - 7, px + 7, py + 7], fill=c, outline=BG, width=2)
+            if spec.get("highlight_last", True) and pts:
+                vt = fmt_num(float(s["values"][-1]))
+                f_hi = font(fb, 26)
+                vb = d.textbbox((0, 0), vt, font=f_hi)
+                tw, th = vb[2] - vb[0], vb[3] - vb[1]
+                lx_pt = min(pts[-1][0] - tw / 2, px1 - tw - 18)
+                ly_pt = max(plot_y0, pts[-1][1] - th - vb[1] - 20)
+                d.text((lx_pt, ly_pt), vt, font=f_hi, fill=c)
+
+    # X axis labels
+    step = max(1, math.ceil(n / 10))
+    f_xl = font(fr, 22)
+    for i, lbl in enumerate(labels):
+        if i % step != 0 and i != n - 1:
+            continue
+        lb = d.textbbox((0, 0), str(lbl), font=f_xl)
+        d.text((xs[i] - (lb[2] - lb[0]) / 2, py1 + 14), str(lbl), font=f_xl, fill=TXT)
+
+
+def validate_spec(spec: dict) -> None:
+    kind = (spec.get("chart_type") or "").lower()
+    if kind not in ("line", "bar", "grouped_bar", "dual_line", "hbar", "vs_card"):
+        raise ValueError(f"Unsupported chart_type: {kind}")
+    for req in ("title", "source", "as_of_date"):
+        if not spec.get(req):
+            raise ValueError(f"Missing required verifiable field: '{req}'")
+    if kind != "vs_card":
+        for req in ("unit", "labels", "series"):
+            if not spec.get(req):
+                raise ValueError(f"Missing required chart field: '{req}'")
+        n = len(spec["labels"])
+        for s in spec["series"]:
+            vals = s.get("values", [])
+            if len(vals) != n or not all(isinstance(v, (int, float)) and math.isfinite(v) for v in vals):
+                raise ValueError(f"Invalid values in series '{s.get('name')}'.")
+        if kind == "dual_line" and len(spec["series"]) < 2:
+            raise ValueError("dual_line requires two series.")
+
+
+def render_chart(spec: dict, out_path: Path) -> None:
+    validate_spec(spec)
+    fb, fr = pick_cjk_fonts()
+    img = Image.new("RGB", (W, H), BG)
+    draw_header_footer(img, spec, fb, fr)
+    kind = spec["chart_type"].lower()
+    if kind == "vs_card":
+        render_vs_card(img, spec, fb, fr)
+    elif kind == "hbar":
+        render_hbar(img, spec, fb, fr)
+    else:
+        render_cartesian(img, spec, fb, fr)
+    out_path.parent.mkdir(parents=True, exist_ok=True)
+    img.save(out_path, format="PNG")
+
+
+def main() -> int:
+    ap = argparse.ArgumentParser(description="Render 1920x1080 Finance & Tech/AI charts or VS cards (pure Pillow).")
+    ap.add_argument("--spec", required=True, help="Path to chart JSON spec.")
+    ap.add_argument("--output", required=True, help="Destination PNG path.")
+    args = ap.parse_args()
+    spec = json.loads(Path(args.spec).read_text(encoding="utf-8-sig"))
+    out_path = Path(args.output).resolve()
+    render_chart(spec, out_path)
+    print(json.dumps({"ok": True, "output": str(out_path), "chart_type": spec["chart_type"], "title": spec["title"], "source": spec["source"], "as_of_date": spec["as_of_date"]}, ensure_ascii=False))
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
 ```
 
 ## 附录 D：离线杂志风封面排字脚本（纯 Pillow，零粗黑边）

@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
-"""Image Gemini V4.5 offline Style 3 QA gate (self-contained, zero GitHub dependency)."""
+"""Image Gemini V4.6 offline Style 3 QA gate (self-contained, zero GitHub dependency)."""
 import argparse, hashlib, io, json, math, os, re, shutil, stat, subprocess, sys, tempfile, zipfile
 from pathlib import Path, PurePosixPath
 from fractions import Fraction
 
-VERSION = 'Image Gemini V4.5'
+VERSION = 'Image Gemini V4.6'
 SLIDE = re.compile(r'^\s*#{0,6}\s*(?:【|\[)?\s*(?:Slide|Scene)\s*(\d+)(?:\s*[｜|:：\-–—]\s*.*|\s*[】\]]\s*|\s*)$', re.I)
 MEDIA = re.compile(r'^(?:slide|scene)[-_ ]*0*([1-9]\d*)(?:[-_ ][^.]*)?\.(png|jpg|jpeg|webp|mp4)$', re.I)
 TAG = re.compile(r'\[(?=[^\[\]\r\n]*[^\W\d_])[^\[\]\r\n]+\]')
