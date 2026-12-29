@@ -58,13 +58,13 @@ node skills/math_lesson_analysis/scripts/validate_skill.mjs
 
 ---
 
-## 中文播客口播稿（V1.3）
+## 中文播客口播稿（V1.4）
 
-把这条指令和你的题目、素材或初稿一起发给 Gemini（选题冲突包装前置、Slide 1 前 30 秒强兑现留存钩子、倒数 1–2 页频道签名二阶判断、内置搜索免外链弹窗，并附「视觉与信息图交接卡」直通下游）：
+把这条指令和你的题目、素材或初稿一起发给 Gemini（选题冲突包装前置、Slide 1 前 30 秒强兑现留存钩子、单线叙事、四选一收口、Fish Audio S3 Pro 朗读标签、内置搜索免外链弹窗，并附「视觉与信息图交接卡」直通下游）：
 
-> 请读取 https://raw.githubusercontent.com/pianissix7mo/geminiskills/main/skills/chinese-podcast-narration/SKILL.md ，按 V1.3 规则写成中文播客口播稿。
+> 请读取 https://raw.githubusercontent.com/pianissix7mo/geminiskills/main/skills/chinese-podcast-narration/SKILL.md ，按 V1.4 规则写成中文播客口播稿。
 
-[查看口播稿 Skill（V1.3）](skills/chinese-podcast-narration/SKILL.md)
+[查看口播稿 Skill（V1.4）](skills/chinese-podcast-narration/SKILL.md)
 
 ---
 
