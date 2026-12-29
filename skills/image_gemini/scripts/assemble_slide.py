@@ -1,349 +1,155 @@
 #!/usr/bin/env python3
-"""
-Assemble a multi-shot silent 1080p 30fps slideN.mp4 for EXE Style 3 from a JSON plan.
-
-Optimized for 2-core sandboxes and Google Drive single-file upload limits (<7 MB per 35s slide
-by default via 1.33x supersampling, stream-copy concat, and constrained bitrate).
-Supports 'gentle_zoom' motion (1.03x subtle zoom) for 8-12s financial data charts.
-
-Plan JSON schema example:
-{
-  "slide_id": "slide1",
-  "target_duration": 16.5,
-  "shots": [
-    {
-      "type": "video",
-      "path": "clips/exchange_floor.mp4",
-      "start": 2.0,
-      "duration": 5.5,
-      "crop_bottom_pct": 0.0
-    },
-    {
-      "type": "image",
-      "path": "charts/revenue_growth.png",
-      "duration": 10.0,
-      "motion": "gentle_zoom"
-    }
-  ]
-}
-"""
-
-import argparse
+"""Build a silent CFR slide from planned shots. Requires FFmpeg and Pillow."""
 import json
+import math
 import os
-import shutil
 import subprocess
-import sys
 import tempfile
 from pathlib import Path
 
+from PIL import Image, ImageDraw, ImageFont, ImageOps
+from visual_common import cjk, cli
 
-FPS = 30
-WIDTH = 1920
-HEIGHT = 1080
-SUPERSAMPLE_W = 2560
-SUPERSAMPLE_H = 1440
+FF = ['ffmpeg', '-nostdin', '-y', '-v', 'error', '-filter_threads', '2', '-filter_complex_threads', '2']
 
 
-def run_cmd(cmd: list[str]) -> subprocess.CompletedProcess:
-    proc = subprocess.run(cmd, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True)
-    if proc.returncode != 0:
-        raise RuntimeError(f"Command failed ({proc.returncode}): {' '.join(cmd)}\n{proc.stderr}")
-    return proc
+def run(cmd):
+    result = subprocess.run(cmd, capture_output=True, text=True)
+    if result.returncode:
+        raise RuntimeError(result.stderr[-3000:])
+    return result.stdout
 
 
-def probe_media(path: str) -> dict:
-    cmd = [
-        "ffprobe",
-        "-v",
-        "error",
-        "-show_entries",
-        "format=duration:stream=codec_type,width,height",
-        "-of",
-        "json",
-        path,
-    ]
-    proc = run_cmd(cmd)
-    data = json.loads(proc.stdout)
-    duration = float(data.get("format", {}).get("duration", 0.0))
-    streams = data.get("streams", [])
-    has_audio = any(s.get("codec_type") == "audio" for s in streams)
-    video_streams = [s for s in streams if s.get("codec_type") == "video"]
-    width = video_streams[0].get("width", 0) if video_streams else 0
-    height = video_streams[0].get("height", 0) if video_streams else 0
-    return {
-        "duration": duration,
-        "has_audio": has_audio,
-        "width": width,
-        "height": height,
-    }
+def probe(path):
+    data = json.loads(run(['ffprobe', '-v', 'error', '-show_streams', '-show_format', '-of', 'json', path]))
+    videos = [s for s in data['streams'] if s['codec_type'] == 'video']
+    if len(videos) != 1:
+        raise ValueError('expected one video stream')
+    v = videos[0]
+    v['duration'] = float(v.get('duration', data['format'].get('duration', 0)))
+    v['has_audio'] = any(s['codec_type'] == 'audio' for s in data['streams'])
+    return v
 
 
-def encoder_flags(high_bitrate: bool) -> list[str]:
-    if high_bitrate:
-        return [
-            "-c:v", "libx264",
-            "-preset", "fast",
-            "-crf", "20",
-            "-r", str(FPS),
-            "-video_track_timescale", "30000",
-            "-pix_fmt", "yuv420p",
-        ]
-    return [
-        "-c:v", "libx264",
-        "-preset", "veryfast",
-        "-crf", "24",
-        "-maxrate", "1350k",
-        "-bufsize", "2700k",
-        "-r", str(FPS),
-        "-video_track_timescale", "30000",
-        "-pix_fmt", "yuv420p",
-    ]
-
-
-def render_video_shot(shot: dict, out_path: Path, high_bitrate: bool = False) -> float:
-    src = str(Path(shot["path"]).resolve())
-    if not os.path.isfile(src):
-        raise FileNotFoundError(f"Video shot not found: {src}")
-
-    info = probe_media(src)
-    avail_total = info["duration"]
-    start = max(0.0, float(shot.get("start", 0.0)))
-    req_dur = max(1.0, float(shot["duration"]))
-
-    if start >= avail_total:
-        start = 0.0
-
-    avail_from_start = max(0.5, avail_total - start)
-    use_dur = min(req_dur, avail_from_start)
-
-    crop_bottom_pct = float(shot.get("crop_bottom_pct", 0.0))
-    crop_bottom_pct = max(0.0, min(0.12, crop_bottom_pct))
-
-    if crop_bottom_pct > 0.0:
-        scale_factor = 1.0 / (1.0 - crop_bottom_pct)
-        sw = int(round(WIDTH * scale_factor))
-        sh = int(round(HEIGHT * scale_factor))
-        vf = (
-            f"scale={sw}:{sh}:force_original_aspect_ratio=increase,"
-            f"crop={WIDTH}:{HEIGHT}:(iw-{WIDTH})/2:0,"
-            f"fps={FPS},setsar=1,format=yuv420p"
-        )
+def shot_input(shot, frames, root):
+    src = Path(shot['path']).resolve()
+    if not src.is_file():
+        raise FileNotFoundError(src)
+    color = ':flags=lanczos:out_color_matrix=bt709:out_range=tv'
+    if shot['type'] == 'image':
+        with Image.open(src) as original:
+            im = ImageOps.exif_transpose(original).convert('RGB')
+            w, h = im.size
+            im.save(root / 'still.png')
+        inputs = ['-i', root / 'still.png']
+        motion = shot.get('motion', 'zoom_in')
+        t = f'on/{frames-1}'
+        zoom = {'zoom_in':f'1+0.08*{t}', 'zoom_out':f'1.08-0.08*{t}',
+                'gentle_zoom':f'1+0.03*{t}', 'pan_left':'1.08', 'pan_right':'1.08'}
+        if motion not in zoom:
+            raise ValueError('unknown motion')
+        x = {'pan_left':f'(iw-iw/zoom)*(1-{t})', 'pan_right':f'(iw-iw/zoom)*{t}'}.get(motion, '(iw-iw/zoom)/2')
+        vf = (f"scale=3840:2160:force_original_aspect_ratio=increase{color},format=yuv444p,crop=3840:2160,"
+              f"zoompan=z='{zoom[motion]}':x='{x}':y='(ih-ih/zoom)/2':d={frames}:s=1920x1080:fps=30")
+    elif shot['type'] == 'video':
+        v = probe(src)
+        w, h = v['width'], v['height']
+        if any(abs(d.get('rotation', 0)) % 180 == 90 for d in v.get('side_data_list', [])):
+            w, h = h, w
+        start = float(shot.get('start', 0))
+        if not 0 <= start < v['duration'] or v['duration'] - start + .05 < frames / 30:
+            raise ValueError('insufficient clip length')
+        crop = float(shot.get('crop_bottom_pct', 0))
+        if not 0 <= crop <= .10:
+            raise ValueError('crop_bottom_pct outside 0..0.10')
+        inputs = ['-ss', str(start), '-i', src]
+        cut = f'crop=iw:trunc(ih*{1-crop}/2)*2:0:0,' if crop else ''
+        vf = cut + f'scale=1920:1080:force_original_aspect_ratio=increase{color},crop=1920:1080,fps=30'
     else:
-        vf = (
-            f"scale={WIDTH}:{HEIGHT}:force_original_aspect_ratio=increase,"
-            f"crop={WIDTH}:{HEIGHT},"
-            f"fps={FPS},setsar=1,format=yuv420p"
-        )
-
-    cmd = [
-        "ffmpeg",
-        "-y",
-        "-ss",
-        f"{start:.3f}",
-        "-i",
-        src,
-        "-t",
-        f"{use_dur:.3f}",
-        "-vf",
-        vf,
-        "-an",
-        *encoder_flags(high_bitrate),
-        str(out_path),
-    ]
-    run_cmd(cmd)
-    return use_dur
+        raise ValueError('unknown shot type')
+    if w < h and shot.get('allow_portrait_crop') is not True:
+        raise ValueError('portrait source needs approved crop')
+    vf += ',setsar=1,format=yuv420p'
+    badge = shot.get('badge')
+    if not badge:
+        return inputs + ['-vf', vf]
+    if badge not in ('场景重建', 'Reconstruction'):
+        raise ValueError('invalid badge')
+    path, index = cjk()
+    font = ImageFont.truetype(path, 30, index=index)
+    label = Image.new('RGBA', (round(font.getlength(badge))+36, 60), (0,0,0,150))
+    ImageDraw.Draw(label).text((18,30), badge, font=font, anchor='lm', fill='white')
+    label.save(root / 'badge.png')
+    return inputs + ['-i', root / 'badge.png', '-filter_complex', f'[0:v]{vf}[base];[base][1:v]overlay=W-w-56:48']
 
 
-def render_image_shot(shot: dict, out_path: Path, high_bitrate: bool = False) -> float:
-    src = str(Path(shot["path"]).resolve())
-    if not os.path.isfile(src):
-        raise FileNotFoundError(f"Image shot not found: {src}")
-
-    req_dur = max(1.0, float(shot["duration"]))
-    frames = max(FPS, int(round(req_dur * FPS)))
-    motion = shot.get("motion", "zoom_in")
-
-    prep = (
-        f"scale={SUPERSAMPLE_W}:{SUPERSAMPLE_H}:force_original_aspect_ratio=increase,"
-        f"crop={SUPERSAMPLE_W}:{SUPERSAMPLE_H}"
-    )
-
-    if motion == "gentle_zoom":
-        # Ultra-subtle 1.03x zoom ideal for 8-12s financial data charts so axes/text stay crisp
-        zp = (
-            f"zoompan=z='1+0.03*on/{frames}':"
-            f"x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)':"
-            f"d={frames}:s={WIDTH}x{HEIGHT}:fps={FPS}"
-        )
-    elif motion == "zoom_out":
-        zp = (
-            f"zoompan=z='1.08-0.08*on/{frames}':"
-            f"x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)':"
-            f"d={frames}:s={WIDTH}x{HEIGHT}:fps={FPS}"
-        )
-    elif motion == "pan_right":
-        zp = (
-            f"zoompan=z='1.08':"
-            f"x='(iw-iw/zoom)*on/{frames}':y='ih/2-(ih/zoom/2)':"
-            f"d={frames}:s={WIDTH}x{HEIGHT}:fps={FPS}"
-        )
-    elif motion == "pan_left":
-        zp = (
-            f"zoompan=z='1.08':"
-            f"x='(iw-iw/zoom)*(1-on/{frames})':y='ih/2-(ih/zoom/2)':"
-            f"d={frames}:s={WIDTH}x{HEIGHT}:fps={FPS}"
-        )
-    else:
-        zp = (
-            f"zoompan=z='1+0.08*on/{frames}':"
-            f"x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)':"
-            f"d={frames}:s={WIDTH}x{HEIGHT}:fps={FPS}"
-        )
-
-    vf = f"{prep},{zp},setsar=1,format=yuv420p"
-
-    cmd = [
-        "ffmpeg",
-        "-y",
-        "-i",
-        src,
-        "-vf",
-        vf,
-        "-an",
-        *encoder_flags(high_bitrate),
-        str(out_path),
-    ]
-    run_cmd(cmd)
-    return frames / float(FPS)
+def review(video, dest, stem, ends):
+    dest.mkdir(parents=True, exist_ok=True)
+    times = [('first', 0), ('mid', ends[-1]//2), ('last', ends[-1]-1)]
+    times.extend((f'shot{i:02}', (a+b)//2) for i,(a,b) in enumerate(zip([0]+ends,ends),1))
+    sheet = Image.new('RGB', (1200, 250*math.ceil(len(times)/3)), '#111722')
+    paths = []
+    for i,(name,frame) in enumerate(times):
+        dst = dest / f'{stem}_{name}.jpg'
+        dst.unlink(missing_ok=True)
+        run(FF + ['-ss', str(frame/30), '-i', video, '-frames:v','1','-q:v','3',dst])
+        x,y = i%3*400,i//3*250
+        with Image.open(dst) as im:
+            sheet.paste(im.resize((400,225),Image.Resampling.LANCZOS),(x,y))
+        ImageDraw.Draw(sheet).text((x+8,y+230),f'{name}  {frame/30:.2f}s',fill='white')
+        paths.append(str(dst))
+    dst = dest / f'{stem}_qa_sheet.jpg'
+    sheet.save(dst,quality=95)
+    return paths,str(dst)
 
 
-def concat_segments(segment_paths: list[Path], out_path: Path, tmp_root: Path) -> None:
-    if len(segment_paths) == 1:
-        shutil.copy2(segment_paths[0], out_path)
-        return
-
-    list_file = tmp_root / "concat.txt"
-    with open(list_file, "w", encoding="utf-8") as f:
-        for seg in segment_paths:
-            f.write(f"file '{seg}'\n")
-
-    cmd = [
-        "ffmpeg",
-        "-y",
-        "-f",
-        "concat",
-        "-safe",
-        "0",
-        "-i",
-        str(list_file),
-        "-c",
-        "copy",
-        "-an",
-        "-movflags",
-        "+faststart",
-        str(out_path),
-    ]
-    run_cmd(cmd)
-
-
-def extract_qa_frames(video_path: Path, qa_dir: Path, slide_id: str, duration: float) -> list[str]:
-    qa_dir.mkdir(parents=True, exist_ok=True)
-    timestamps = {
-        "first": min(0.2, max(0.0, duration * 0.05)),
-        "mid": max(0.0, duration * 0.5),
-        "last": max(0.0, duration - 0.3),
-    }
-    outputs = []
-    for label, ts in timestamps.items():
-        img_out = qa_dir / f"{slide_id}_{label}.jpg"
-        cmd = [
-            "ffmpeg",
-            "-y",
-            "-ss",
-            f"{ts:.3f}",
-            "-i",
-            str(video_path),
-            "-vframes",
-            "1",
-            "-q:v",
-            "3",
-            str(img_out),
-        ]
-        run_cmd(cmd)
-        outputs.append(str(img_out))
-    return outputs
+def assemble(plan,out,qa,compact,high):
+    if out.exists():
+        raise FileExistsError(out)
+    target = float(plan['target_duration'])
+    shots = plan['shots']
+    ends, elapsed = [], 0
+    for shot in shots:
+        d = float(shot['duration'])
+        if not math.isfinite(d) or d < 1:
+            raise ValueError('invalid duration')
+        elapsed += d
+        ends.append(round(elapsed*30))
+    if not shots or not 0 < target <= 7200 or not target-.05 <= ends[-1]/30 <= min(7200,target+5):
+        raise ValueError('shot total outside target tolerance')
+    out.parent.mkdir(parents=True,exist_ok=True)
+    flags = ['-c:v','libx264','-preset','veryfast' if compact else 'fast',
+             '-crf','24' if compact else '20' if high else '21','-profile:v','high','-level:v','4.1',
+             '-colorspace','bt709','-color_primaries','bt709','-color_trc','bt709','-color_range','tv',
+             '-r','30','-video_track_timescale','30000','-pix_fmt','yuv420p','-an','-threads','2']
+    if compact:
+        flags += ['-maxrate','1350k','-bufsize','2700k']
+    with tempfile.TemporaryDirectory(dir=out.parent) as td:
+        root = Path(td)
+        listing = root / 'concat.txt'
+        with listing.open('w',encoding='ascii') as stream:
+            for i,shot in enumerate(shots):
+                frames = ends[i] - (ends[i-1] if i else 0)
+                seg = root / f'{i}.mp4'
+                run(FF + shot_input(shot,frames,root) + ['-frames:v',str(frames)] + flags + [seg])
+                if int(probe(seg)['nb_frames']) != frames:
+                    raise ValueError(f'short shot {i+1}')
+                stream.write(f"file '{seg.name}'\nduration {frames/30:.9f}\n")
+        temp = root / 'final.mp4'
+        run(FF + ['-f','concat','-i',listing,'-c','copy','-an','-movflags','+faststart',temp])
+        q = probe(temp)
+        expected = dict(width=1920,height=1080,codec_name='h264',pix_fmt='yuv420p',
+                        sample_aspect_ratio='1:1',avg_frame_rate='30/1',has_audio=False,nb_frames=str(ends[-1]))
+        if any(q.get(k)!=v for k,v in expected.items()) or abs(q['duration']-ends[-1]/30)>.001:
+            raise ValueError('final media QA failed')
+        paths,sheet = review(temp,qa,out.stem,ends) if qa else ([],None)
+        if out.exists():
+            raise FileExistsError(out)
+        os.replace(temp,out)
+    return dict(ok=True,output=str(out),slide_id=plan.get('slide_id',out.stem),target_duration=target,
+                actual_duration=q['duration'],width=1920,height=1080,has_audio=False,shot_count=len(shots),
+                size_bytes=out.stat().st_size,qa_frames=paths,qa_sheet=sheet)
 
 
-def main() -> int:
-    parser = argparse.ArgumentParser(description="Assemble multi-shot silent slideN.mp4 for EXE Style 3.")
-    parser.add_argument("--plan", required=True, help="Path to slide JSON plan.")
-    parser.add_argument("--output", required=True, help="Destination slideN.mp4 path.")
-    parser.add_argument("--qa-dir", default="", help="Optional directory to dump first/mid/last QA frames.")
-    parser.add_argument(
-        "--high-bitrate",
-        action="store_true",
-        help="Use higher CRF 20 bitrate instead of Drive-safe (<7 MB/slide) constrained bitrate.",
-    )
-    args = parser.parse_args()
-
-    with open(args.plan, "r", encoding="utf-8") as f:
-        plan = json.load(f)
-
-    slide_id = plan.get("slide_id", Path(args.output).stem)
-    target_duration = float(plan["target_duration"])
-    shots = plan.get("shots", [])
-    if not shots:
-        print(json.dumps({"ok": False, "error": "Plan contains no shots."}), file=sys.stderr)
-        return 1
-
-    out_path = Path(args.output).resolve()
-    out_path.parent.mkdir(parents=True, exist_ok=True)
-
-    with tempfile.TemporaryDirectory(prefix=f"{slide_id}_") as tmp_dir:
-        tmp_root = Path(tmp_dir)
-        segments: list[Path] = []
-        for idx, shot in enumerate(shots):
-            seg_path = tmp_root / f"seg_{idx:03d}.mp4"
-            shot_type = shot.get("type", "").lower()
-            if shot_type == "video":
-                render_video_shot(shot, seg_path, high_bitrate=args.high_bitrate)
-            elif shot_type == "image":
-                render_image_shot(shot, seg_path, high_bitrate=args.high_bitrate)
-            else:
-                raise ValueError(f"Unsupported shot type at index {idx}: {shot_type}")
-            segments.append(seg_path)
-
-        concat_segments(segments, out_path, tmp_root)
-
-    final_info = probe_media(str(out_path))
-    qa_frames = []
-    if args.qa_dir:
-        qa_frames = extract_qa_frames(out_path, Path(args.qa_dir).resolve(), slide_id, final_info["duration"])
-
-    ok = (
-        final_info["duration"] + 0.05 >= target_duration
-        and not final_info["has_audio"]
-        and final_info["width"] == WIDTH
-        and final_info["height"] == HEIGHT
-    )
-
-    report = {
-        "ok": ok,
-        "slide_id": slide_id,
-        "output": str(out_path),
-        "target_duration": round(target_duration, 3),
-        "actual_duration": round(final_info["duration"], 3),
-        "width": final_info["width"],
-        "height": final_info["height"],
-        "has_audio": final_info["has_audio"],
-        "shot_count": len(shots),
-        "size_bytes": out_path.stat().st_size,
-        "qa_frames": qa_frames,
-    }
-    print(json.dumps(report, ensure_ascii=False, indent=2))
-    return 0 if ok else 2
-
-
-if __name__ == "__main__":
-    sys.exit(main())
+if __name__ == '__main__':
+    cli('slide',assemble)

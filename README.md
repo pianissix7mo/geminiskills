@@ -68,15 +68,17 @@ node skills/math_lesson_analysis/scripts/validate_skill.mjs
 
 ---
 
-## 动态视频视觉制作（Image Gemini V4.6）
+## 动态视频视觉制作（Image Gemini V4.7）
 
 离线自包含的 EXE Style 3 动态视觉包制作规范（1080p 静音 `slideN.mp4` + 财经与科技/AI 通用纯 Pillow 信息图与 VS 对比卡 + 100% 满景杂志大片封面 + `metadata.json`）。支持直通口播「视觉与信息图交接卡」、Slide 1 前 30 秒高留存快节奏开场、两段式批量执行减少 Gemini Web 工具审查弹窗、单修封面快车道，并以跑通内置 `scripts/qa_gate.py` 作为 EXE 兼容放行标准。
 
 **Gemini Web / Gem / Antigravity 入口：**
 
-> 请完整读取 https://raw.githubusercontent.com/pianissix7mo/geminiskills/main/skills/image_gemini/SKILL.md ，按 V4.6 规则完成预检、素材与信息图制作、满景大片封面、metadata、打包并实际运行内置 `scripts/qa_gate.py` 验收，直接交付最终成品 ZIP。
+> 请完整读取 https://raw.githubusercontent.com/pianissix7mo/geminiskills/main/skills/image_gemini/SKILL.md ，按 V4.7 规则完成预检、素材与信息图制作、满景大片封面、metadata、打包并实际运行内置 `scripts/qa_gate.py` 验收，直接交付最终成品 ZIP。
 
-[查看完整 V4.6 规则](skills/image_gemini/SKILL.md)
+[Gemini 单文件版](skills/image_gemini/SKILL.md) · [本地精简版](skills/image_gemini/GUIDE.md)
+
+维护时只改 `skills/image_gemini/GUIDE.md` 和同目录的 `scripts/*.py`。在该目录运行 `python build_skill.py` 生成原 Raw 入口，运行 `python build_skill.py --check` 防止附录漂移。用 `python -m unittest discover -s tests` 跑回归测试（Python 3.10+、Pillow、中文字体、FFmpeg 与 ffprobe）。
 
 
 ---

@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
-"""Image Gemini V4.6 offline Style 3 QA gate (self-contained, zero GitHub dependency)."""
+"""Image Gemini V4.7 offline Style 3 QA gate (self-contained, zero GitHub dependency)."""
 import argparse, hashlib, io, json, math, os, re, shutil, stat, subprocess, sys, tempfile, zipfile
 from pathlib import Path, PurePosixPath
 from fractions import Fraction
 
-VERSION = 'Image Gemini V4.6'
+VERSION = 'Image Gemini V4.7'
 SLIDE = re.compile(r'^\s*#{0,6}\s*(?:【|\[)?\s*(?:Slide|Scene)\s*(\d+)(?:\s*[｜|:：\-–—]\s*.*|\s*[】\]]\s*|\s*)$', re.I)
 MEDIA = re.compile(r'^(?:slide|scene)[-_ ]*0*([1-9]\d*)(?:[-_ ][^.]*)?\.(png|jpg|jpeg|webp|mp4)$', re.I)
 TAG = re.compile(r'\[(?=[^\[\]\r\n]*[^\W\d_])[^\[\]\r\n]+\]')
@@ -49,6 +49,7 @@ def json_load(raw):
 
 def json_file(p): return json_load(Path(p).read_bytes())
 def write_new(p, data):
+    Path(p).parent.mkdir(parents=True, exist_ok=True)
     with open(p, 'x', encoding='utf-8') as f: json.dump(data, f, ensure_ascii=False, indent=2)
 
 
@@ -86,6 +87,9 @@ def narration(raw):
     require(title and len(title) <= 100 and not SLIDE.match(line.replace('**', '')) and not TAG.fullmatch(title), f'SLIDESHOW_TITLE: invalid first nonempty line {line!r} ({len(title)} chars)')
     require(not PLACEHOLDER.fullmatch(title), 'SLIDESHOW_TITLE: placeholder main title')
     require(not any(HOOK.match(l) for l in lines), 'SLIDESHOW_HOOK: independent HOOK')
+    malformed = re.compile(r'^\s*#{0,6}\s*[【\[]\s*(?:Slide|Scene)\s*\d+\s*[】\]]\s*\S', re.I)
+    require(not any(malformed.match(l.replace('**', '')) for l in lines),
+            'use Slide 1: Title or a standalone bracketed heading')
     heads = [(j, int(m.group(1))) for j, l in enumerate(lines) if (m := SLIDE.match(l.replace('**', '')))]
     require(heads and [n for _, n in heads] == list(range(1, len(heads) + 1)), 'SLIDESHOW_SCENES: missing/nonconsecutive/duplicate Slide numbers')
     require(not any(l.strip() and not RULE.fullmatch(l) for l in lines[i + 1:heads[0][0]]), 'SLIDESHOW_PRELUDE: orphan prelude')
@@ -133,8 +137,15 @@ def preflight(ep):
             else: require(local_target(old) and local_target(new) and asset_role(old) == asset_role(new) and parent(old) == parent(new), f'not a same-role authorized media change: {old} -> {new}')
         require(len(set(changes.values())) == len(changes), 'duplicate change destinations')
         require(all(new == old or new not in inv for old, new in changes.items()), 'change destination collides with existing member')
-        exact = ep.get('byte_exact_renames', True); require(type(exact) is bool, 'byte_exact_renames must be boolean')
-        return {'source': str(p), 'source_sha256': sha_file(p), 'members': inv, 'narration': n, 'title': title, 'slides': len(bodies), 'changes': changes, 'byte_exact_renames': exact}
+        mode = ep.get('mode', 'dynamic')
+        require(mode in ('dynamic', 'repair', 'static'), 'unknown mode')
+        targets = ep.get('target_durations')
+        if mode == 'dynamic' or targets is not None:
+            require(isinstance(targets, list) and len(targets) == len(bodies)
+                    and all(type(t) in (int, float) and finite_positive(t) and t <= 7200 for t in targets),
+                    'provide a positive target duration per Slide')
+        exact = ep.get('byte_exact_renames', mode == 'repair'); require(type(exact) is bool, 'byte_exact_renames must be boolean')
+        return {'mode': mode, 'target_durations': ep.get('target_durations'), 'source': str(p), 'source_sha256': sha_file(p), 'members': inv, 'narration': n, 'title': title, 'slides': len(bodies), 'changes': changes, 'byte_exact_renames': exact}
 
 
 def run(cmd, logs):
@@ -147,10 +158,43 @@ def run(cmd, logs):
         logs.append({'command': cmd, 'exit_code': None, 'error': str(e)}); raise
 
 
+def check_faststart(path):
+    end = path.stat().st_size
+    seen = False
+    with path.open('rb') as f:
+        while f.tell() + 8 <= end:
+            pos = f.tell()
+            size = int.from_bytes(f.read(4), 'big')
+            kind = f.read(4)
+            if size == 1:
+                size = int.from_bytes(f.read(8), 'big')
+            elif size == 0:
+                size = end - pos
+            require(f.tell() <= pos + size <= end, 'invalid MP4 box')
+            if kind == b'mdat':
+                require(seen, 'MP4 needs +faststart')
+                return
+            seen |= kind == b'moov'
+            f.seek(pos + size)
+    raise ValueError('missing MP4 mdat')
+
+
+def check_rate(v):
+    try:
+        rate = Fraction(v.get('avg_frame_rate', '0/1'))
+    except (TypeError, ValueError, ZeroDivisionError):
+        raise ValueError('invalid avg_frame_rate') from None
+    require(abs(rate - 30) <= Fraction(1, 200), 'expected 30fps')
+    return float(rate)
+
+
 def probe(z, n, folder, logs):
     p = folder / ('media' + ext(n))
     with z.open(n) as src, p.open('wb') as dst: shutil.copyfileobj(src, dst)
-    try: return json.loads(run(['ffprobe', '-v', 'error', '-show_streams', '-show_format', '-of', 'json', p], logs))
+    try:
+        if ext(n) == '.mp4':
+            check_faststart(p)
+        return json.loads(run(['ffprobe', '-v', 'error', '-show_streams', '-show_format', '-of', 'json', p], logs))
     finally: p.unlink(missing_ok=True)
 
 
@@ -167,9 +211,12 @@ def mp4(z, n, folder, logs, target=None):
     duration = min(durations); require((v.get('width'), v.get('height')) == (1920, 1080), f'{n}: resolution is not 1920x1080')
     require(not any(x.get('codec_type') == 'audio' for x in s), f'{n}: has an audio track')
     require(v.get('codec_name') == 'h264' and v.get('pix_fmt') == 'yuv420p', f'{n}: must be H.264 yuv420p')
-    require(Fraction(v.get('avg_frame_rate', '0/1')) == 30, f'{n}: must be 30fps')
+    fps = check_rate(v)
+    require(v.get('sample_aspect_ratio') == '1:1', f'{n}: expected SAR 1:1')
+    if target is not None:
+        require(max(durations) <= target + 5, f'{n}: over target by more than 5s')
     if target is not None: require(duration + 0.05 >= target, f'{n}: {duration:.3f}s shorter than planned {target:.3f}s')
-    return {'duration': duration, 'width': v['width'], 'height': v['height'], 'fps': 30, 'codec': 'h264', 'audio': False, 'target_duration': target}
+    return {'duration': duration, 'width': v['width'], 'height': v['height'], 'fps': fps, 'codec': 'h264', 'audio': False, 'target_duration': target}
 
 
 def image(z, n):
@@ -178,7 +225,10 @@ def image(z, n):
     with Image.open(io.BytesIO(raw)) as im:
         require(im.format == {'.png': 'PNG', '.jpg': 'JPEG', '.jpeg': 'JPEG', '.webp': 'WEBP'}[ext(n)], f'{n}: incorrect actual format')
         require(im.size == (1920, 1080), f'{n}: expected 1920x1080, got {im.size}'); im.verify()
-    with Image.open(io.BytesIO(raw)) as im: im.load()
+    with Image.open(io.BytesIO(raw)) as im:
+        im.load()
+        require(im.getexif().get(274, 1) == 1, f'{n}: normalize EXIF orientation')
+        require(im.format != 'JPEG' or im.mode == 'RGB', f'{n}: expected RGB JPEG')
     return {'width': 1920, 'height': 1080}
 
 
@@ -200,6 +250,7 @@ def final_check(ep, old, candidate, logs):
             require({k: v for k, v in orig.get('long', {}).items() if k not in ('title', 'description')} == {k: v for k, v in meta['long'].items() if k not in ('title', 'description')}, 'non-target long metadata fields changed')
         pron = [p for p in names if base(p) == 'fish_pronunciation.json']; require(len(pron) <= 1, 'duplicate fish_pronunciation.json')
         if pron:
+            require(pron[0] in protected or parent(pron[0]) == parent(n), 'new pronunciation file must accompany narration')
             v = json_load(z.read(pron[0])); require(isinstance(v, dict) and set(v) == {'slides'} and isinstance(v['slides'], dict), 'invalid fish_pronunciation.json')
             for k, items in v['slides'].items():
                 require(re.fullmatch(r'[1-9]\d*', k) and int(k) <= len(bodies) and isinstance(items, list), 'invalid pronunciation Slide')
@@ -226,16 +277,35 @@ def final_check(ep, old, candidate, logs):
             target = float(targets[i - 1]) if targets is not None else None
             res = mp4(z, f, folder, logs, target) if ext(f) == '.mp4' else image(z, f)
             results.append({'slide': i, 'file': f, **res})
-        allowed = set(slides.values()) | {n, m, cover} | set(changes.values())
+        allowed = set(slides.values()) | {n, m, cover} | set(pron) | set(changes.values())
         for f in set(inv) - set(protected):
             require(f in allowed or (inv[f]['directory'] and any(x.startswith(f) for x in allowed)), f'unexpected added member: {f}')
         if mode == 'dynamic' and not any(ext(x) in AUDIO for x in files(protected)) and parent(old['narration']) == PurePosixPath('.'):
             require(all(parent(f) == PurePosixPath('.') for f in allowed), 'new ordinary package must use root layout')
-        review = ep.get('visual_qa', {}); require(review.get('slides_passed') == list(range(1, len(bodies) + 1)) and review.get('cover_passed') is True and review.get('metadata_passed') is True and review.get('license_passed') is True, 'VISUAL_QA_UNVERIFIED: missing actual visual/metadata/license review')
+        review = ep.get('visual_qa', {})
+        require(all(type(i) is int for i in review.get('slides_passed', [])), 'expected numeric slide IDs')
+        require(review.get('slides_passed') == list(range(1, len(bodies) + 1)) and review.get('cover_passed') is True and review.get('metadata_passed') is True and review.get('license_passed') is True, 'VISUAL_QA_UNVERIFIED: missing actual visual/metadata/license review')
         return {'title': title, 'slides': len(bodies), 'metadata': mlen, 'media': results, 'protected_members': len(protected) - len(changes), 'preservation': 'PASS', 'zip_crc': 'PASS', 'sha256': sha_file(candidate)}
 
 
+def estimate(body):
+    # Approximate spoken word groups, preserving pauses and digit runs.
+    seconds = 0.0
+    for token in re.findall(r"[A-Za-z]+(?:[-.][A-Za-z0-9]+)*|\d+(?:[.,]\d+)*|[^\s]", TAG.sub('', body)):
+        if token[0].isascii() and token[0].isalpha():
+            seconds += max(1, len(token) / 6) / 2.4
+        else:
+            seconds += (2 if token in '$¥%' else len(token)) / 4.8
+    return round(max(5, seconds) + 1.5, 2)
+
+
 def main():
+    if sys.argv[1:2] == ['estimate']:
+        parser = argparse.ArgumentParser()
+        parser.add_argument('narration', type=Path)
+        _, bodies = narration(parser.parse_args(sys.argv[2:]).narration.read_bytes())
+        print(json.dumps({'target_durations': [estimate(b) for b in bodies]}))
+        return
     p = argparse.ArgumentParser(description=__doc__); p.add_argument('mode', choices=['preflight', 'release']); p.add_argument('--plan', required=True); p.add_argument('--state', required=True); p.add_argument('--report', required=True); p.add_argument('--output'); a = p.parse_args()
     report = {'version': VERSION, 'mode': a.mode, 'ok': False, 'status': 'BLOCKED', 'episodes': []}; out = Path(a.output).resolve() if a.output else None; created = False; reserved = False
     try:
@@ -256,6 +326,8 @@ def main():
                 try:
                     old = preflight(ep)
                     if a.mode == 'preflight':
+                        review = ep.get('visual_qa', {})
+                        require(isinstance(review, dict) and not any(review.values()), 'visual_qa must be empty before production')
                         state['episodes'][ep['id']] = old; row.update(title=old['title'], slides=old['slides'])
                     else:
                         require(old == state['episodes'][ep['id']], 'immutable source or authorization changed since preflight')

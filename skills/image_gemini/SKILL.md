@@ -1,14 +1,14 @@
 ---
 name: image-gemini
-description: V4.6｜离线自包含的动态纪录片、科技/AI与财经视频视觉制作 + Python 程序验收（以跑通内置 qa_gate.py 为 EXE 放行标准；支持口播视觉交接卡直通、Slide 1 前30秒快节奏留存开场、财经与科技/AI 通用纯 Pillow 对比信息图 hbar/vs_card、两段式批量执行降弹窗、单修封面快车道及 100% 满景杂志风封面）。
+description: V4.7｜离线自包含的动态纪录片、科技/AI与财经视频视觉制作 + Python 程序验收（以跑通内置 qa_gate.py 为 EXE 放行标准；支持口播视觉交接卡直通、Slide 1 前30秒快节奏留存开场、财经与科技/AI 通用纯 Pillow 对比信息图 hbar/vs_card、两段式批量执行降弹窗、单修封面快车道及 100% 满景杂志风封面）。
 ---
-# Image Gemini V4.6 — 动态视频视觉制作与离线 Python 验收
+# Image Gemini V4.7 — 动态视频视觉制作与离线 Python 验收
 
 面向 EXE Style 3 动态视觉包（1080p 静音 `slideN.mp4` + 独立杂志大片封面 + `metadata.json`）的精简离线全流程规范。**先原稿预检，再生产，最后跑通内置 `scripts/qa_gate.py` 即完成 EXE 兼容放行。**
 
 ## 0. 执行原则、免审查弹窗与快捷模式
 
-- **完全离线自包含**：不访问 GitHub，不依赖外部官方仓库；运行内置 `scripts/qa_gate.py` 通过即视为 EXE 兼容达标。单文件导入时从附录 A–D 原样提取脚本到 `scripts/` 后实际执行，禁止用人工口算或手写 JSON 冒充程序输出。
+- **脚本、字体与验收离线运行**。正文素材可按授权要求联网获取。使用本机 Python 3.10+、Pillow、中文字体、FFmpeg/libx264 和 ffprobe。运行内置 `scripts/qa_gate.py` 通过即视为 EXE 兼容达标。单文件导入时按需从附录 A–E 提取同版脚本至 `scripts/`，按 UTF-8、LF 和末尾一个换行核对 SHA-256。门禁 A 可独立运行，渲染 B/C/D 均须同目录的 E。不要混用旧版。请实际执行，禁止用人工口算或手写 JSON 冒充程序输出。
 - **直通口播视觉交接卡**：若输入附带口播 Skill 的「视觉与信息图交接卡」，直接采用其中已核实的对比数据、信息图建议与封面钩子起稿，不重复联网查证。
 - **最小化 Gemini Web 工具审查弹窗（两段式批量脚本纪律）**：
   1. **默认本地打包交付，不主动写 Google Drive**：工作区一次性组装、验图并跑通 `qa_gate.py` 后直接输出成品 ZIP 供下载；**仅当用户明确要求传 Drive 时**才写 Drive，且优先单次上传整包（禁止逐页散传素材、反复建子目录或逐个回读）。
@@ -20,7 +20,8 @@ description: V4.6｜离线自包含的动态纪录片、科技/AI与财经视频
 
 1. **不可变基线**：每集保留原始 ZIP 不改动（大 ZIP 套小 ZIP 先无损拆出内包，参考图包另放）；若仅给口播稿，先打成源快照 ZIP。从完整原包复制候选，保留所有非目标原始成员及相对路径，只替换 `changes` 声明的目标媒体或 `metadata.json`。
 2. **原稿硬规则**：UTF-8 编码；第一非空行去开头 `#` 后须为 1–100 字真实完整主标题，严禁为 `Slide 1`、`Scene 1`、占位词或语气标签；主标题与 Slide 1 间不得有独立 `HOOK` 或孤立口播；`Slide 1..N` 连续不跳号、不重复，每页有实际可朗读正文。
-3. **运行预检**：按真实任务清单建立 `plan.json`（不得从失败候选反写 `expected_ids` / `expected_title` / `expected_slides`）：
+   - 页头单独占一行。可用 `Slide 1：开场` 或 `【Slide 1】`，禁止 `【Slide 1】开场` 和 `[Slide 1] 开场`。
+3. **运行预检**：先按 3A–3D 快看旧封面，确定授权变更。按第 2.1 节确定时长，再按真实任务清单建立 `plan.json`（不得从失败候选反写 `expected_ids` / `expected_title` / `expected_slides`）：
 
 ```json
 {
@@ -34,12 +35,13 @@ description: V4.6｜离线自包含的动态纪录片、科技/AI与财经视频
     "mode": "dynamic",
     "target_durations": [23.5, 25.0],
     "candidate": "work/candidates/001_标题.zip",
-    "visual_qa": {"slides_passed": [1,2], "cover_passed": true, "metadata_passed": true, "license_passed": true}
+    "visual_qa": {}
   }]
 }
 ```
 
-- `changes` 仅列允许变更的原有成员映射（如 `{"metadata.json":"metadata.json","slide_001.png":"slide1.mp4","cover.png":"thumbnail.png"}`）；`mode` 可选 `dynamic`（默认）、`repair`（仅修格式）或 `static`；`visual_qa` 须在最后实看后填写。
+- `changes` 仅列允许变更的原有成员映射（如 `{"metadata.json":"metadata.json","slide_001.png":"slide1.mp4","cover.png":"thumbnail.png"}`）；`mode` 可选 `dynamic`（默认）、`repair`（仅修格式）或 `static`；预检时 `visual_qa` 留空，禁止预签。预检锁定模式、目标时长和授权范围，变更后须重跑并用新状态文件，旧版状态不通用。
+- 同扩展名改名时，`repair` 默认逐字节保留，`dynamic` 和 `static` 默认允许重做。每集可用布尔值 `byte_exact_renames` 显式指定。未授权成员始终受保护。确需新增的 `fish_pronunciation.json` 与口播同目录，原有文件保持不变。
 
 ```bash
 python scripts/qa_gate.py preflight --plan plan.json --state original-state.json --report preflight-qa.json
@@ -52,8 +54,8 @@ python scripts/qa_gate.py preflight --plan plan.json --state original-state.json
 ### 2.1 节奏、前 30 秒留存开场与双模式
 
 - 自动区分**纪录片/科技模式**（目标 ≥60% 成片时长为真实非 AI 素材或程序实绘可核验信息图）与**财经模式**（股票/财报/估值/宏观；目标约 35% 实拍视频 + 30% Python 实绘数据图表 + 20% 高清实拍照片 + 15% AI 场景重建）。**科技/AI 题材每集同样默认安排 1–2 张程序实绘信息图或双阵营对比卡（`hbar` / `vs_card`）**，提供文字之外“值得暂停截图”的视觉增量。
-- **Slide 1 前 30 秒高留存视觉开场**：Slide 1 镜头切分更紧凑（**3.0–4.5 秒/镜头**），前 5 秒首镜头必须直接视觉呼应封面核心冲突、数字或对决焦点，严禁拿缓慢通用空镜或平淡远景敷衍开场。
-- **时长估算**：先剥离方括号语气标签与空白，中文按 `含标点字符数 / 4.8`（或仅 CJK/字母数字 `/ 4.5`）、英文按 `词数 / 2.4` 估算 `T`（最低 5 秒；若原包自带每页音频则用 `ffprobe` 实测时长）。目标视频时长 `T_target = T + 1.5s`（重停顿 `T + 2.0s`，最低 `T + 1.0s`），严禁靠末帧冻结补长度。
+- **Slide 1 前 30 秒高留存视觉开场**：Slide 1 镜头切分更紧凑（**3.0–4.5 秒/镜头**），前 5 秒首镜头必须直接视觉呼应封面核心冲突、数字或对决焦点，可复用本集无字封面底图做首镜 `zoom_in`，不要直接拿带字封面充当正文。
+- **时长估算**：无音频时可用 `python scripts/qa_gate.py estimate original_narration.txt` 按中英词组、数字及标点粗估，输出已含 1.5 秒余量的 `target_durations`。估算时先剥离方括号语气标签与空白，中文按 `含标点字符数 / 4.8`（或仅 CJK/字母数字 `/ 4.5`）、英文按 `词数 / 2.4` 估算 `T`（最低 5 秒；若原包自带每页音频则用 `ffprobe` 实测时长）。目标视频时长 `T_target = T + 1.5s`（重停顿 `T + 2.0s`，最低 `T + 1.0s`），严禁靠末帧冻结补长度。
 - **镜头切分**：常规镜头 4–6 秒（约 `max(1, round(T_target / 5))` 个），核心信息图/对比卡可停留 7–11 秒（`gentle_zoom`）。广景、环境、特写、信息图交替，禁止同集重复素材或连续三镜头雷同；画面铺满 16:9 四边，**底部 15% 保持干净留给字幕**（禁黑边、字幕盒、灰条遮罩）。
 
 ### 2.2 素材授权与三级来源
@@ -61,7 +63,8 @@ python scripts/qa_gate.py preflight --plan plan.json --state original-state.json
 正文外部视频、照片及封面直接拼入的外部原图须核实商用且允许修改的许可（优先 PD / CC0 / CC BY / 合规 Pexels / Pixabay；拒未知许可、editorial-only、CC BY-NC、CC BY-ND、水印图及盗录流媒体；CC BY-SA 须履行署名与 ShareAlike）。
 
 - **Tier A 实拍视频**：横屏或干净 16:9 裁切（1080p 优先，历史档案最低 720p），无水印/烧录字幕（极细边缘文字最多 `crop_bottom_pct <= 0.10`）；远程长片只截 7.5–8 秒片段。
-- **Tier B1 Python 实绘信息图与对比卡（财经与科技/AI 通用）**：使用纯 Pillow 脚本 `scripts/render_finance_chart.py`（见附录 C）实绘 1920×1080 深色广播级视觉，**严禁 AI 画数据图或伪造终端截图**。支持 6 种图型：
+- **Tier B1 Python 实绘信息图与对比卡（财经与科技/AI 通用）**：使用纯 Pillow 脚本 `scripts/render_finance_chart.py`（见附录 C）实绘 1920×1080 深色广播级视觉，**严禁 AI 画数据图或伪造终端截图**。支持 8 种图型。
+  - `kpi_grid` 传 3–4 个 `items`（每项含 `label` 和带单位的 `value`），`timeline` 传 3–5 个 `items`（每项含 `date`、`label`）。
   - 财经/趋势：`line`、`bar`、`grouped_bar`、`dual_line`；
   - **科技/AI 对比专用**：`hbar`（性能/速度/定价横条对比）与 `vs_card`（双阵营架构/成本/生态对比卡，如 `$42/小时 vs 免费` 或 `英伟达+昇腾混训拆解`）。
   - 所有数字与要点须可核实（优先直取口播交接卡/稿内核实内容，或官方发布/IR/SEC/央行/权威基准），图内与审计均标注 `title`、`source`、`as_of_date`（数值图另标 `unit`），底部留足 15% 安全区。
@@ -70,14 +73,36 @@ python scripts/qa_gate.py preflight --plan plan.json --state original-state.json
 
 ### 2.3 FFmpeg 组装与逐页实看
 
-使用已有或附录的 `scripts/assemble_slide.py` 与 `scripts/render_finance_chart.py` 输出每页 `1920×1080`、`30fps`、H.264、`yuv420p`、无音频（`-an`）、`+faststart` 的 `slideN.mp4`：
+使用同版的 `scripts/assemble_slide.py` 与 `scripts/render_finance_chart.py` 输出每页 `1920×1080`、`30fps`、H.264、`yuv420p`、无音频（`-an`）、`+faststart` 的 `slideN.mp4`：
 
 ```bash
 python scripts/render_finance_chart.py --spec work/chart.json --output work/assets/chart.png
 python scripts/assemble_slide.py --plan work/slide1_plan.json --output work/out/slide1.mp4 --qa-dir work/qa
 ```
 
-把每页 `first/mid/last` QA 帧拼成联系表实际目检，确认无黑帧、拉伸、水印、烧录字幕、图表重叠或错图；失败镜头只局部返工。
+`slide1_plan.json` 示例（所有路径相对于执行目录）。
+
+```json
+{"slide_id":"slide1","target_duration":8,
+ "shots":[{"type":"video","path":"work/clip.mp4","start":1,"duration":4},
+          {"type":"image","path":"work/scene.jpg","duration":4,"motion":"zoom_in","badge":"场景重建"}]}
+```
+
+- 默认 CRF 21，`--high-bitrate` 为 CRF 20。仅在体积受限时加 `--compact`（CRF 24，峰值 1350k，仍需实测大小）。默认拒绝竖图和竖视频，确认主体可裁后才对该镜设 `allow_portrait_crop: true`。视频先按 `crop_bottom_pct` 切底，再居中裁至 16:9。重建标注可用 `场景重建` 或 `Reconstruction`。
+- 按累计时长取整到 30 fps，计划与成片均须在目标 −0.05 秒至 +5 秒内。验收平均帧率容差 0.005 fps，检查 SAR 1:1、moov 在 mdat 前、JPEG 为 RGB、图片无待应用的 EXIF 旋转。
+- 图表示例仅供测试。下方数组可直接作为 `python scripts/render_finance_chart.py --batch charts.json` 的输入。双轴图用两个系列并分别指定 `unit`。遇到过长标签请精简或拆图。
+
+```json
+[
+ {"output":"work/a.png","spec":{"title":"速度","source":"示例","as_of_date":"2026-01","chart_type":"hbar","value_suffix":"tokens/s","labels":["A","B"],"series":[{"values":[1250,900]}]}},
+ {"output":"work/b.png","spec":{"title":"趋势","source":"示例","as_of_date":"2026-01","chart_type":"line","unit":"%","labels":["Q1","Q2"],"series":[{"values":[-3,5]}]}},
+ {"output":"work/c.png","spec":{"title":"对比","source":"示例","as_of_date":"2026-01","chart_type":"grouped_bar","unit":"元","labels":["Q1","Q2"],"series":[{"name":"A","values":[3,5]},{"name":"B","values":[4,6]}]}}
+]
+```
+
+三个制作脚本均支持 `--batch jobs.json`。每项含唯一 `output` 及 `spec`（组装用 `plan`），可填对象或 JSON 文件路径。共享 `--qa-dir` 时输出文件主名须唯一。批量中途失败时只重跑未完成项。
+
+打开每页 `*_qa_sheet.jpg`（首、中、尾和每镜中点）实看，疑点另查原片，确认无黑帧、拉伸、水印、烧录字幕、图表重叠或错图；失败镜头只局部返工。
 
 ## 3. 独立封面：100% 满景大片、精准点题与 `render_thumbnail.py` 杂志风排版
 
@@ -129,10 +154,16 @@ python scripts/assemble_slide.py --plan work/slide1_plan.json --output work/out/
 python scripts/render_thumbnail.py --spec work/cover_spec.json --output work/out/thumbnail.jpg --qa-dir work/qa
 ```
 
+批量比稿用 `python scripts/render_thumbnail.py --batch covers.json --qa-dir work/qa`，打开 `comparison.jpg` 比较，橙色虚线标出时间戳禁区。可设 `bg_focus_y`（0–1，默认 0.5）调整垂直裁切，文字超宽时精简文案。
+
+```json
+[{"spec":"work/cover_left.json","output":"work/left.jpg"},{"spec":"work/cover_right.json","output":"work/right.jpg"}]
+```
+
 - **脚本内置杂志排版规范**：
   - **去方正**：`font_style: "kinetic"` 自动加载 SC 展示体或对系统黑体做 2× 超采样窄化（0.85×）+ ~8° 动能斜切 + 核心 `*高亮词*` 1.16× 放大；深度财经/悬疑专题切 `font_style: "editorial"` 使用锐利 `Noto Serif CJK SC Bold` 杂志明体；
   - **去粗黑边、满景不留黑**：零粗黑外描边；改用根据文字区局部亮度自适应的极轻羽化文字底影 + 双层柔和投影，全图细节 100% 透出直抵四边；
-  - **5 主题色 + 4 版式轮换**：`theme` 可选 `cyan`（算力科技）、`amber`（芯片/商业里程碑）、`crimson`（漏洞/危机/死穴）、`emerald`（航天/科学）、`vs`（双雄对决，`*阵营1*` 蓝青 + `**阵营2**` 烈焰橙）；`layout` 可选 `left` / `bottom` / `vs` / `magazine`，自动避开四边 `>=5%` 安全距与右下角 `32%×25%` YouTube 时长区。
+  - **5 主题色 + 5 版式轮换**：`theme` 可选 `cyan`（算力科技）、`amber`（芯片/商业里程碑）、`crimson`（漏洞/危机/死穴）、`emerald`（航天/科学）、`vs`（双雄对决，`*阵营1*` 蓝青 + `**阵营2**` 烈焰橙）；`layout` 可选 `left` / `right`（右上） / `bottom` / `vs`（顶部居中） / `magazine`，自动避开四边 `>=5%` 安全距与右下角 `32%×25%` YouTube 时长区。
 - **备用路径 B（Gemini 一体化杂志直出）**：若直接由支持高精度中文直出的图像模型出图，须在 prompt 中明确要求满景不留黑、窄长微斜展示体、无粗黑描边；全尺寸核查若出现任意错字、缺笔、方正呆字或留黑边，立即切路径 A 重排。
 - **Gemini 全画幅无字底图 Prompt 骨架**：
 
@@ -169,7 +200,7 @@ python scripts/render_thumbnail.py --spec work/cover_spec.json --output work/out
 
 ## 5. 最终验收（跑通 `qa_gate.py release` 即 EXE 放行）
 
-1. 完成逐页 QA 帧、封面四道验收、metadata 与授权核查后，将来源/许可、视觉占比、时长对账、封面创意/版式/验收记录写入**包外 `sources_and_audit.md`**，再回填 `plan.json` 的 `visual_qa`。
+1. 完成逐页 QA 帧、封面四道验收、metadata 与授权核查后，将来源/许可、视觉占比、时长对账、封面创意/版式/验收记录写入**包外 `sources_and_audit.md`**，再回填 `plan.json` 的 `visual_qa`。将 `slides_passed` 按顺序填入核过的全部页码（从 1 开始），`cover_passed`、`metadata_passed`、`license_passed` 各自核完才设为 true。程序只能验证声明与媒体参数，无法替代实看或实机导入。
 2. 对所有候选内包运行离线最终门禁：
 
 ```bash
@@ -182,18 +213,18 @@ python scripts/qa_gate.py release --plan plan.json --state original-state.json -
 
 默认本地打包直接提供下载，**不主动触发 Drive 写入**。仅当用户明确要求交付 Google Drive 时：优先单次上传成品 ZIP；仅单文件触达平台体积上限（约 7 MB 原始字节 / 10 MB base64）时，按集拆为最少分包上传，并核验上传完整。断点续作先读已有合格资产与报告，跳过已通过项。
 
-## 附录 A：内嵌完整校验器（必须实际运行）
+## 附录 A · `scripts/qa_gate.py`
 
-文件名：`scripts/qa_gate.py`。仅单文件导入时，原样保存下方源码到 `scripts/qa_gate.py` 并运行，禁止删改绕过检查。
+SHA-256 `751026c9d341bfb7dc2f877e79d2c6f8cf899a4467138861593b51d8acafeb11`
 
 ```python
 #!/usr/bin/env python3
-"""Image Gemini V4.6 offline Style 3 QA gate (self-contained, zero GitHub dependency)."""
+"""Image Gemini V4.7 offline Style 3 QA gate (self-contained, zero GitHub dependency)."""
 import argparse, hashlib, io, json, math, os, re, shutil, stat, subprocess, sys, tempfile, zipfile
 from pathlib import Path, PurePosixPath
 from fractions import Fraction
 
-VERSION = 'Image Gemini V4.6'
+VERSION = 'Image Gemini V4.7'
 SLIDE = re.compile(r'^\s*#{0,6}\s*(?:【|\[)?\s*(?:Slide|Scene)\s*(\d+)(?:\s*[｜|:：\-–—]\s*.*|\s*[】\]]\s*|\s*)$', re.I)
 MEDIA = re.compile(r'^(?:slide|scene)[-_ ]*0*([1-9]\d*)(?:[-_ ][^.]*)?\.(png|jpg|jpeg|webp|mp4)$', re.I)
 TAG = re.compile(r'\[(?=[^\[\]\r\n]*[^\W\d_])[^\[\]\r\n]+\]')
@@ -238,6 +269,7 @@ def json_load(raw):
 
 def json_file(p): return json_load(Path(p).read_bytes())
 def write_new(p, data):
+    Path(p).parent.mkdir(parents=True, exist_ok=True)
     with open(p, 'x', encoding='utf-8') as f: json.dump(data, f, ensure_ascii=False, indent=2)
 
 
@@ -275,6 +307,9 @@ def narration(raw):
     require(title and len(title) <= 100 and not SLIDE.match(line.replace('**', '')) and not TAG.fullmatch(title), f'SLIDESHOW_TITLE: invalid first nonempty line {line!r} ({len(title)} chars)')
     require(not PLACEHOLDER.fullmatch(title), 'SLIDESHOW_TITLE: placeholder main title')
     require(not any(HOOK.match(l) for l in lines), 'SLIDESHOW_HOOK: independent HOOK')
+    malformed = re.compile(r'^\s*#{0,6}\s*[【\[]\s*(?:Slide|Scene)\s*\d+\s*[】\]]\s*\S', re.I)
+    require(not any(malformed.match(l.replace('**', '')) for l in lines),
+            'use Slide 1: Title or a standalone bracketed heading')
     heads = [(j, int(m.group(1))) for j, l in enumerate(lines) if (m := SLIDE.match(l.replace('**', '')))]
     require(heads and [n for _, n in heads] == list(range(1, len(heads) + 1)), 'SLIDESHOW_SCENES: missing/nonconsecutive/duplicate Slide numbers')
     require(not any(l.strip() and not RULE.fullmatch(l) for l in lines[i + 1:heads[0][0]]), 'SLIDESHOW_PRELUDE: orphan prelude')
@@ -322,8 +357,15 @@ def preflight(ep):
             else: require(local_target(old) and local_target(new) and asset_role(old) == asset_role(new) and parent(old) == parent(new), f'not a same-role authorized media change: {old} -> {new}')
         require(len(set(changes.values())) == len(changes), 'duplicate change destinations')
         require(all(new == old or new not in inv for old, new in changes.items()), 'change destination collides with existing member')
-        exact = ep.get('byte_exact_renames', True); require(type(exact) is bool, 'byte_exact_renames must be boolean')
-        return {'source': str(p), 'source_sha256': sha_file(p), 'members': inv, 'narration': n, 'title': title, 'slides': len(bodies), 'changes': changes, 'byte_exact_renames': exact}
+        mode = ep.get('mode', 'dynamic')
+        require(mode in ('dynamic', 'repair', 'static'), 'unknown mode')
+        targets = ep.get('target_durations')
+        if mode == 'dynamic' or targets is not None:
+            require(isinstance(targets, list) and len(targets) == len(bodies)
+                    and all(type(t) in (int, float) and finite_positive(t) and t <= 7200 for t in targets),
+                    'provide a positive target duration per Slide')
+        exact = ep.get('byte_exact_renames', mode == 'repair'); require(type(exact) is bool, 'byte_exact_renames must be boolean')
+        return {'mode': mode, 'target_durations': ep.get('target_durations'), 'source': str(p), 'source_sha256': sha_file(p), 'members': inv, 'narration': n, 'title': title, 'slides': len(bodies), 'changes': changes, 'byte_exact_renames': exact}
 
 
 def run(cmd, logs):
@@ -336,10 +378,43 @@ def run(cmd, logs):
         logs.append({'command': cmd, 'exit_code': None, 'error': str(e)}); raise
 
 
+def check_faststart(path):
+    end = path.stat().st_size
+    seen = False
+    with path.open('rb') as f:
+        while f.tell() + 8 <= end:
+            pos = f.tell()
+            size = int.from_bytes(f.read(4), 'big')
+            kind = f.read(4)
+            if size == 1:
+                size = int.from_bytes(f.read(8), 'big')
+            elif size == 0:
+                size = end - pos
+            require(f.tell() <= pos + size <= end, 'invalid MP4 box')
+            if kind == b'mdat':
+                require(seen, 'MP4 needs +faststart')
+                return
+            seen |= kind == b'moov'
+            f.seek(pos + size)
+    raise ValueError('missing MP4 mdat')
+
+
+def check_rate(v):
+    try:
+        rate = Fraction(v.get('avg_frame_rate', '0/1'))
+    except (TypeError, ValueError, ZeroDivisionError):
+        raise ValueError('invalid avg_frame_rate') from None
+    require(abs(rate - 30) <= Fraction(1, 200), 'expected 30fps')
+    return float(rate)
+
+
 def probe(z, n, folder, logs):
     p = folder / ('media' + ext(n))
     with z.open(n) as src, p.open('wb') as dst: shutil.copyfileobj(src, dst)
-    try: return json.loads(run(['ffprobe', '-v', 'error', '-show_streams', '-show_format', '-of', 'json', p], logs))
+    try:
+        if ext(n) == '.mp4':
+            check_faststart(p)
+        return json.loads(run(['ffprobe', '-v', 'error', '-show_streams', '-show_format', '-of', 'json', p], logs))
     finally: p.unlink(missing_ok=True)
 
 
@@ -356,9 +431,12 @@ def mp4(z, n, folder, logs, target=None):
     duration = min(durations); require((v.get('width'), v.get('height')) == (1920, 1080), f'{n}: resolution is not 1920x1080')
     require(not any(x.get('codec_type') == 'audio' for x in s), f'{n}: has an audio track')
     require(v.get('codec_name') == 'h264' and v.get('pix_fmt') == 'yuv420p', f'{n}: must be H.264 yuv420p')
-    require(Fraction(v.get('avg_frame_rate', '0/1')) == 30, f'{n}: must be 30fps')
+    fps = check_rate(v)
+    require(v.get('sample_aspect_ratio') == '1:1', f'{n}: expected SAR 1:1')
+    if target is not None:
+        require(max(durations) <= target + 5, f'{n}: over target by more than 5s')
     if target is not None: require(duration + 0.05 >= target, f'{n}: {duration:.3f}s shorter than planned {target:.3f}s')
-    return {'duration': duration, 'width': v['width'], 'height': v['height'], 'fps': 30, 'codec': 'h264', 'audio': False, 'target_duration': target}
+    return {'duration': duration, 'width': v['width'], 'height': v['height'], 'fps': fps, 'codec': 'h264', 'audio': False, 'target_duration': target}
 
 
 def image(z, n):
@@ -367,7 +445,10 @@ def image(z, n):
     with Image.open(io.BytesIO(raw)) as im:
         require(im.format == {'.png': 'PNG', '.jpg': 'JPEG', '.jpeg': 'JPEG', '.webp': 'WEBP'}[ext(n)], f'{n}: incorrect actual format')
         require(im.size == (1920, 1080), f'{n}: expected 1920x1080, got {im.size}'); im.verify()
-    with Image.open(io.BytesIO(raw)) as im: im.load()
+    with Image.open(io.BytesIO(raw)) as im:
+        im.load()
+        require(im.getexif().get(274, 1) == 1, f'{n}: normalize EXIF orientation')
+        require(im.format != 'JPEG' or im.mode == 'RGB', f'{n}: expected RGB JPEG')
     return {'width': 1920, 'height': 1080}
 
 
@@ -389,6 +470,7 @@ def final_check(ep, old, candidate, logs):
             require({k: v for k, v in orig.get('long', {}).items() if k not in ('title', 'description')} == {k: v for k, v in meta['long'].items() if k not in ('title', 'description')}, 'non-target long metadata fields changed')
         pron = [p for p in names if base(p) == 'fish_pronunciation.json']; require(len(pron) <= 1, 'duplicate fish_pronunciation.json')
         if pron:
+            require(pron[0] in protected or parent(pron[0]) == parent(n), 'new pronunciation file must accompany narration')
             v = json_load(z.read(pron[0])); require(isinstance(v, dict) and set(v) == {'slides'} and isinstance(v['slides'], dict), 'invalid fish_pronunciation.json')
             for k, items in v['slides'].items():
                 require(re.fullmatch(r'[1-9]\d*', k) and int(k) <= len(bodies) and isinstance(items, list), 'invalid pronunciation Slide')
@@ -415,16 +497,35 @@ def final_check(ep, old, candidate, logs):
             target = float(targets[i - 1]) if targets is not None else None
             res = mp4(z, f, folder, logs, target) if ext(f) == '.mp4' else image(z, f)
             results.append({'slide': i, 'file': f, **res})
-        allowed = set(slides.values()) | {n, m, cover} | set(changes.values())
+        allowed = set(slides.values()) | {n, m, cover} | set(pron) | set(changes.values())
         for f in set(inv) - set(protected):
             require(f in allowed or (inv[f]['directory'] and any(x.startswith(f) for x in allowed)), f'unexpected added member: {f}')
         if mode == 'dynamic' and not any(ext(x) in AUDIO for x in files(protected)) and parent(old['narration']) == PurePosixPath('.'):
             require(all(parent(f) == PurePosixPath('.') for f in allowed), 'new ordinary package must use root layout')
-        review = ep.get('visual_qa', {}); require(review.get('slides_passed') == list(range(1, len(bodies) + 1)) and review.get('cover_passed') is True and review.get('metadata_passed') is True and review.get('license_passed') is True, 'VISUAL_QA_UNVERIFIED: missing actual visual/metadata/license review')
+        review = ep.get('visual_qa', {})
+        require(all(type(i) is int for i in review.get('slides_passed', [])), 'expected numeric slide IDs')
+        require(review.get('slides_passed') == list(range(1, len(bodies) + 1)) and review.get('cover_passed') is True and review.get('metadata_passed') is True and review.get('license_passed') is True, 'VISUAL_QA_UNVERIFIED: missing actual visual/metadata/license review')
         return {'title': title, 'slides': len(bodies), 'metadata': mlen, 'media': results, 'protected_members': len(protected) - len(changes), 'preservation': 'PASS', 'zip_crc': 'PASS', 'sha256': sha_file(candidate)}
 
 
+def estimate(body):
+    # Approximate spoken word groups, preserving pauses and digit runs.
+    seconds = 0.0
+    for token in re.findall(r"[A-Za-z]+(?:[-.][A-Za-z0-9]+)*|\d+(?:[.,]\d+)*|[^\s]", TAG.sub('', body)):
+        if token[0].isascii() and token[0].isalpha():
+            seconds += max(1, len(token) / 6) / 2.4
+        else:
+            seconds += (2 if token in '$¥%' else len(token)) / 4.8
+    return round(max(5, seconds) + 1.5, 2)
+
+
 def main():
+    if sys.argv[1:2] == ['estimate']:
+        parser = argparse.ArgumentParser()
+        parser.add_argument('narration', type=Path)
+        _, bodies = narration(parser.parse_args(sys.argv[2:]).narration.read_bytes())
+        print(json.dumps({'target_durations': [estimate(b) for b in bodies]}))
+        return
     p = argparse.ArgumentParser(description=__doc__); p.add_argument('mode', choices=['preflight', 'release']); p.add_argument('--plan', required=True); p.add_argument('--state', required=True); p.add_argument('--report', required=True); p.add_argument('--output'); a = p.parse_args()
     report = {'version': VERSION, 'mode': a.mode, 'ok': False, 'status': 'BLOCKED', 'episodes': []}; out = Path(a.output).resolve() if a.output else None; created = False; reserved = False
     try:
@@ -445,6 +546,8 @@ def main():
                 try:
                     old = preflight(ep)
                     if a.mode == 'preflight':
+                        review = ep.get('visual_qa', {})
+                        require(isinstance(review, dict) and not any(review.values()), 'visual_qa must be empty before production')
                         state['episodes'][ep['id']] = old; row.update(title=old['title'], slides=old['slides'])
                     else:
                         require(old == state['episodes'][ep['id']], 'immutable source or authorization changed since preflight')
@@ -487,67 +590,171 @@ def main():
 if __name__ == '__main__': sys.exit(main())
 ```
 
-## 附录 B：离线动态组装辅助脚本
+## 附录 B · `scripts/assemble_slide.py`
 
-文件名：`scripts/assemble_slide.py`。已有本地脚本时直接沿用，否则提取使用。
+SHA-256 `43b93984c679ce1d142e3b5afa20229507c4a0881b8950d9c3952c55f47a39a1`
 
 ```python
 #!/usr/bin/env python3
-"""Offline silent multi-shot 1080p slide assembler."""
-import argparse,json,math,shutil,subprocess,tempfile
+"""Build a silent CFR slide from planned shots. Requires FFmpeg and Pillow."""
+import json
+import math
+import os
+import subprocess
+import tempfile
 from pathlib import Path
 
-def run(c):
-    p=subprocess.run([str(x) for x in c],capture_output=True,text=True)
-    if p.returncode:raise RuntimeError(p.stderr[-3000:])
-    return p.stdout
+from PIL import Image, ImageDraw, ImageFont, ImageOps
+from visual_common import cjk, cli
 
-def probe(p):
-    a=json.loads(run(['ffprobe','-v','error','-show_streams','-show_format','-of','json',p]));v=[x for x in a['streams'] if x['codec_type']=='video'];
-    if len(v)!=1:raise ValueError('expected one video stream')
-    return {'duration':float(a['format']['duration']),'width':v[0]['width'],'height':v[0]['height'],'has_audio':any(x['codec_type']=='audio' for x in a['streams'])}
+FF = ['ffmpeg', '-nostdin', '-y', '-v', 'error', '-filter_threads', '2', '-filter_complex_threads', '2']
 
-def main():
-    ap=argparse.ArgumentParser();ap.add_argument('--plan',required=True);ap.add_argument('--output',required=True);ap.add_argument('--qa-dir');ap.add_argument('--high-bitrate',action='store_true');a=ap.parse_args();plan=json.loads(Path(a.plan).read_text(encoding='utf-8-sig'));out=Path(a.output).resolve();out.parent.mkdir(parents=True,exist_ok=True)
-    if out.exists():raise ValueError('use new output path; do not overwrite accepted media')
-    target=float(plan['target_duration']);shots=plan['shots'];assert shots and math.isfinite(target) and target>0
-    flags=['-c:v','libx264','-preset','fast' if a.high_bitrate else 'veryfast','-crf','20' if a.high_bitrate else '24']+([] if a.high_bitrate else ['-maxrate','1350k','-bufsize','2700k'])+['-r','30','-video_track_timescale','30000','-pix_fmt','yuv420p','-an','-threads','2']
-    with tempfile.TemporaryDirectory(prefix='assemble-') as td:
-        root=Path(td);segments=[]
-        for i,s in enumerate(shots):
-            src=Path(s['path']).resolve();d=float(s['duration']);assert src.is_file() and math.isfinite(d) and d>=1
-            seg=root/f'seg{i:03d}.mp4';cmd=['ffmpeg','-nostdin','-y','-v','error','-filter_threads','2']
-            if s['type']=='video':
-                start=float(s.get('start',0));avail=probe(src)['duration'];assert 0<=start<avail and avail-start+0.05>=d,'insufficient clip length'
-                crop=float(s.get('crop_bottom_pct',0));assert 0<=crop<=0.10
-                vf='scale=1920:1080:force_original_aspect_ratio=increase,crop=1920:1080'
-                if crop:
-                    w,h=(math.ceil(x/(1-crop)/2)*2 for x in (1920,1080));vf=f'scale={w}:{h}:force_original_aspect_ratio=increase,crop=1920:1080:(iw-1920)/2:0'
-                cmd+=['-ss',str(start),'-i',src,'-t',str(d),'-vf',vf+',fps=30,setsar=1,format=yuv420p']
-            elif s['type']=='image':
-                frames=round(d*30);motion=s.get('motion','zoom_in');assert motion in ('zoom_in','zoom_out','pan_left','pan_right','gentle_zoom')
-                zoom={'zoom_in':f'1+0.08*on/{frames}','zoom_out':f'1.08-0.08*on/{frames}','gentle_zoom':f'1+0.03*on/{frames}','pan_left':'1.08','pan_right':'1.08'}[motion]
-                x={'pan_left':f'(iw-iw/zoom)*(1-on/{frames})','pan_right':f'(iw-iw/zoom)*on/{frames}'}.get(motion,'iw/2-iw/zoom/2')
-                vf=f"scale=2560:1440:force_original_aspect_ratio=increase,crop=2560:1440,zoompan=z='{zoom}':x='{x}':y='ih/2-ih/zoom/2':d={frames}:s=1920x1080:fps=30,setsar=1,format=yuv420p"
-                cmd+=['-i',src,'-vf',vf,'-frames:v',str(frames)]
-            else:raise ValueError('unknown shot type')
-            run(cmd+flags+[seg]);segments.append(seg)
-        listing=root/'concat.txt';listing.write_text(''.join(f"file '{x.name}'\n" for x in segments),encoding='utf-8');temp=root/'final.mp4'
-        run(['ffmpeg','-nostdin','-y','-v','error','-f','concat','-safe','0','-i',listing,'-c','copy','-an','-movflags','+faststart',temp]);q=probe(temp)
-        assert q['duration']+0.05>=target and (q['width'],q['height'])==(1920,1080) and not q['has_audio'],'final media QA failed'
-        frames=[]
-        if a.qa_dir:
-            dest=Path(a.qa_dir);dest.mkdir(parents=True,exist_ok=True)
-            for label,t in [('first',min(.2,q['duration']/10)),('mid',q['duration']/2),('last',max(0,q['duration']-.3))]:
-                f=dest/f"{plan.get('slide_id',out.stem)}_{label}.jpg";run(['ffmpeg','-nostdin','-y','-v','error','-ss',str(t),'-i',temp,'-frames:v','1','-q:v','3',f]);assert f.is_file() and f.stat().st_size;frames.append(str(f))
-        shutil.copyfile(temp,out)
-    print(json.dumps({'ok':True,'output':str(out),'target_duration':target,'actual_duration':q['duration'],'width':q['width'],'height':q['height'],'has_audio':q['has_audio'],'shot_count':len(shots),'size_bytes':out.stat().st_size,'qa_frames':frames},ensure_ascii=False))
-if __name__=='__main__':main()
+
+def run(cmd):
+    result = subprocess.run(cmd, capture_output=True, text=True)
+    if result.returncode:
+        raise RuntimeError(result.stderr[-3000:])
+    return result.stdout
+
+
+def probe(path):
+    data = json.loads(run(['ffprobe', '-v', 'error', '-show_streams', '-show_format', '-of', 'json', path]))
+    videos = [s for s in data['streams'] if s['codec_type'] == 'video']
+    if len(videos) != 1:
+        raise ValueError('expected one video stream')
+    v = videos[0]
+    v['duration'] = float(v.get('duration', data['format'].get('duration', 0)))
+    v['has_audio'] = any(s['codec_type'] == 'audio' for s in data['streams'])
+    return v
+
+
+def shot_input(shot, frames, root):
+    src = Path(shot['path']).resolve()
+    if not src.is_file():
+        raise FileNotFoundError(src)
+    color = ':flags=lanczos:out_color_matrix=bt709:out_range=tv'
+    if shot['type'] == 'image':
+        with Image.open(src) as original:
+            im = ImageOps.exif_transpose(original).convert('RGB')
+            w, h = im.size
+            im.save(root / 'still.png')
+        inputs = ['-i', root / 'still.png']
+        motion = shot.get('motion', 'zoom_in')
+        t = f'on/{frames-1}'
+        zoom = {'zoom_in':f'1+0.08*{t}', 'zoom_out':f'1.08-0.08*{t}',
+                'gentle_zoom':f'1+0.03*{t}', 'pan_left':'1.08', 'pan_right':'1.08'}
+        if motion not in zoom:
+            raise ValueError('unknown motion')
+        x = {'pan_left':f'(iw-iw/zoom)*(1-{t})', 'pan_right':f'(iw-iw/zoom)*{t}'}.get(motion, '(iw-iw/zoom)/2')
+        vf = (f"scale=3840:2160:force_original_aspect_ratio=increase{color},format=yuv444p,crop=3840:2160,"
+              f"zoompan=z='{zoom[motion]}':x='{x}':y='(ih-ih/zoom)/2':d={frames}:s=1920x1080:fps=30")
+    elif shot['type'] == 'video':
+        v = probe(src)
+        w, h = v['width'], v['height']
+        if any(abs(d.get('rotation', 0)) % 180 == 90 for d in v.get('side_data_list', [])):
+            w, h = h, w
+        start = float(shot.get('start', 0))
+        if not 0 <= start < v['duration'] or v['duration'] - start + .05 < frames / 30:
+            raise ValueError('insufficient clip length')
+        crop = float(shot.get('crop_bottom_pct', 0))
+        if not 0 <= crop <= .10:
+            raise ValueError('crop_bottom_pct outside 0..0.10')
+        inputs = ['-ss', str(start), '-i', src]
+        cut = f'crop=iw:trunc(ih*{1-crop}/2)*2:0:0,' if crop else ''
+        vf = cut + f'scale=1920:1080:force_original_aspect_ratio=increase{color},crop=1920:1080,fps=30'
+    else:
+        raise ValueError('unknown shot type')
+    if w < h and shot.get('allow_portrait_crop') is not True:
+        raise ValueError('portrait source needs approved crop')
+    vf += ',setsar=1,format=yuv420p'
+    badge = shot.get('badge')
+    if not badge:
+        return inputs + ['-vf', vf]
+    if badge not in ('场景重建', 'Reconstruction'):
+        raise ValueError('invalid badge')
+    path, index = cjk()
+    font = ImageFont.truetype(path, 30, index=index)
+    label = Image.new('RGBA', (round(font.getlength(badge))+36, 60), (0,0,0,150))
+    ImageDraw.Draw(label).text((18,30), badge, font=font, anchor='lm', fill='white')
+    label.save(root / 'badge.png')
+    return inputs + ['-i', root / 'badge.png', '-filter_complex', f'[0:v]{vf}[base];[base][1:v]overlay=W-w-56:48']
+
+
+def review(video, dest, stem, ends):
+    dest.mkdir(parents=True, exist_ok=True)
+    times = [('first', 0), ('mid', ends[-1]//2), ('last', ends[-1]-1)]
+    times.extend((f'shot{i:02}', (a+b)//2) for i,(a,b) in enumerate(zip([0]+ends,ends),1))
+    sheet = Image.new('RGB', (1200, 250*math.ceil(len(times)/3)), '#111722')
+    paths = []
+    for i,(name,frame) in enumerate(times):
+        dst = dest / f'{stem}_{name}.jpg'
+        dst.unlink(missing_ok=True)
+        run(FF + ['-ss', str(frame/30), '-i', video, '-frames:v','1','-q:v','3',dst])
+        x,y = i%3*400,i//3*250
+        with Image.open(dst) as im:
+            sheet.paste(im.resize((400,225),Image.Resampling.LANCZOS),(x,y))
+        ImageDraw.Draw(sheet).text((x+8,y+230),f'{name}  {frame/30:.2f}s',fill='white')
+        paths.append(str(dst))
+    dst = dest / f'{stem}_qa_sheet.jpg'
+    sheet.save(dst,quality=95)
+    return paths,str(dst)
+
+
+def assemble(plan,out,qa,compact,high):
+    if out.exists():
+        raise FileExistsError(out)
+    target = float(plan['target_duration'])
+    shots = plan['shots']
+    ends, elapsed = [], 0
+    for shot in shots:
+        d = float(shot['duration'])
+        if not math.isfinite(d) or d < 1:
+            raise ValueError('invalid duration')
+        elapsed += d
+        ends.append(round(elapsed*30))
+    if not shots or not 0 < target <= 7200 or not target-.05 <= ends[-1]/30 <= min(7200,target+5):
+        raise ValueError('shot total outside target tolerance')
+    out.parent.mkdir(parents=True,exist_ok=True)
+    flags = ['-c:v','libx264','-preset','veryfast' if compact else 'fast',
+             '-crf','24' if compact else '20' if high else '21','-profile:v','high','-level:v','4.1',
+             '-colorspace','bt709','-color_primaries','bt709','-color_trc','bt709','-color_range','tv',
+             '-r','30','-video_track_timescale','30000','-pix_fmt','yuv420p','-an','-threads','2']
+    if compact:
+        flags += ['-maxrate','1350k','-bufsize','2700k']
+    with tempfile.TemporaryDirectory(dir=out.parent) as td:
+        root = Path(td)
+        listing = root / 'concat.txt'
+        with listing.open('w',encoding='ascii') as stream:
+            for i,shot in enumerate(shots):
+                frames = ends[i] - (ends[i-1] if i else 0)
+                seg = root / f'{i}.mp4'
+                run(FF + shot_input(shot,frames,root) + ['-frames:v',str(frames)] + flags + [seg])
+                if int(probe(seg)['nb_frames']) != frames:
+                    raise ValueError(f'short shot {i+1}')
+                stream.write(f"file '{seg.name}'\nduration {frames/30:.9f}\n")
+        temp = root / 'final.mp4'
+        run(FF + ['-f','concat','-i',listing,'-c','copy','-an','-movflags','+faststart',temp])
+        q = probe(temp)
+        expected = dict(width=1920,height=1080,codec_name='h264',pix_fmt='yuv420p',
+                        sample_aspect_ratio='1:1',avg_frame_rate='30/1',has_audio=False,nb_frames=str(ends[-1]))
+        if any(q.get(k)!=v for k,v in expected.items()) or abs(q['duration']-ends[-1]/30)>.001:
+            raise ValueError('final media QA failed')
+        paths,sheet = review(temp,qa,out.stem,ends) if qa else ([],None)
+        if out.exists():
+            raise FileExistsError(out)
+        os.replace(temp,out)
+    return dict(ok=True,output=str(out),slide_id=plan.get('slide_id',out.stem),target_duration=target,
+                actual_duration=q['duration'],width=1920,height=1080,has_audio=False,shot_count=len(shots),
+                size_bytes=out.stat().st_size,qa_frames=paths,qa_sheet=sheet)
+
+
+if __name__ == '__main__':
+    cli('slide',assemble)
 ```
 
-## 附录 C：离线财经与科技/AI 信息图脚本（纯 Pillow，支持 `hbar`/`vs_card`）
+## 附录 C · `scripts/render_finance_chart.py`
 
-文件名：`scripts/render_finance_chart.py`。已有本地脚本时直接沿用，否则提取使用。
+SHA-256 `24caff496f68f495f04690700b970649f5a6c703f61ec017f23c3983b5dd579d`
 
 ```python
 #!/usr/bin/env python3
@@ -557,6 +764,7 @@ Zero matplotlib/numpy dependencies. Enforces verifiable source & as_of_date meta
 aesthetic, verified SC CJK font loading, and a strictly clean bottom 15% safe zone for EXE subtitles.
 
 Supported chart_type values:
+- "timeline" | "kpi_grid": 3-5 milestones or 3-4 metrics
 - "line" | "bar" | "grouped_bar" | "dual_line" : classic financial/trend data charts
 - "hbar"    : horizontal tech/AI benchmark, speed, or pricing comparison bars
 - "vs_card" : two-column tech/product/architecture VS comparison card
@@ -572,11 +780,11 @@ VS card spec example:
   "right": {"name": "Google 免费方案", "highlight": "$0 免费开放", "color": "#F59E0B", "points": ["零付费门槛直接拉新", "深度集成浏览器与生态", "主打高频轻任务普及"]}
 }
 """
-import argparse
-import json
 import math
-import os
-import sys
+import re
+from decimal import Decimal
+from functools import lru_cache
+from visual_common import cjk, cli
 from pathlib import Path
 
 from PIL import Image, ImageDraw, ImageFont
@@ -598,349 +806,281 @@ def hex_rgb(c: str) -> tuple[int, int, int]:
     return tuple(int(c[i:i + 2], 16) for i in (0, 2, 4))
 
 
-def pick_cjk_fonts() -> tuple[tuple[str, int], tuple[str, int]]:
-    def find(cands):
-        for p in cands:
-            if not os.path.isfile(p):
-                continue
-            best = 0
-            if p.lower().endswith(".ttc"):
-                for idx in range(8):
-                    try:
-                        f = ImageFont.truetype(p, 28, index=idx)
-                        fam = " ".join(str(x) for x in f.getname())
-                        if "SC" in fam and "Mono" not in fam:
-                            best = idx
-                            break
-                    except Exception:
-                        break
-            return p, best
-        raise FileNotFoundError("No usable CJK font found.")
-
-    bold = find([
-        "/usr/share/fonts/opentype/noto/NotoSansCJK-Bold.ttc",
-        "/usr/share/fonts/truetype/noto/NotoSansCJK-Bold.ttc",
-        "/usr/share/fonts/opentype/noto/NotoSansCJK-Medium.ttc",
-        "/usr/share/fonts/opentype/noto/NotoSansCJK-Regular.ttc",
-        "/usr/share/fonts/truetype/wqy/wqy-zenhei.ttc",
-        "C:/Windows/Fonts/msyhbd.ttc",
-        "C:/Windows/Fonts/msyh.ttc",
-    ])
-    reg = find([
-        "/usr/share/fonts/opentype/noto/NotoSansCJK-Regular.ttc",
-        "/usr/share/fonts/truetype/noto/NotoSansCJK-Regular.ttc",
-        "/usr/share/fonts/opentype/noto/NotoSansCJK-Medium.ttc",
-        "/usr/share/fonts/opentype/noto/NotoSansCJK-Bold.ttc",
-        "/usr/share/fonts/truetype/wqy/wqy-zenhei.ttc",
-        "C:/Windows/Fonts/msyh.ttc",
-    ])
-    return bold, reg
+def fmt_num(value):
+    text = format(Decimal(str(value)), ',f')
+    return text.rstrip('0').rstrip('.') if '.' in text else text
 
 
-def font(spec: tuple[str, int], size: int) -> ImageFont.FreeTypeFont:
-    return ImageFont.truetype(spec[0], max(12, int(size)), index=spec[1])
+@lru_cache(maxsize=64)
+def font(face, size):
+    return ImageFont.truetype(face[0], round(2*size), index=face[1])
 
 
-def fmt_num(v: float) -> str:
-    if abs(v) >= 1000 and float(v).is_integer():
-        return f"{int(v):,}"
-    return f"{v:g}"
+def width(text, f):
+    box = f.getbbox(str(text))
+    return max(box[2]-box[0],f.getlength(str(text)))/2
 
 
-def wrap_text(draw: ImageDraw.ImageDraw, text: str, f: ImageFont.FreeTypeFont, max_w: int) -> list[str]:
-    lines, cur = [], ""
-    for ch in text:
-        if ch == "\n":
-            lines.append(cur)
-            cur = ""
-            continue
-        if cur and draw.textlength(cur + ch, font=f) > max_w:
-            lines.append(cur)
-            cur = ch
+def wrap_text(text, f, limit):
+    lines, line = [], ''
+    for part in re.findall(r'[!-~]+|.', str(text)):
+        if width(part,f) > limit:
+            return []
+        if width(line+part,f) > limit:
+            lines.append(line.rstrip())
+            line = ''
+        line += part if line else part.lstrip()
+    return lines+[line] if line else lines
+
+
+class Canvas:
+    """Lay out in output pixels and rasterize at twice the resolution."""
+    def __init__(self):
+        self.img = Image.new('RGB',(W*2,H*2),BG)
+        self.draw = ImageDraw.Draw(self.img)
+        self.bold, self.reg = cjk(), cjk(False)
+
+    def box(self,x,y,r,b,color,radius=12):
+        self.draw.rounded_rectangle((2*x,2*y,2*r,2*b),radius*2,fill=color)
+
+    def line(self,points,color,weight=1):
+        self.draw.line([(2*x,2*y) for x,y in points],fill=color,width=2*weight,joint='curve')
+
+    def dot(self,x,y,r,color):
+        self.draw.ellipse(((x-r)*2,(y-r)*2,(x+r)*2,(y+r)*2),fill=color)
+
+    def label(self,x,y,text,size,limit,color=TXT,align='l',bold=False,rows=1):
+        text = ' '.join(str(text).split())
+        if not text:
+            raise ValueError('empty chart label')
+        for pt in range(size,15,-1):
+            f = font(self.bold if bold else self.reg,pt)
+            lines = [text] if width(text,f)<=limit else wrap_text(text,f,limit) if rows>1 else []
+            if lines and len(lines)<=rows:
+                break
         else:
-            cur += ch
-    if cur:
-        lines.append(cur)
-    return lines or [""]
+            raise ValueError(f'shorten label: {text[:40]}')
+        for i,line in enumerate(lines):
+            cy = y+(i-(len(lines)-1)/2)*pt*1.32
+            pos = (2*x,2*cy)
+            bounds = self.draw.textbbox(pos,line,font=f,anchor=align+'m')
+            if bounds[0]<0 or bounds[2]>2*W or bounds[1]<0 or bounds[3]>2*SAFE_BOT_Y:
+                raise ValueError('label outside safe area')
+            self.draw.text(pos,line,font=f,anchor=align+'m',fill=color)
 
 
-def nice_bounds(vals: list[float], force_zero: bool = True) -> tuple[float, float, list[float]]:
-    lo, hi = min(vals), max(vals)
-    if force_zero:
-        lo = min(0.0, lo)
-        hi = max(0.0, hi)
-    if hi == lo:
-        hi = lo + (abs(lo) * 0.2 if lo else 1.0)
-    span = hi - lo
-    raw_step = span / 4.0
-    mag = 10 ** math.floor(math.log10(raw_step))
-    for mult in (1, 2, 2.5, 5, 10):
-        step = mult * mag
-        if span / step <= 5.5:
-            break
-    lo_n = math.floor(lo / step) * step
-    hi_n = math.ceil(hi / step) * step
-    if hi_n - hi < step * 0.25 and hi > 0:
-        hi_n += step
-    ticks = []
-    cur = lo_n
-    while cur <= hi_n + step * 1e-6:
-        ticks.append(round(cur, 8))
-        cur += step
-    return lo_n, hi_n, ticks
+def nice_bounds(values,zero):
+    lo,hi = min(values),max(values)
+    if zero:
+        lo,hi = min(lo,0),max(hi,0)
+    if hi==lo:
+        hi += abs(lo)*.2 or 1
+    span = hi-lo
+    if not math.isfinite(span) or span/5==0:
+        raise ValueError('rescale data')
+    mag = 10.0**math.floor(math.log10(span/5))
+    step = next(m*mag for m in (1,2,2.5,5,10) if m*mag >= span/5)
+    a,b = math.floor(lo/step),math.ceil(hi/step)
+    ticks = [Decimal(str(step))*i for i in range(a,b+1)]
+    return float(ticks[0]),float(ticks[-1]),ticks
 
 
-def draw_header_footer(img: Image.Image, spec: dict, fb, fr) -> None:
-    d = ImageDraw.Draw(img)
-    # Top subtle accent line
-    d.rectangle([0, 0, W, 6], fill=hex_rgb(PALETTE[0]))
-    f_title = font(fb, 46)
-    f_sub = font(fr, 24)
-    f_cite = font(fr, 20)
-
-    d.text((120, 48), spec["title"], font=f_title, fill=TXT)
-    sub_parts = [p for p in (spec.get("subtitle", ""), f"单位：{spec['unit']}" if spec.get("unit") else "") if p]
-    if sub_parts:
-        d.text((120, 114), "   |   ".join(sub_parts), font=f_sub, fill=MUTED)
-
-    cite = f"数据来源：{spec['source']}    |    截至日期：{spec['as_of_date']}"
-    d.text((120, SAFE_BOT_Y - 38), cite, font=f_cite, fill=MUTED)
-
-
-def render_vs_card(img: Image.Image, spec: dict, fb, fr) -> None:
-    for side in ("left", "right"):
-        if not isinstance(spec.get(side), dict) or not spec[side].get("name") or not spec[side].get("points"):
-            raise ValueError(f"vs_card requires '{side}' object with 'name' and non-empty 'points'.")
-    d = ImageDraw.Draw(img)
-    top_y, bot_y = 178, SAFE_BOT_Y - 68
-    card_w, gap = 796, 88
-    left_x, right_x = 120, 120 + card_w + gap
-
-    for idx, (side_key, cx) in enumerate((("left", left_x), ("right", right_x))):
-        side = spec[side_key]
-        col = hex_rgb(side.get("color") or PALETTE[idx])
-        d.rounded_rectangle([cx, top_y, cx + card_w, bot_y], radius=22, fill=CARD, outline=GRID, width=2)
-        d.rounded_rectangle([cx, top_y, cx + card_w, top_y + 12], radius=6, fill=col)
-
-        d.text((cx + 40, top_y + 36), side["name"], font=font(fb, 38), fill=TXT)
-        cur_y = top_y + 100
-        if side.get("highlight"):
-            f_hi = font(fb, 54)
-            d.text((cx + 40, cur_y), str(side["highlight"]), font=f_hi, fill=col)
-            cur_y += 82
-        d.line([(cx + 40, cur_y), (cx + card_w - 40, cur_y)], fill=GRID, width=2)
-        cur_y += 28
-
-        f_pt = font(fr, 28)
-        for pt in side["points"][:5]:
-            wrapped = wrap_text(d, str(pt), f_pt, card_w - 115)
-            d.ellipse([cx + 42, cur_y + 12, cx + 56, cur_y + 26], fill=col)
-            for wl in wrapped:
-                d.text((cx + 74, cur_y), wl, font=f_pt, fill=(226, 232, 240))
-                cur_y += 40
-            cur_y += 14
-
-    # Center glowing VS emblem
-    vx, vy, vr = W // 2, (top_y + bot_y) // 2, 46
-    d.ellipse([vx - vr - 6, vy - vr - 6, vx + vr + 6, vy + vr + 6], fill=(15, 23, 42), outline=hex_rgb(PALETTE[0]), width=3)
-    f_vs = font(fb, 36)
-    vb = d.textbbox((0, 0), "VS", font=f_vs)
-    d.text((vx - (vb[2] - vb[0]) // 2, vy - (vb[3] - vb[1]) // 2 - vb[1]), "VS", font=f_vs, fill=TXT)
+def cards(c,spec):
+    if spec['chart_type'].lower()=='vs_card':
+        for i,key in enumerate(('left','right')):
+            side = spec[key]
+            x = 120+i*884
+            color = hex_rgb(side.get('color') or PALETTE[i])
+            c.box(x,180,x+796,836,CARD,22)
+            c.box(x,180,x+796,192,color,6)
+            c.label(x+42,245,side['name'],38,700,bold=True)
+            top = 299
+            if side.get('highlight') is not None:
+                c.label(x+42,325,side['highlight'],54,700,color,bold=True)
+                top = 384
+            c.line([(x+40,top),(x+754,top)],GRID,2)
+            points = side['points']
+            if not isinstance(points,list) or not 1<=len(points)<=5:
+                raise ValueError('expected 1-5 points')
+            row = (812-top)/len(points)
+            for j,point in enumerate(points):
+                y = top+row*(j+.5)
+                c.dot(x+46,y,7,color)
+                c.label(x+72,y,point,28,660,rows=2)
+        c.dot(960,508,52,PALETTE[0])
+        c.dot(960,508,49,BG)
+        c.label(960,508,'VS',36,90,align='m',bold=True)
+        return
+    timeline = spec['chart_type'].lower()=='timeline'
+    items = spec['items']
+    if not 3<=len(items)<=(5 if timeline else 4):
+        raise ValueError('expected 3-5 steps or 3-4 metrics')
+    step = 1680/len(items)
+    if timeline:
+        c.line([(120+step/2,463),(1800-step/2,463)],GRID,6)
+    for i,item in enumerate(items):
+        x = 120+(i+.5)*step
+        color = PALETTE[i]
+        if timeline:
+            c.dot(x,463,18,color)
+            c.label(x,360,item['date'],36,step-32,color,'m',True)
+            c.label(x,570,item['label'],30,step-36,TXT,'m',rows=3)
+        else:
+            c.box(x-step/2+10,232,x+step/2-10,766,CARD,24)
+            c.label(x,407,item['value'],72,step-60,color,'m',True)
+            c.label(x,556,item['label'],32,step-60,TXT,'m',rows=2)
 
 
-def render_hbar(img: Image.Image, spec: dict, fb, fr) -> None:
-    d = ImageDraw.Draw(img)
-    labels = spec["labels"]
-    s = spec["series"][0]
-    vals = [float(v) for v in s["values"]]
-    colors = s.get("colors") or []
-    base_col = hex_rgb(s.get("color") or PALETTE[0])
-
-    px0, py0, px1, py1 = 120, 178, W - 120, SAFE_BOT_Y - 68
-    d.rounded_rectangle([px0, py0, px1, py1], radius=18, fill=PANEL, outline=GRID, width=2)
-
-    f_lbl = font(fb, 28)
-    f_val = font(fb, 30)
-    max_lbl_w = min(460, max(int(d.textlength(str(l), font=f_lbl)) for l in labels) + 32)
-    bar_x0 = px0 + 36 + max_lbl_w + 16
-    bar_x1 = px1 - 190
-    max_v = max(max(vals), 1e-9)
-
-    n = len(labels)
-    inner_h = (py1 - py0) - 64
-    row_h = inner_h / max(1, n)
-    bar_h = min(64, max(26, int(row_h * 0.54)))
-
-    # Vertical faint gridlines
-    _, hi_n, ticks = nice_bounds(vals, force_zero=True)
+def hbar(c,spec):
+    s = spec['series'][0]
+    values = s['values']
+    lo,hi,ticks = nice_bounds(values,True)
+    row = 546/len(values)
+    if row < 52:
+        raise ValueError('split horizontal chart into fewer rows')
+    c.box(120,180,1800,840,PANEL)
+    def pos(v):
+        return 618+808*(float(v)-lo)/(hi-lo)
     for t in ticks:
-        if t < 0:
-            continue
-        gx = int(bar_x0 + (bar_x1 - bar_x0) * (t / max(hi_n, 1e-9)))
-        d.line([(gx, py0 + 24), (gx, py1 - 24)], fill=GRID, width=1)
-
-    for i, (lbl, v) in enumerate(zip(labels, vals)):
-        cy = int(py0 + 32 + row_h * (i + 0.5))
-        lb = d.textbbox((0, 0), str(lbl), font=f_lbl)
-        d.text((bar_x0 - 24 - (lb[2] - lb[0]), cy - (lb[3] - lb[1]) // 2 - lb[1]), str(lbl), font=f_lbl, fill=TXT)
-
-        col = hex_rgb(colors[i]) if i < len(colors) else (hex_rgb(PALETTE[i % len(PALETTE)]) if spec.get("color_by_row", True) else base_col)
-        bw = max(6, int((bar_x1 - bar_x0) * (max(0.0, v) / max(hi_n, 1e-9))))
-        d.rounded_rectangle([bar_x0, cy - bar_h // 2, bar_x0 + bw, cy + bar_h // 2], radius=10, fill=col)
-
-        vtxt = f"{fmt_num(v)} {spec.get('value_suffix', '')}".strip()
-        vb = d.textbbox((0, 0), vtxt, font=f_val)
-        d.text((bar_x0 + bw + 18, cy - (vb[3] - vb[1]) // 2 - vb[1]), vtxt, font=f_val, fill=col)
+        x = pos(t)
+        c.line([(x,204),(x,766)],MUTED if not t else GRID,2 if not t else 1)
+        c.label(x,799,fmt_num(t),20,800/(len(ticks)-1)-8,MUTED,'m')
+    for i,(label,v) in enumerate(zip(spec['labels'],values)):
+        y = 210+row*(i+.5)
+        colors = s.get('colors') or []
+        color = colors[i] if i<len(colors) else PALETTE[i%5] if spec.get('color_by_row',True) else s.get('color') or PALETTE[0]
+        c.label(586,y,label,min(28,int(row/2.7)),430,TXT,'r',True,2)
+        a,b = sorted((pos(0),pos(v)))
+        h = min(32,row*.23)
+        if v:
+            c.box(a,y-h,b,y+h,color,min(9,(b-a)/2))
+        c.label(1766,y,fmt_num(v)+' '+spec.get('value_suffix',''),30,306,color,'r',True)
 
 
-def render_cartesian(img: Image.Image, spec: dict, fb, fr) -> None:
-    d = ImageDraw.Draw(img)
-    kind = spec["chart_type"].lower()
-    labels = spec["labels"]
-    series = spec["series"]
-    n = len(labels)
-
-    px0, py0, px1, py1 = 155, 195, W - (155 if kind == "dual_line" else 120), SAFE_BOT_Y - 108
-    d.rounded_rectangle([px0, py0, px1, py1], radius=14, fill=PANEL, outline=GRID, width=2)
-
-    # Legend top-left inside header strip
-    lx = px0 + 18
-    f_leg = font(fb, 22)
-    for idx, s in enumerate(series):
-        c = hex_rgb(s.get("color") or PALETTE[idx % len(PALETTE)])
-        name = s.get("name", "")
+def cartesian(c,spec):
+    kind = spec['chart_type'].lower()
+    dual = kind=='dual_line'
+    bars = kind in ('bar','grouped_bar')
+    labels,series = spec['labels'],spec['series']
+    n,k = len(labels),len(series)
+    colors = [s.get('color') or PALETTE[i%5] for i,s in enumerate(series)]
+    left,right = 202,1718 if dual else 1800
+    c.box(left,182,right,793,PANEL)
+    for i,s in enumerate(series):
+        slot = (right-left-30)/k
+        x = left+25+slot*i
+        name = s.get('name','')
+        if dual:
+            name = ('左轴 ' if not i else '右轴 ')+name+' / '+s.get('unit',spec.get('unit',''))
         if name:
-            d.rounded_rectangle([lx, py0 + 16, lx + 26, py0 + 30], radius=4, fill=c)
-            d.text((lx + 36, py0 + 10), name, font=f_leg, fill=TXT)
-            lx += int(d.textlength(name, font=f_leg)) + 74
-
-    plot_y0, plot_y1 = py0 + 58, py1 - 24
-    plot_x0, plot_x1 = px0 + 36, px1 - 36
-
-    all_vals_0 = [float(v) for s in (series[:1] if kind == "dual_line" else series) for v in s["values"]]
-    lo0, hi0, ticks0 = nice_bounds(all_vals_0, force_zero=(kind in ("bar", "grouped_bar")))
-
-    f_tick = font(fr, 20)
-    def y_map(v, lo, hi):
-        return plot_y1 - (plot_y1 - plot_y0) * ((v - lo) / max(hi - lo, 1e-9))
-
-    for t in ticks0:
-        yy = int(y_map(t, lo0, hi0))
-        d.line([(px0 + 12, yy), (px1 - 12, yy)], fill=GRID, width=1)
-        tl = fmt_num(t)
-        tb = d.textbbox((0, 0), tl, font=f_tick)
-        d.text((px0 - 16 - (tb[2] - tb[0]), yy - (tb[3] - tb[1]) // 2 - tb[1]), tl, font=f_tick, fill=MUTED)
-
-    if kind == "dual_line":
-        vals1 = [float(v) for v in series[1]["values"]]
-        lo1, hi1, ticks1 = nice_bounds(vals1, force_zero=False)
-        for t in ticks1:
-            yy = int(y_map(t, lo1, hi1))
-            d.text((px1 + 14, yy - 12), fmt_num(t), font=f_tick, fill=hex_rgb(series[1].get("color") or PALETTE[1]))
-
-    xs = [plot_x0 + (plot_x1 - plot_x0) * (i / max(1, n - 1)) for i in range(n)] if n > 1 else [(plot_x0 + plot_x1) / 2]
-    if kind in ("bar", "grouped_bar"):
-        slot_w = (plot_x1 - plot_x0) / max(1, n)
-        xs = [plot_x0 + slot_w * (i + 0.5) for i in range(n)]
-        k = len(series)
-        bw = min(slot_w * 0.72 / k, 88)
-        f_val = font(fb, 22 if k == 1 else 18)
-        y_zero = y_map(0.0, lo0, hi0)
-        for idx, s in enumerate(series):
-            c = hex_rgb(s.get("color") or PALETTE[idx % len(PALETTE)])
-            for i, v in enumerate(s["values"]):
-                v = float(v)
-                cx = xs[i] + (idx - (k - 1) / 2.0) * (bw + 6)
-                yv = y_map(v, lo0, hi0)
-                top, bot = (yv, y_zero) if v >= 0 else (y_zero, yv)
-                d.rounded_rectangle([cx - bw / 2, top, cx + bw / 2, bot], radius=6, fill=c)
-                if n * k <= 24:
-                    vt = fmt_num(v)
-                    vb = d.textbbox((0, 0), vt, font=f_val)
-                    d.text((cx - (vb[2] - vb[0]) / 2, top - (vb[3] - vb[1]) - 10), vt, font=f_val, fill=TXT)
-    else:
-        for idx, s in enumerate(series):
-            c = hex_rgb(s.get("color") or PALETTE[idx % len(PALETTE)])
-            lo, hi = (lo1, hi1) if (kind == "dual_line" and idx == 1) else (lo0, hi0)
-            pts = [(xs[i], y_map(float(v), lo, hi)) for i, v in enumerate(s["values"])]
-            if len(pts) > 1:
-                d.line(pts, fill=c, width=6, joint="curve")
-            for px, py in pts:
-                d.ellipse([px - 7, py - 7, px + 7, py + 7], fill=c, outline=BG, width=2)
-            if spec.get("highlight_last", True) and pts:
-                vt = fmt_num(float(s["values"][-1]))
-                f_hi = font(fb, 26)
-                vb = d.textbbox((0, 0), vt, font=f_hi)
-                tw, th = vb[2] - vb[0], vb[3] - vb[1]
-                lx_pt = min(pts[-1][0] - tw / 2, px1 - tw - 18)
-                ly_pt = max(plot_y0, pts[-1][1] - th - vb[1] - 20)
-                d.text((lx_pt, ly_pt), vt, font=f_hi, fill=c)
-
-    # X axis labels
-    step = max(1, math.ceil(n / 10))
-    f_xl = font(fr, 22)
-    for i, lbl in enumerate(labels):
-        if i % step != 0 and i != n - 1:
+            c.dot(x+7,217,7,colors[i])
+            c.label(x+26,217,name,22,slot-36,bold=True)
+    axes = [nice_bounds(s['values'],False) for s in series] if dual else [
+        nice_bounds([v for s in series for v in s['values']],bars)]
+    def y(v,axis):
+        lo,hi,_ = axes[axis]
+        return 740-450*(float(v)-lo)/(hi-lo)
+    for axis,(_,_,ticks) in enumerate(axes):
+        for t in ticks:
+            cy = y(t,axis)
+            if axis==0:
+                c.line([(left+8,cy),(right-8,cy)],GRID)
+            c.label(right+15 if axis else left-15,cy,fmt_num(t),20,175,
+                    colors[axis] if dual else MUTED,'l' if axis else 'r')
+    highlight = not bars and spec.get('highlight_last',True)
+    a,b = left+34,right-(226 if highlight else 34)
+    slot = (b-a)/n
+    xs = [a+slot*(i+.5) if bars or n==1 else a+(b-a)*i/(n-1) for i in range(n)]
+    ends = []
+    for j,s in enumerate(series):
+        color = colors[j]
+        pts = [(x,y(v,j if dual else 0)) for x,v in zip(xs,s['values'])]
+        if bars:
+            pitch = slot*.86/k
+            if pitch<3:
+                raise ValueError('too many bars')
+            half = min(44,pitch*.42)
+            for (x,cy),v in zip(pts,s['values']):
+                cx = x+(j-(k-1)/2)*pitch
+                top,bot = sorted((cy,y(0,0)))
+                if v:
+                    c.box(cx-half,top,cx+half,bot,color,min(6,half,(bot-top)/2))
+                if n*k<=24 and width(fmt_num(v),font(c.bold,16))<=pitch-4:
+                    c.label(cx,cy+21 if v<0 else cy-21,fmt_num(v),22,pitch-4,TXT,'m',True)
+        else:
+            if n>1:
+                c.line(pts,color,5)
+            for x,cy in pts:
+                c.dot(x,cy,6,color)
+            if highlight:
+                ends.append((pts[-1][1],j))
+    last = 225
+    for i,(cy,j) in enumerate(sorted(ends)):
+        yy = min(max(last+40,cy),750-40*(k-i-1))
+        last = yy
+        c.line([(xs[-1]+8,cy),(b+29,yy)],colors[j],2)
+        c.label(b+38,yy,fmt_num(series[j]['values'][-1]),26,178,colors[j],bold=True)
+    # Reserve the final tick before choosing earlier labels.
+    prev = -1
+    for i,x in enumerate(xs):
+        if i<n-1 and (x-prev<175 or xs[-1]-x<175):
             continue
-        lb = d.textbbox((0, 0), str(lbl), font=f_xl)
-        d.text((xs[i] - (lb[2] - lb[0]) / 2, py1 + 14), str(lbl), font=f_xl, fill=TXT)
+        c.label(x,824,labels[i],22,162,align='m')
+        prev = x
 
 
-def validate_spec(spec: dict) -> None:
-    kind = (spec.get("chart_type") or "").lower()
-    if kind not in ("line", "bar", "grouped_bar", "dual_line", "hbar", "vs_card"):
-        raise ValueError(f"Unsupported chart_type: {kind}")
-    for req in ("title", "source", "as_of_date"):
-        if not spec.get(req):
-            raise ValueError(f"Missing required verifiable field: '{req}'")
-    if kind != "vs_card":
-        for req in ("unit", "labels", "series"):
-            if not spec.get(req):
-                raise ValueError(f"Missing required chart field: '{req}'")
-        n = len(spec["labels"])
-        for s in spec["series"]:
-            vals = s.get("values", [])
-            if len(vals) != n or not all(isinstance(v, (int, float)) and math.isfinite(v) for v in vals):
-                raise ValueError(f"Invalid values in series '{s.get('name')}'.")
-        if kind == "dual_line" and len(spec["series"]) < 2:
-            raise ValueError("dual_line requires two series.")
+def validate_spec(spec):
+    kind = spec['chart_type'].lower()
+    for key in ('title','source','as_of_date'):
+        if not str(spec.get(key) or '').strip():
+            raise ValueError('missing '+key)
+    if kind in ('vs_card','timeline','kpi_grid'):
+        return
+    if kind not in ('bar','line','grouped_bar','dual_line','hbar'):
+        raise ValueError('unknown chart type')
+    series = spec['series']
+    if not spec['labels'] or not series or len(series)>10:
+        raise ValueError('expected labels and 1-10 series')
+    if kind=='dual_line' and len(series)!=2 or kind=='hbar' and len(series)!=1:
+        raise ValueError('incorrect series count')
+    if not (spec.get('unit') or kind=='hbar' and spec.get('value_suffix') or
+            kind=='dual_line' and all(s.get('unit') for s in series)):
+        raise ValueError('missing unit')
+    for s in series:
+        vals = s['values']
+        if len(vals)!=len(spec['labels']) or not all(type(v) in (int,float) and math.isfinite(v) for v in vals):
+            raise ValueError('expected one finite numeric value per label')
 
 
-def render_chart(spec: dict, out_path: Path) -> None:
+def render_chart(spec,out_path):
     validate_spec(spec)
-    fb, fr = pick_cjk_fonts()
-    img = Image.new("RGB", (W, H), BG)
-    draw_header_footer(img, spec, fb, fr)
-    kind = spec["chart_type"].lower()
-    if kind == "vs_card":
-        render_vs_card(img, spec, fb, fr)
-    elif kind == "hbar":
-        render_hbar(img, spec, fb, fr)
+    c = Canvas()
+    c.box(0,0,W,6,PALETTE[0],0)
+    c.label(120,76,spec['title'],46,1680,bold=True)
+    kind = spec['chart_type'].lower()
+    sub = [spec.get('subtitle')]
+    if spec.get('unit') and kind!='dual_line':
+        sub.append('单位：'+spec['unit'])
+    if any(sub):
+        c.label(120,134,'   |   '.join(filter(None,sub)),24,1680,MUTED)
+    c.label(120,882,f"数据来源：{spec['source']}    |    截至日期：{spec['as_of_date']}",20,1680,MUTED)
+    if kind in ('vs_card','timeline','kpi_grid'):
+        cards(c,spec)
+    elif kind=='hbar':
+        hbar(c,spec)
     else:
-        render_cartesian(img, spec, fb, fr)
-    out_path.parent.mkdir(parents=True, exist_ok=True)
-    img.save(out_path, format="PNG")
+        cartesian(c,spec)
+    out_path.parent.mkdir(parents=True,exist_ok=True)
+    c.img.resize((W,H),Image.Resampling.LANCZOS).save(out_path,format='PNG')
 
 
-def main() -> int:
-    ap = argparse.ArgumentParser(description="Render 1920x1080 Finance & Tech/AI charts or VS cards (pure Pillow).")
-    ap.add_argument("--spec", required=True, help="Path to chart JSON spec.")
-    ap.add_argument("--output", required=True, help="Destination PNG path.")
-    args = ap.parse_args()
-    spec = json.loads(Path(args.spec).read_text(encoding="utf-8-sig"))
-    out_path = Path(args.output).resolve()
-    render_chart(spec, out_path)
-    print(json.dumps({"ok": True, "output": str(out_path), "chart_type": spec["chart_type"], "title": spec["title"], "source": spec["source"], "as_of_date": spec["as_of_date"]}, ensure_ascii=False))
-    return 0
-
-
-if __name__ == "__main__":
-    sys.exit(main())
+if __name__=='__main__':
+    cli('chart',render_chart)
 ```
 
-## 附录 D：离线杂志风封面排字脚本（纯 Pillow，零粗黑边）
+## 附录 D · `scripts/render_thumbnail.py`
 
-文件名：`scripts/render_thumbnail.py`。已有本地脚本时直接沿用，否则提取使用。
+SHA-256 `97274bca74c2fe21e9a0583cda714acb87a1f4ef8a759dc3644b37ffde593b4d`
 
 ```python
 #!/usr/bin/env python3
@@ -953,7 +1093,7 @@ Features:
   oversized highlight boost on key numbers/brand anchors.
 - Readability without ugly black strokes: smooth directional atmospheric vignette + dual-pass soft
   drop shadow + sleek accent bar / frosted pill tag.
-- 4 rotating layouts: left | bottom | vs | magazine (all strictly clear of YouTube's bottom-right
+- 5 rotating layouts: right | left | bottom | vs | magazine (all strictly clear of YouTube's bottom-right
   32% x 25% timestamp corner and >= 5% outer safe margins).
 - Auto-generates 320x180 & 120x68 timestamp-simulated QA previews when --qa-dir is provided.
 
@@ -969,14 +1109,11 @@ Spec JSON example:
   "font_style": "kinetic"
 }
 """
-import argparse
-import json
-import math
-import os
+from visual_common import cjk, cli
 import re
 from pathlib import Path
 
-from PIL import Image, ImageDraw, ImageEnhance, ImageFilter, ImageFont, ImageStat
+from PIL import Image, ImageDraw, ImageEnhance, ImageFilter, ImageFont, ImageStat, ImageOps
 
 W, H = 1920, 1080
 TS_W, TS_H = int(W * 0.32), int(H * 0.25)  # Bottom-right YouTube timestamp exclusion zone
@@ -989,58 +1126,20 @@ THEMES = {
     "vs": {"a1": (56, 189, 248), "a2": (255, 107, 44), "pill": (30, 41, 59, 175), "bar": (56, 189, 248)},
 }
 
-DISPLAY_CANDIDATES = [
-    "/usr/share/fonts/truetype/smiley-sans/SmileySans-Oblique.ttf",
-    "/usr/share/fonts/opentype/smiley-sans/SmileySans-Oblique.otf",
-    "/usr/local/share/fonts/SmileySans-Oblique.ttf",
-    "/usr/share/fonts/opentype/noto/NotoSansCJK-Bold.ttc",
-    "/usr/share/fonts/truetype/noto/NotoSansCJK-Bold.ttc",
-    "/usr/share/fonts/opentype/noto/NotoSansCJK-Regular.ttc",
-    "/usr/share/fonts/truetype/wqy/wqy-zenhei.ttc",
-]
-
-SERIF_CANDIDATES = [
-    "/usr/share/fonts/opentype/noto/NotoSerifCJK-Bold.ttc",
-    "/usr/share/fonts/truetype/noto/NotoSerifCJK-Bold.ttc",
-    "/usr/share/fonts/opentype/noto/NotoSansCJK-Bold.ttc",
-    "/usr/share/fonts/truetype/wqy/wqy-zenhei.ttc",
-]
-
-
-def pick_font_path(font_style: str) -> tuple[str, int, bool]:
-    """Return (path, ttc_index, is_pre_slanted_display)."""
-    cands = SERIF_CANDIDATES if font_style == "editorial" else DISPLAY_CANDIDATES
-    for path in cands:
-        if not os.path.isfile(path):
-            continue
-        is_display = "smiley" in path.lower()
-        best_idx = 0
-        if path.lower().endswith(".ttc"):
-            for idx in range(8):
-                try:
-                    f = ImageFont.truetype(path, 32, index=idx)
-                    fam = " ".join(str(x) for x in f.getname())
-                    if "SC" in fam and "Mono" not in fam:
-                        best_idx = idx
-                        break
-                except Exception:
-                    break
-        return path, best_idx, is_display
-    raise FileNotFoundError("No usable CJK font found on system.")
+def pick_font_path(font_style):
+    path, idx = cjk(serif=font_style=="editorial", display=font_style=="kinetic")
+    return path, idx, 'smiley' in path.lower()
 
 
 def load_font(path: str, idx: int, size: int) -> ImageFont.FreeTypeFont:
     return ImageFont.truetype(path, max(12, int(round(size))), index=idx)
 
 
-def fit_cover_bg(img: Image.Image) -> Image.Image:
-    img = img.convert("RGB")
-    iw, ih = img.size
-    scale = max(W / iw, H / ih)
-    nw, nh = int(round(iw * scale)), int(round(ih * scale))
-    img = img.resize((nw, nh), Image.Resampling.LANCZOS)
-    x0, y0 = (nw - W) // 2, (nh - H) // 2
-    img = img.crop((x0, y0, x0 + W, y0 + H))
+def fit_cover_bg(img, focus):
+    if not 0 <= focus <= 1:
+        raise ValueError("bg_focus_y must be in [0,1]")
+    img = ImageOps.fit(ImageOps.exif_transpose(img).convert("RGB"), (W,H),
+                       Image.Resampling.LANCZOS, centering=(.5,focus))
     img = ImageEnhance.Contrast(img).enhance(1.06)
     return img.convert("RGBA")
 
@@ -1054,10 +1153,9 @@ def adaptive_text_cushion(
     cx0, cy0 = max(0, x0), max(0, y0)
     cx1, cy1 = min(W, x1), min(H, y1)
     region = bg_rgba.crop((cx0, cy0, max(cx0 + 1, cx1), max(cy0 + 1, cy1))).convert("L")
-    avg_luma = ImageStat.Stat(region).mean[0]
-
-    # Dark/rich background -> barely-there 0.14 cushion; bright background -> up to 0.48 localized cushion
-    strength = max(0.12, min(0.48, (avg_luma - 35.0) / 180.0 * 0.40 + 0.14))
+    stats = ImageStat.Stat(region)
+    brightness = stats.mean[0] + .8 * stats.stddev[0]
+    strength = max(.12, min(.64, .12 + (brightness - 35) * .0025))
 
     pad_x, pad_y = 90, 56
     bx0, by0 = max(0, cx0 - pad_x), max(0, cy0 - pad_y)
@@ -1069,7 +1167,7 @@ def adaptive_text_cushion(
 
     if theme_key == "vs":
         # Subtle edge color accent without darkening the image
-        gw, gh = 192, 108
+        gw, gh = 192, 1
         tbuf = bytearray(gw * gh * 4)
         idx = 0
         for _ in range(gh):
@@ -1150,11 +1248,8 @@ def render_styled_line(
     for chunk, role, f, adv, ascent, _ in measured:
         col = theme["a1"] if role == "a1" else theme["a2"] if role == "a2" else base_color
         y = baseline_y - ascent
-        if optical_bold:
-            for dx, dy in ((0, 0), (1, 0), (0, 1)):
-                draw.text((cur_x + dx, y + dy), chunk, font=f, fill=(*col, 255))
-        else:
-            draw.text((cur_x, y), chunk, font=f, fill=(*col, 255))
+        stroke = max(1, round(base_size * ss * .014)) if optical_bold else 0
+        draw.text((cur_x,y), chunk, font=f, fill=(*col,255), stroke_width=stroke, stroke_fill=(*col,255))
         cur_x += adv
 
     cond_w = max(1, int(round(raw_w * scale_x)))
@@ -1198,18 +1293,16 @@ def render_styled_line(
 
 
 def render_pill_tag(tag: str, font_path: str, font_idx: int, theme: dict) -> Image.Image:
-    f = load_font(font_path, font_idx, 36)
+    f = load_font(font_path, font_idx, 72)
     bbox = f.getbbox(tag)
-    tw = max(int(round(f.getlength(tag))), bbox[2] - bbox[0])
-    th = bbox[3] - bbox[1]
-    px_l, px_r, py = 26, 22, 13
-    w, h = tw + px_l + px_r, th + py * 2 + 4
-    img = Image.new("RGBA", (w + 16, h + 16), (0, 0, 0, 0))
+    w = bbox[2]-bbox[0]+96
+    h = bbox[3]-bbox[1]+60
+    img = Image.new("RGBA",(w+32,h+32))
     d = ImageDraw.Draw(img)
-    d.rounded_rectangle([8, 8, 8 + w, 8 + h], radius=10, fill=theme["pill"], outline=(*theme["bar"], 225), width=2)
-    d.rounded_rectangle([16, 15, 22, 8 + h - 7], radius=3, fill=(*theme["a1"], 255))
-    d.text((8 + px_l, 8 + py - bbox[1] + 2), tag, font=f, fill=(248, 250, 252, 255))
-    return img
+    d.rounded_rectangle((16,16,w+16,h+16),20,theme["pill"],(*theme["bar"],225),4)
+    d.rounded_rectangle((32,30,44,h+2),6,(*theme["a1"],255))
+    d.text((68-bbox[0],46-bbox[1]),tag,font=f,fill="white")
+    return img.resize((img.width//2,img.height//2),Image.Resampling.LANCZOS)
 
 
 def fit_line_to_width(
@@ -1218,13 +1311,15 @@ def fit_line_to_width(
     size = start_size
     while size >= min_size:
         im = render_styled_line(text, font_path, font_idx, size, **kwargs)
-        if im.width - 68 <= max_w or size == min_size:
+        if 68 < im.width <= max_w + 68:
             return im
+        if size == min_size:
+            raise ValueError("shorten text to fit safe area")
         size = max(min_size, int(size * min(0.92, max_w / max(1, im.width - 68))))
     return render_styled_line(text, font_path, font_idx, min_size, **kwargs)
 
 
-def make_qa_previews(final_rgb: Image.Image, qa_dir: Path, stem: str) -> dict:
+def make_qa_previews(final_rgb: Image.Image, qa_dir: Path, stem: str, caption: str) -> dict:
     qa_dir.mkdir(parents=True, exist_ok=True)
     paths = {}
     cards = []
@@ -1234,14 +1329,25 @@ def make_qa_previews(final_rgb: Image.Image, qa_dir: Path, stem: str) -> dict:
         bw, bh = max(24, int(w * 0.17)), max(12, int(h * 0.13))
         pad = max(3, int(w * 0.025))
         d.rounded_rectangle([w - bw - pad, h - bh - pad, w - pad, h - pad], radius=max(2, bh // 4), fill=(15, 15, 15, 215))
+        d.text((w-pad-bw/2,h-pad-bh/2),"12:34",font=ImageFont.truetype(cjk()[0],max(7,bh//2)),anchor="mm",fill="white")
+        x,y = round(.68*w),round(.75*h)
+        for a in range(x,w,6):
+            d.line((a,y,a+2,y),fill="orange")
+        for b in range(y,h,6):
+            d.line((x,b,x,b+2),fill="orange")
         out_p = qa_dir / f"{stem}_qa_{label}.jpg"
         small.convert("RGB").save(out_p, quality=92)
         paths[label] = str(out_p)
         cards.append((small.convert("RGB"), label))
 
-    sheet = Image.new("RGB", (500, 220), (24, 24, 28))
+    sheet = Image.new("RGB", (500, 240), (24, 24, 28))
     sheet.paste(cards[0][0], (16, 20))
     sheet.paste(cards[1][0], (356, 20))
+    draw = ImageDraw.Draw(sheet)
+    path,idx = cjk()
+    draw.text((16,1),caption,fill="white",font=ImageFont.truetype(path,13,index=idx))
+    draw.text((16,207),"320x180",fill="white")
+    draw.text((356,207),"120x68",fill="white")
     sheet_p = qa_dir / f"{stem}_qa_sheet.jpg"
     sheet.save(sheet_p, quality=92)
     paths["sheet"] = str(sheet_p)
@@ -1254,12 +1360,16 @@ def render_thumbnail(spec: dict, out_path: Path, qa_dir: Path | None = None) -> 
         raise FileNotFoundError(f"Background image not found: {bg_path}")
 
     layout = spec.get("layout", "left").lower()
-    if layout not in ("left", "bottom", "vs", "magazine"):
+    if layout not in ("left", "right", "bottom", "vs", "magazine"):
         raise ValueError(f"Unsupported layout: {layout}")
     theme_key = spec.get("theme", "vs" if layout == "vs" else "cyan").lower()
-    theme = THEMES.get(theme_key, THEMES["cyan"])
+    if theme_key not in THEMES:
+        raise ValueError("unknown theme")
+    theme = THEMES[theme_key]
     font_style = spec.get("font_style", "kinetic").lower()
 
+    if font_style not in ("editorial","kinetic"):
+        raise ValueError("unknown font style")
     font_path, font_idx, is_display = pick_font_path(font_style)
     sub_path, sub_idx, _ = pick_font_path("kinetic")
 
@@ -1270,7 +1380,8 @@ def render_thumbnail(spec: dict, out_path: Path, qa_dir: Path | None = None) -> 
     else:
         scale_x, shear, opt_bold = 0.85, 0.145, True
 
-    canvas = fit_cover_bg(Image.open(bg_path))
+    with Image.open(bg_path) as bg:
+        canvas = fit_cover_bg(bg,float(spec.get("bg_focus_y",.5)))
 
     tag = (spec.get("tag") or "").strip()
     h1 = (spec.get("headline") or "").strip()
@@ -1280,22 +1391,20 @@ def render_thumbnail(spec: dict, out_path: Path, qa_dir: Path | None = None) -> 
         raise ValueError("Spec must include non-empty 'headline'.")
 
     margin_x = int(W * 0.055)
-    if layout in ("bottom", "vs"):
-        max_w = W - margin_x - TS_W - 24
-    else:
-        max_w = int(W * 0.62)
-
-    h_start = 144 if not h2 else 116
-    h1_img = fit_line_to_width(
-        h1, font_path, font_idx, h_start, 72, max_w,
-        theme=theme, scale_x=scale_x, shear=shear, boost_accent=True, optical_bold=opt_bold,
-    )
-    h2_img = None
-    if h2:
-        h2_img = fit_line_to_width(
-            h2, font_path, font_idx, h_start, 72, max_w,
-            theme=theme, scale_x=scale_x, shear=shear, boost_accent=True, optical_bold=opt_bold,
-        )
+    max_w = {"right":920, "vs":1540}.get(layout, W-TS_W-36-margin_x-24)
+    size = 116 if h2 else 144
+    while True:
+        lines = [render_styled_line(line,font_path,font_idx,size,theme=theme,scale_x=scale_x,
+                 shear=shear,boost_accent=True,optical_bold=opt_bold) for line in (h1,h2) if line]
+        width = max(im.width-68 for im in lines)
+        if min(im.width for im in lines) <= 68:
+            raise ValueError("empty headline")
+        if width <= max_w:
+            break
+        if size == 72:
+            raise ValueError("shorten headline")
+        size = max(72,min(size-1,int(size*max_w/width)))
+    h1_img, h2_img = lines[0], lines[1] if h2 else None
     sub_img = None
     if sub:
         sub_img = fit_line_to_width(
@@ -1317,15 +1426,23 @@ def render_thumbnail(spec: dict, out_path: Path, qa_dir: Path | None = None) -> 
 
     total_h = sum(bh + gap for _, _, _, bh, gap in blocks[:-1]) + blocks[-1][3]
     block_w = max(bw for _, _, bw, _, _ in blocks)
-    if layout in ("bottom", "vs"):
+    if block_w > max_w:
+        raise ValueError("shorten tag")
+    if layout == "right":
+        start_y = 108
+    elif layout == "vs":
+        start_y = 88
+    elif layout == "bottom":
         start_y = H - int(H * 0.075) - total_h
     elif layout == "magazine":
         start_y = int(H * 0.11)
     else:
         start_y = max(int(H * 0.10), (H - total_h) // 2 - 12)
 
-    bar_x = margin_x
-    text_x = margin_x + 24
+    if start_y < 54 or start_y+total_h > (670 if layout == "right" else 774 if layout == "vs" else H-54):
+        raise ValueError("text too tall for layout")
+    bar_x = W-margin_x-block_w-24 if layout=="right" else (W-block_w)//2-24 if layout=="vs" else margin_x
+    text_x = bar_x + 24
 
     # Localized feathered shadow strictly behind text box — 100% full-bleed artwork stays bright & intact
     cushion = adaptive_text_cushion(canvas, (bar_x, start_y, text_x + block_w, start_y + total_h), theme_key)
@@ -1337,9 +1454,11 @@ def render_thumbnail(spec: dict, out_path: Path, qa_dir: Path | None = None) -> 
     draw.rounded_rectangle([bar_x, bar_top, bar_x + 8, bar_bot], radius=4, fill=(*theme["bar"], 240))
 
     cur_y = start_y
-    for kind, im, _, vis_h, gap in blocks:
+    for kind, im, vis_w, vis_h, gap in blocks:
+        if layout == "vs":
+            text_x = (W-vis_w)//2
         if kind == "tag":
-            canvas.alpha_composite(im, (bar_x - 8, cur_y - 8))
+            canvas.alpha_composite(im, (text_x - 8, cur_y - 8))
         else:
             canvas.alpha_composite(im, (text_x - pad, cur_y - pad))
         cur_y += vis_h + gap
@@ -1351,9 +1470,11 @@ def render_thumbnail(spec: dict, out_path: Path, qa_dir: Path | None = None) -> 
     else:
         final_rgb.save(out_path, format="PNG")
 
-    qa_paths = make_qa_previews(final_rgb, qa_dir, out_path.stem) if qa_dir else {}
+    qa_paths = make_qa_previews(final_rgb, qa_dir, out_path.stem, f"{out_path.stem[:32]}   {layout} / {theme_key}") if qa_dir else {}
     return {
         "ok": True,
+        "headline_size": size,
+        "bounds": [bar_x,start_y,bar_x+24+block_w,start_y+total_h],
         "output": str(out_path),
         "width": W,
         "height": H,
@@ -1365,19 +1486,123 @@ def render_thumbnail(spec: dict, out_path: Path, qa_dir: Path | None = None) -> 
     }
 
 
-def main() -> int:
-    ap = argparse.ArgumentParser(description="Render modern magazine-grade 1920x1080 YouTube thumbnail.")
-    ap.add_argument("--spec", required=True, help="Path to thumbnail JSON spec.")
-    ap.add_argument("--output", required=True, help="Output thumbnail path (.jpg or .png).")
-    ap.add_argument("--qa-dir", default="", help="Optional QA directory for 320x180 & 120x68 previews.")
-    args = ap.parse_args()
-    spec = json.loads(Path(args.spec).read_text(encoding="utf-8-sig"))
-    qa_dir = Path(args.qa_dir).resolve() if args.qa_dir else None
-    report = render_thumbnail(spec, Path(args.output).resolve(), qa_dir)
-    print(json.dumps(report, ensure_ascii=False, indent=2))
-    return 0
-
-
 if __name__ == "__main__":
-    raise SystemExit(main())
+    cli("thumbnail",render_thumbnail)
+```
+
+## 附录 E · `scripts/visual_common.py`
+
+SHA-256 `b1b13f29c78d6f876113823e86c8e2164e25c4b5393095d66833a928db113d2f`
+
+```python
+"""Local font discovery and batch CLI for Image Gemini."""
+from functools import lru_cache
+import argparse
+import json
+import shutil
+import subprocess
+from pathlib import Path
+
+from PIL import Image, ImageFont
+
+
+@lru_cache(maxsize=8)
+def cjk(bold=True, serif=False, display=False):
+    weight = 'Bold' if bold else 'Regular'
+    family = 'Serif' if serif else 'Sans'
+    roots = ['/usr/share/fonts/opentype/noto', '/usr/share/fonts/truetype/noto',
+             '/usr/share/fonts/noto-cjk', '/usr/share/fonts/opentype/noto-cjk',
+             '/usr/local/share/fonts']
+    paths = []
+    if display:
+        paths.extend(['/usr/share/fonts/truetype/smiley-sans/SmileySans-Oblique.ttf',
+                      '/usr/share/fonts/opentype/smiley-sans/SmileySans-Oblique.otf',
+                      '/usr/local/share/fonts/SmileySans-Oblique.ttf'])
+    for style in dict.fromkeys([family, 'Sans']):
+        for wt in dict.fromkeys([weight, 'Regular']):
+            for root in roots:
+                paths.extend([f'{root}/Noto{style}CJK-{wt}.ttc', f'{root}/Noto{style}CJKsc-{wt}.otf'])
+    if serif:
+        paths.extend(['C:/Windows/Fonts/simsun.ttc', '/System/Library/Fonts/Supplemental/Songti.ttc'])
+    paths.extend(['C:/Windows/Fonts/msyhbd.ttc' if bold else 'C:/Windows/Fonts/msyh.ttc',
+                  '/System/Library/Fonts/PingFang.ttc', '/usr/share/fonts/truetype/wqy/wqy-zenhei.ttc'])
+    if shutil.which('fc-match'):
+        match = subprocess.run(['fc-match', '-f', '%{file}', f'{family}:lang=zh-cn:weight={weight}'],
+                               capture_output=True, text=True)
+        paths.append(match.stdout)
+    for path in paths:
+        if not Path(path).is_file():
+            continue
+        faces = []
+        for idx in range(128):
+            try:
+                face = ImageFont.truetype(path, 32, index=idx)
+            except OSError:
+                break
+            name = ' '.join(face.getname()).lower()
+            if bytes(face.getmask('中')) == bytes(face.getmask('国')):
+                continue
+            score = 4 * ('sc' in name) + 2 * (weight.lower() in name) - ('mono' in name)
+            faces.append((score, -idx))
+        if faces:
+            return path, -max(faces)[1]
+    raise FileNotFoundError('Install a local Chinese font such as Noto Sans CJK SC')
+
+
+def read_json(path):
+    return json.loads(Path(path).read_text(encoding='utf-8-sig'))
+
+
+def cli(kind, render):
+    key = 'plan' if kind == 'slide' else 'spec'
+    parser = argparse.ArgumentParser()
+    group = parser.add_mutually_exclusive_group(required=True)
+    group.add_argument('--' + key)
+    group.add_argument('--batch')
+    parser.add_argument('--output')
+    parser.add_argument('--qa-dir', type=Path)
+    if kind == 'slide':
+        quality = parser.add_mutually_exclusive_group()
+        quality.add_argument('--compact', action='store_true')
+        quality.add_argument('--high-bitrate', action='store_true')
+    args = parser.parse_args()
+    if args.batch:
+        jobs = read_json(args.batch)
+        if args.output or not isinstance(jobs, list) or not jobs:
+            parser.error('--batch requires a nonempty job array with per-job outputs')
+    else:
+        if not args.output:
+            parser.error('missing --output')
+        jobs = [{key: getattr(args, key), 'output': args.output}]
+    outputs = [Path(j['output']).resolve() for j in jobs]
+    if len(set(outputs)) != len(outputs):
+        parser.error('duplicate output paths')
+    qa = args.qa_dir
+    if args.batch and kind == 'thumbnail' and not qa:
+        qa = outputs[0].parent / 'qa'
+    if qa and len({p.stem for p in outputs}) != len(outputs):
+        parser.error('use unique output stems for shared QA')
+    results = []
+    for job, out in zip(jobs, outputs):
+        spec = job[key]
+        if isinstance(spec, str):
+            spec = read_json(spec)
+        if kind == 'slide':
+            result = render(spec, out, qa, args.compact, args.high_bitrate)
+        elif kind == 'thumbnail':
+            result = render(spec, out, qa)
+        else:
+            render(spec, out)
+            result = dict(ok=True, output=str(out), **{k:spec[k] for k in ('chart_type','title','source','as_of_date')})
+        results.append(result)
+    report = dict(ok=True, results=results) if args.batch else results[0]
+    if kind == 'thumbnail' and args.batch:
+        sheet = Image.new('RGB', (500, 240 * len(results)))
+        for i, result in enumerate(results):
+            with Image.open(result['qa_previews']['sheet']) as im:
+                sheet.paste(im, (0, i * 240))
+        dst = qa / 'comparison.jpg'
+        sheet.save(dst, quality=95)
+        report['comparison'] = str(dst)
+    print(json.dumps(report, ensure_ascii=False))
 ```

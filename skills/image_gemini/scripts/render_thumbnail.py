@@ -8,7 +8,7 @@ Features:
   oversized highlight boost on key numbers/brand anchors.
 - Readability without ugly black strokes: smooth directional atmospheric vignette + dual-pass soft
   drop shadow + sleek accent bar / frosted pill tag.
-- 4 rotating layouts: left | bottom | vs | magazine (all strictly clear of YouTube's bottom-right
+- 5 rotating layouts: right | left | bottom | vs | magazine (all strictly clear of YouTube's bottom-right
   32% x 25% timestamp corner and >= 5% outer safe margins).
 - Auto-generates 320x180 & 120x68 timestamp-simulated QA previews when --qa-dir is provided.
 
@@ -24,14 +24,11 @@ Spec JSON example:
   "font_style": "kinetic"
 }
 """
-import argparse
-import json
-import math
-import os
+from visual_common import cjk, cli
 import re
 from pathlib import Path
 
-from PIL import Image, ImageDraw, ImageEnhance, ImageFilter, ImageFont, ImageStat
+from PIL import Image, ImageDraw, ImageEnhance, ImageFilter, ImageFont, ImageStat, ImageOps
 
 W, H = 1920, 1080
 TS_W, TS_H = int(W * 0.32), int(H * 0.25)  # Bottom-right YouTube timestamp exclusion zone
@@ -44,58 +41,20 @@ THEMES = {
     "vs": {"a1": (56, 189, 248), "a2": (255, 107, 44), "pill": (30, 41, 59, 175), "bar": (56, 189, 248)},
 }
 
-DISPLAY_CANDIDATES = [
-    "/usr/share/fonts/truetype/smiley-sans/SmileySans-Oblique.ttf",
-    "/usr/share/fonts/opentype/smiley-sans/SmileySans-Oblique.otf",
-    "/usr/local/share/fonts/SmileySans-Oblique.ttf",
-    "/usr/share/fonts/opentype/noto/NotoSansCJK-Bold.ttc",
-    "/usr/share/fonts/truetype/noto/NotoSansCJK-Bold.ttc",
-    "/usr/share/fonts/opentype/noto/NotoSansCJK-Regular.ttc",
-    "/usr/share/fonts/truetype/wqy/wqy-zenhei.ttc",
-]
-
-SERIF_CANDIDATES = [
-    "/usr/share/fonts/opentype/noto/NotoSerifCJK-Bold.ttc",
-    "/usr/share/fonts/truetype/noto/NotoSerifCJK-Bold.ttc",
-    "/usr/share/fonts/opentype/noto/NotoSansCJK-Bold.ttc",
-    "/usr/share/fonts/truetype/wqy/wqy-zenhei.ttc",
-]
-
-
-def pick_font_path(font_style: str) -> tuple[str, int, bool]:
-    """Return (path, ttc_index, is_pre_slanted_display)."""
-    cands = SERIF_CANDIDATES if font_style == "editorial" else DISPLAY_CANDIDATES
-    for path in cands:
-        if not os.path.isfile(path):
-            continue
-        is_display = "smiley" in path.lower()
-        best_idx = 0
-        if path.lower().endswith(".ttc"):
-            for idx in range(8):
-                try:
-                    f = ImageFont.truetype(path, 32, index=idx)
-                    fam = " ".join(str(x) for x in f.getname())
-                    if "SC" in fam and "Mono" not in fam:
-                        best_idx = idx
-                        break
-                except Exception:
-                    break
-        return path, best_idx, is_display
-    raise FileNotFoundError("No usable CJK font found on system.")
+def pick_font_path(font_style):
+    path, idx = cjk(serif=font_style=="editorial", display=font_style=="kinetic")
+    return path, idx, 'smiley' in path.lower()
 
 
 def load_font(path: str, idx: int, size: int) -> ImageFont.FreeTypeFont:
     return ImageFont.truetype(path, max(12, int(round(size))), index=idx)
 
 
-def fit_cover_bg(img: Image.Image) -> Image.Image:
-    img = img.convert("RGB")
-    iw, ih = img.size
-    scale = max(W / iw, H / ih)
-    nw, nh = int(round(iw * scale)), int(round(ih * scale))
-    img = img.resize((nw, nh), Image.Resampling.LANCZOS)
-    x0, y0 = (nw - W) // 2, (nh - H) // 2
-    img = img.crop((x0, y0, x0 + W, y0 + H))
+def fit_cover_bg(img, focus):
+    if not 0 <= focus <= 1:
+        raise ValueError("bg_focus_y must be in [0,1]")
+    img = ImageOps.fit(ImageOps.exif_transpose(img).convert("RGB"), (W,H),
+                       Image.Resampling.LANCZOS, centering=(.5,focus))
     img = ImageEnhance.Contrast(img).enhance(1.06)
     return img.convert("RGBA")
 
@@ -109,10 +68,9 @@ def adaptive_text_cushion(
     cx0, cy0 = max(0, x0), max(0, y0)
     cx1, cy1 = min(W, x1), min(H, y1)
     region = bg_rgba.crop((cx0, cy0, max(cx0 + 1, cx1), max(cy0 + 1, cy1))).convert("L")
-    avg_luma = ImageStat.Stat(region).mean[0]
-
-    # Dark/rich background -> barely-there 0.14 cushion; bright background -> up to 0.48 localized cushion
-    strength = max(0.12, min(0.48, (avg_luma - 35.0) / 180.0 * 0.40 + 0.14))
+    stats = ImageStat.Stat(region)
+    brightness = stats.mean[0] + .8 * stats.stddev[0]
+    strength = max(.12, min(.64, .12 + (brightness - 35) * .0025))
 
     pad_x, pad_y = 90, 56
     bx0, by0 = max(0, cx0 - pad_x), max(0, cy0 - pad_y)
@@ -124,7 +82,7 @@ def adaptive_text_cushion(
 
     if theme_key == "vs":
         # Subtle edge color accent without darkening the image
-        gw, gh = 192, 108
+        gw, gh = 192, 1
         tbuf = bytearray(gw * gh * 4)
         idx = 0
         for _ in range(gh):
@@ -205,11 +163,8 @@ def render_styled_line(
     for chunk, role, f, adv, ascent, _ in measured:
         col = theme["a1"] if role == "a1" else theme["a2"] if role == "a2" else base_color
         y = baseline_y - ascent
-        if optical_bold:
-            for dx, dy in ((0, 0), (1, 0), (0, 1)):
-                draw.text((cur_x + dx, y + dy), chunk, font=f, fill=(*col, 255))
-        else:
-            draw.text((cur_x, y), chunk, font=f, fill=(*col, 255))
+        stroke = max(1, round(base_size * ss * .014)) if optical_bold else 0
+        draw.text((cur_x,y), chunk, font=f, fill=(*col,255), stroke_width=stroke, stroke_fill=(*col,255))
         cur_x += adv
 
     cond_w = max(1, int(round(raw_w * scale_x)))
@@ -253,18 +208,16 @@ def render_styled_line(
 
 
 def render_pill_tag(tag: str, font_path: str, font_idx: int, theme: dict) -> Image.Image:
-    f = load_font(font_path, font_idx, 36)
+    f = load_font(font_path, font_idx, 72)
     bbox = f.getbbox(tag)
-    tw = max(int(round(f.getlength(tag))), bbox[2] - bbox[0])
-    th = bbox[3] - bbox[1]
-    px_l, px_r, py = 26, 22, 13
-    w, h = tw + px_l + px_r, th + py * 2 + 4
-    img = Image.new("RGBA", (w + 16, h + 16), (0, 0, 0, 0))
+    w = bbox[2]-bbox[0]+96
+    h = bbox[3]-bbox[1]+60
+    img = Image.new("RGBA",(w+32,h+32))
     d = ImageDraw.Draw(img)
-    d.rounded_rectangle([8, 8, 8 + w, 8 + h], radius=10, fill=theme["pill"], outline=(*theme["bar"], 225), width=2)
-    d.rounded_rectangle([16, 15, 22, 8 + h - 7], radius=3, fill=(*theme["a1"], 255))
-    d.text((8 + px_l, 8 + py - bbox[1] + 2), tag, font=f, fill=(248, 250, 252, 255))
-    return img
+    d.rounded_rectangle((16,16,w+16,h+16),20,theme["pill"],(*theme["bar"],225),4)
+    d.rounded_rectangle((32,30,44,h+2),6,(*theme["a1"],255))
+    d.text((68-bbox[0],46-bbox[1]),tag,font=f,fill="white")
+    return img.resize((img.width//2,img.height//2),Image.Resampling.LANCZOS)
 
 
 def fit_line_to_width(
@@ -273,13 +226,15 @@ def fit_line_to_width(
     size = start_size
     while size >= min_size:
         im = render_styled_line(text, font_path, font_idx, size, **kwargs)
-        if im.width - 68 <= max_w or size == min_size:
+        if 68 < im.width <= max_w + 68:
             return im
+        if size == min_size:
+            raise ValueError("shorten text to fit safe area")
         size = max(min_size, int(size * min(0.92, max_w / max(1, im.width - 68))))
     return render_styled_line(text, font_path, font_idx, min_size, **kwargs)
 
 
-def make_qa_previews(final_rgb: Image.Image, qa_dir: Path, stem: str) -> dict:
+def make_qa_previews(final_rgb: Image.Image, qa_dir: Path, stem: str, caption: str) -> dict:
     qa_dir.mkdir(parents=True, exist_ok=True)
     paths = {}
     cards = []
@@ -289,14 +244,25 @@ def make_qa_previews(final_rgb: Image.Image, qa_dir: Path, stem: str) -> dict:
         bw, bh = max(24, int(w * 0.17)), max(12, int(h * 0.13))
         pad = max(3, int(w * 0.025))
         d.rounded_rectangle([w - bw - pad, h - bh - pad, w - pad, h - pad], radius=max(2, bh // 4), fill=(15, 15, 15, 215))
+        d.text((w-pad-bw/2,h-pad-bh/2),"12:34",font=ImageFont.truetype(cjk()[0],max(7,bh//2)),anchor="mm",fill="white")
+        x,y = round(.68*w),round(.75*h)
+        for a in range(x,w,6):
+            d.line((a,y,a+2,y),fill="orange")
+        for b in range(y,h,6):
+            d.line((x,b,x,b+2),fill="orange")
         out_p = qa_dir / f"{stem}_qa_{label}.jpg"
         small.convert("RGB").save(out_p, quality=92)
         paths[label] = str(out_p)
         cards.append((small.convert("RGB"), label))
 
-    sheet = Image.new("RGB", (500, 220), (24, 24, 28))
+    sheet = Image.new("RGB", (500, 240), (24, 24, 28))
     sheet.paste(cards[0][0], (16, 20))
     sheet.paste(cards[1][0], (356, 20))
+    draw = ImageDraw.Draw(sheet)
+    path,idx = cjk()
+    draw.text((16,1),caption,fill="white",font=ImageFont.truetype(path,13,index=idx))
+    draw.text((16,207),"320x180",fill="white")
+    draw.text((356,207),"120x68",fill="white")
     sheet_p = qa_dir / f"{stem}_qa_sheet.jpg"
     sheet.save(sheet_p, quality=92)
     paths["sheet"] = str(sheet_p)
@@ -309,12 +275,16 @@ def render_thumbnail(spec: dict, out_path: Path, qa_dir: Path | None = None) -> 
         raise FileNotFoundError(f"Background image not found: {bg_path}")
 
     layout = spec.get("layout", "left").lower()
-    if layout not in ("left", "bottom", "vs", "magazine"):
+    if layout not in ("left", "right", "bottom", "vs", "magazine"):
         raise ValueError(f"Unsupported layout: {layout}")
     theme_key = spec.get("theme", "vs" if layout == "vs" else "cyan").lower()
-    theme = THEMES.get(theme_key, THEMES["cyan"])
+    if theme_key not in THEMES:
+        raise ValueError("unknown theme")
+    theme = THEMES[theme_key]
     font_style = spec.get("font_style", "kinetic").lower()
 
+    if font_style not in ("editorial","kinetic"):
+        raise ValueError("unknown font style")
     font_path, font_idx, is_display = pick_font_path(font_style)
     sub_path, sub_idx, _ = pick_font_path("kinetic")
 
@@ -325,7 +295,8 @@ def render_thumbnail(spec: dict, out_path: Path, qa_dir: Path | None = None) -> 
     else:
         scale_x, shear, opt_bold = 0.85, 0.145, True
 
-    canvas = fit_cover_bg(Image.open(bg_path))
+    with Image.open(bg_path) as bg:
+        canvas = fit_cover_bg(bg,float(spec.get("bg_focus_y",.5)))
 
     tag = (spec.get("tag") or "").strip()
     h1 = (spec.get("headline") or "").strip()
@@ -335,22 +306,20 @@ def render_thumbnail(spec: dict, out_path: Path, qa_dir: Path | None = None) -> 
         raise ValueError("Spec must include non-empty 'headline'.")
 
     margin_x = int(W * 0.055)
-    if layout in ("bottom", "vs"):
-        max_w = W - margin_x - TS_W - 24
-    else:
-        max_w = int(W * 0.62)
-
-    h_start = 144 if not h2 else 116
-    h1_img = fit_line_to_width(
-        h1, font_path, font_idx, h_start, 72, max_w,
-        theme=theme, scale_x=scale_x, shear=shear, boost_accent=True, optical_bold=opt_bold,
-    )
-    h2_img = None
-    if h2:
-        h2_img = fit_line_to_width(
-            h2, font_path, font_idx, h_start, 72, max_w,
-            theme=theme, scale_x=scale_x, shear=shear, boost_accent=True, optical_bold=opt_bold,
-        )
+    max_w = {"right":920, "vs":1540}.get(layout, W-TS_W-36-margin_x-24)
+    size = 116 if h2 else 144
+    while True:
+        lines = [render_styled_line(line,font_path,font_idx,size,theme=theme,scale_x=scale_x,
+                 shear=shear,boost_accent=True,optical_bold=opt_bold) for line in (h1,h2) if line]
+        width = max(im.width-68 for im in lines)
+        if min(im.width for im in lines) <= 68:
+            raise ValueError("empty headline")
+        if width <= max_w:
+            break
+        if size == 72:
+            raise ValueError("shorten headline")
+        size = max(72,min(size-1,int(size*max_w/width)))
+    h1_img, h2_img = lines[0], lines[1] if h2 else None
     sub_img = None
     if sub:
         sub_img = fit_line_to_width(
@@ -372,15 +341,23 @@ def render_thumbnail(spec: dict, out_path: Path, qa_dir: Path | None = None) -> 
 
     total_h = sum(bh + gap for _, _, _, bh, gap in blocks[:-1]) + blocks[-1][3]
     block_w = max(bw for _, _, bw, _, _ in blocks)
-    if layout in ("bottom", "vs"):
+    if block_w > max_w:
+        raise ValueError("shorten tag")
+    if layout == "right":
+        start_y = 108
+    elif layout == "vs":
+        start_y = 88
+    elif layout == "bottom":
         start_y = H - int(H * 0.075) - total_h
     elif layout == "magazine":
         start_y = int(H * 0.11)
     else:
         start_y = max(int(H * 0.10), (H - total_h) // 2 - 12)
 
-    bar_x = margin_x
-    text_x = margin_x + 24
+    if start_y < 54 or start_y+total_h > (670 if layout == "right" else 774 if layout == "vs" else H-54):
+        raise ValueError("text too tall for layout")
+    bar_x = W-margin_x-block_w-24 if layout=="right" else (W-block_w)//2-24 if layout=="vs" else margin_x
+    text_x = bar_x + 24
 
     # Localized feathered shadow strictly behind text box — 100% full-bleed artwork stays bright & intact
     cushion = adaptive_text_cushion(canvas, (bar_x, start_y, text_x + block_w, start_y + total_h), theme_key)
@@ -392,9 +369,11 @@ def render_thumbnail(spec: dict, out_path: Path, qa_dir: Path | None = None) -> 
     draw.rounded_rectangle([bar_x, bar_top, bar_x + 8, bar_bot], radius=4, fill=(*theme["bar"], 240))
 
     cur_y = start_y
-    for kind, im, _, vis_h, gap in blocks:
+    for kind, im, vis_w, vis_h, gap in blocks:
+        if layout == "vs":
+            text_x = (W-vis_w)//2
         if kind == "tag":
-            canvas.alpha_composite(im, (bar_x - 8, cur_y - 8))
+            canvas.alpha_composite(im, (text_x - 8, cur_y - 8))
         else:
             canvas.alpha_composite(im, (text_x - pad, cur_y - pad))
         cur_y += vis_h + gap
@@ -406,9 +385,11 @@ def render_thumbnail(spec: dict, out_path: Path, qa_dir: Path | None = None) -> 
     else:
         final_rgb.save(out_path, format="PNG")
 
-    qa_paths = make_qa_previews(final_rgb, qa_dir, out_path.stem) if qa_dir else {}
+    qa_paths = make_qa_previews(final_rgb, qa_dir, out_path.stem, f"{out_path.stem[:32]}   {layout} / {theme_key}") if qa_dir else {}
     return {
         "ok": True,
+        "headline_size": size,
+        "bounds": [bar_x,start_y,bar_x+24+block_w,start_y+total_h],
         "output": str(out_path),
         "width": W,
         "height": H,
@@ -420,18 +401,5 @@ def render_thumbnail(spec: dict, out_path: Path, qa_dir: Path | None = None) -> 
     }
 
 
-def main() -> int:
-    ap = argparse.ArgumentParser(description="Render modern magazine-grade 1920x1080 YouTube thumbnail.")
-    ap.add_argument("--spec", required=True, help="Path to thumbnail JSON spec.")
-    ap.add_argument("--output", required=True, help="Output thumbnail path (.jpg or .png).")
-    ap.add_argument("--qa-dir", default="", help="Optional QA directory for 320x180 & 120x68 previews.")
-    args = ap.parse_args()
-    spec = json.loads(Path(args.spec).read_text(encoding="utf-8-sig"))
-    qa_dir = Path(args.qa_dir).resolve() if args.qa_dir else None
-    report = render_thumbnail(spec, Path(args.output).resolve(), qa_dir)
-    print(json.dumps(report, ensure_ascii=False, indent=2))
-    return 0
-
-
 if __name__ == "__main__":
-    raise SystemExit(main())
+    cli("thumbnail",render_thumbnail)
