@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * Automated validation suite for skills/math_lesson_analysis (MLA-v1.3 Lean).
+ * Automated validation suite for skills/math-lesson-analysis (MLA-v1.3 Lean).
  * Checks:
  *  1. BUNDLE.md, Gemini export SKILL.md & ZIP synchronization + 18,000-22,000 char budget
  *  2. SKILL.md frontmatter, RUBRIC_VERSION consistency & exclusion of removed features
@@ -15,7 +15,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { compileBundle, MODULE_ORDER, RUBRIC_VERSION } from './build_bundle.mjs';
+import { compileBundle, MODULE_ORDER, RELEASE, RUBRIC_VERSION } from './build_bundle.mjs';
 
 const scriptDir = path.dirname(fileURLToPath(import.meta.url));
 const skillDir = path.resolve(scriptDir, '..');
@@ -233,7 +233,11 @@ runCheck('2. SKILL.md YAML frontmatter, MLA-v1.3 consistency & removed-feature h
   const fmMatch = skillMd.match(/^---\r?\n([\s\S]*?)\r?\n---/);
   assert.ok(fmMatch, 'Missing YAML frontmatter in SKILL.md');
   assert.match(fmMatch[1], /^name:\s*math-lesson-analysis$/m, 'Invalid skill name in frontmatter');
-  assert.match(fmMatch[1], new RegExp(`^version:\\s*${RUBRIC_VERSION}$`, 'm'), 'Version mismatch in frontmatter');
+  assert.equal(path.basename(skillDir), 'math-lesson-analysis');
+  assert.ok(fmMatch[1].includes('metadata:\n  version: ' + RELEASE));
+  assert.doesNotMatch(fmMatch[1], /^version:/m);
+  assert.match(fmMatch[1], /^compatibility: .+/m);
+  assert.ok(skillMd.trim().split('\n').length <= 60);
   assert.match(fmMatch[1], /^description:\s*.{20,}$/m, 'Description missing or too short');
 
   const filesToCheck = [
@@ -252,7 +256,7 @@ runCheck('2. SKILL.md YAML frontmatter, MLA-v1.3 consistency & removed-feature h
   assert.ok(readme.includes(RUBRIC_VERSION), `README.md does not reference ${RUBRIC_VERSION}`);
 
   const exportSkill = fs.readFileSync(path.join(repoRoot, 'exports', 'math-lesson-analysis', 'SKILL.md'), 'utf8');
-  assert.ok(exportSkill.includes(`version: ${RUBRIC_VERSION}`), 'Export SKILL.md frontmatter version mismatch');
+  assert.ok(exportSkill.startsWith(fmMatch[0]), 'Export SKILL.md frontmatter version mismatch');
   for (const forbidden of ['教师教学反馈', '可替换做法', '教师教学质量客观评估', '下节课针对性训练建议', 'AI 题库']) {
     assert.ok(!exportSkill.includes(forbidden), `Forbidden legacy phrase leaked into export SKILL.md: ${forbidden}`);
   }
@@ -278,11 +282,26 @@ runCheck('3. Every GitHub Raw URL in SKILL.md, BUNDLE.md, and README.md resolves
       checked.add(relRepoPath);
     }
   }
-  for (const mod of MODULE_ORDER) {
-    assert.ok(checked.has(`skills/math_lesson_analysis/${mod}`), `Missing raw URL reference for ${mod}`);
+  const entry = fs.readFileSync(targets[0], 'utf8');
+  const pin = entry.match(/geminiskills\/([a-f0-9]{40})\/skills\/math-lesson-analysis\/BUNDLE\.md/);
+  assert.ok(pin && !/^0+$/.test(pin[1]), 'Expected pinned snapshot');
+  const { content, exportContent } = compileBundle();
+  for (const doc of [content, exportContent]) {
+    assert.ok(doc.trimEnd().endsWith('<!-- ' + RELEASE + ' EOF -->'));
+    assert.equal(doc.split('<!-- MODULE ').length - 1, MODULE_ORDER.length);
+    let offset = 0;
+    MODULE_ORDER.forEach((mod, i) => {
+      const src = fs.readFileSync(path.join(skillDir, mod), 'utf8').replace(/\r\n/g, '\n').trim();
+      assert.ok(src.split('\n')[0].includes('`' + RELEASE + '`'));
+      const filename = path.basename(mod);
+      assert.ok(src.endsWith('<!-- ' + RELEASE + ' EOF ' + filename + ' -->'));
+      const index = doc.indexOf('<!-- MODULE ' + (i+1) + '/7: ' + filename + ' -->\n\n' + src, offset);
+      assert.ok(index >= 0, 'Missing or reordered ' + mod);
+      offset = index + src.length;
+    });
   }
-  assert.ok(checked.has('skills/math_lesson_analysis/BUNDLE.md'), 'Missing raw URL for BUNDLE.md');
-  return `${checked.size} unique raw URLs verified`;
+  assert.ok(content.startsWith('<!-- ' + RELEASE + ' |'));
+  return checked.size + ' main paths, pinned URL and seven complete modules';
 });
 
 runCheck('4. Canonical MLA-v1.3 scoring, 18 difficulty anchors & Adaptive Homework coverage', () => {

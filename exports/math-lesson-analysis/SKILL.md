@@ -1,55 +1,59 @@
 ---
 name: math-lesson-analysis
-version: MLA-v1.3
-description: "分析 math-classroom 多模态数学录课（高中/大学基础/AMC/AIME/Fermat/CSMC/Euclid/COMC/CMO），输出课堂分析报告（课堂分析.md）、长期追踪数据（课堂数据.json）及经独立验算的英文自适应作业与教师解答 PDF。"
+description: 单节数学录课诊断与作业生成（single-lesson math recording analysis）。分析 math-classroom 高中、大学基础或 AMC/AIME/Fermat/CSMC/Euclid/COMC/CMO 课堂，输出中文报告、追踪 JSON、经独立验算的英文作业与教师解答 PDF。不用于跨课汇总、单题答疑或教师考评。
+compatibility: 本地规范或 GitHub Raw，课堂材料，选用 Python，PDF 编译与 Drive 读写。
+metadata:
+  version: MLA-v1.3.1
 ---
 
-> **Gemini 单文件导入版（`MLA-v1.3 Lean`｜`sha256:7e35761b5bc7aaf7`）**：已整合核心指令与全部 7 份规范模块；报告与 JSON 均标 `MLA-v1.3`，严禁生成或转换为 Google Doc。
-
-# 数学课堂多模态分析 Skill（`MLA-v1.3 Lean`）
+# 单节数学课堂分析（MLA-v1.3.1）
 
 ## 一、定位与边界
 
-仅分析**当前单节课**，完成 Level 1（独立小问客观记录）+ Level 2（单课能力观察）数据采集并按本课证据生成作业；不重算历史记录、不生成长期报告（Level 3 外部统计）。
-
-- **交付上限**：每课最多 4 个原文件（`课堂分析.md`[按需 `.docx`]、`课堂数据.json`，有作业时加 `_Homework.pdf`、`_Homework_Solutions.pdf`），归档至 Google Drive，**严禁 Google Docs**。
-- **明确不做**：教师评价、教学改进建议、下节课教学计划、`next_lesson_actions`、中央题库建设/预分类、完整逐字稿、冗长过程说明与中间日志。
-
----
-
-## 二、规范加载协议（Gemini 单文件导入版）
-
-本文件已完整内嵌 MLA-v1.3 全部 7 份规范模块，无需联网重抓子文件；执行前须通读全文并严格按文末模板、JSON Schema、自适应作业规范与 4 项自检交付。
+只做单课 Level 1 分问记录、Level 2 能力观察与自适应作业。评分及 JSON schema_version 沿用 MLA-v1.3，不重算历史或汇总 Level 3。
+- 最多 4 件：中文 `课堂分析.md`（按需改为 .docx，二选一）、`课堂数据.json`，有作业加纯英文 `_Homework.pdf` 与 `_Homework_Solutions.pdf`。Drive 原格式归档，严禁创建或转换为 Google Docs。受阻见模板 §1，禁虚报。
+- 不做：教师评价、教学改进建议、下节课教学计划、`next_lesson_actions`、中央题库建设/预分类、完整逐字稿、冗长过程说明与中间日志。
 
 ---
 
-## 三、五步执行索引（规则单点定义，直接引用）
+## 二、内嵌规范
 
-1. 多模态解析与原始时间轴还原 → `math_classroom_ingest.md`
+通读并核对 MLA-v1.3.1、依序七个 MODULE 及各自同版 EOF 文件名，末行须为 <!-- MLA-v1.3.1 EOF -->。缺段停用，否则不重读。
+
+---
+
+## 三、五步执行与门禁
+
+1. 确认单课、解析材料并还原时间轴 → `math_classroom_ingest.md`
 2. 分问拆解、独立验算与客观定级 → `difficulty_rubric.md`
 3. 逐题诊断、提示分级与证据标准 → `analysis_methodology.md`、`hint_levels.md`、`evidence_standards.md`
 4. `P/U/M` 与八维能力观察评分 → `competency_rubric.md`
 5. 报告、JSON、自适应作业、4 项自检与交付 → `report_template.md`
 
+先完成 1–4，锚定证据并隔离未核项，才起草报告。归档前后按模板 §5 分阶段核验。
+
 ---
 
-## 四、核心原则（全局单点定义）
+## 四、核心原则（本节优先，细则见子规范）
 
 1. **未学 ≠ 不会**：`NOT-TAUGHT` 转讲授隔离，不扣通用推理能力、不误判概念缺口。
 2. **教师截停 ≠ 无法完成**：`TEACHER-STOP`/`TIME-LIMIT`/`HOMEWORK` 后未执行步不判不会或潜漏。
 3. **口头称懂 ≠ 掌握**：未经独立复述或变式验证的口头称懂封顶 `U1`。
 4. **原题做对 ≠ `U4`**：单道常规原题 `H0` 做对默认上限 `U3`，`U4` 须有变式或深阐明硬证据。
-5. **无证据即 `N/A`、不虚构**：未测维度（含无正式证明题时的 `C3`）标 `N/A`；数据不足明注，不造虚假精度。
+5. **无证据即 `N/A`、不虚构**：未测维度（含既无正式证明又无一般性完整推导时的 `C3`）标 `N/A`；数据不足明注，不造虚假精度。
 6. **单课观察 ≠ 长期能力**：`C1–C8` 仅反映本课已测范围与难度表现，受 `D_verified` 硬封顶。
 7. **反过度严苛**：错漏按严重度分层，`Optional` 书写细节零扣分、不入风险榜。
+8. **先独立求解再判对错或出题**。不照抄板书结论。可执行代码时须辅助核对可计算部分，无工具用代回或第二解法复核。抽样不能代替证明。未验过的题禁入作业及其 JSON 清单。
 
 ---
 
-<!-- MODULE 1/7: references/math_classroom_ingest.md -->
+<!-- MODULE 1/7: math_classroom_ingest.md -->
 
-# `math-classroom` 多模态解析规范（`MLA-v1.3`）
+# `math-classroom` 多模态解析规范（`MLA-v1.3.1`）
 
 ## 1. 输入格式
+
+先核对学生、场次和时间连续性。同课多段合并，多课混入则停下请拆分。缺板书或仅有文字时以页码、行号等定位，注明盲区。题干不足以验算的问仅记待核，不判分、不出题。无法还原必填时间或无有效材料时只列可核事实与缺项，暂停正式交付。
 
 本地仅归档于 `<Root>/<Student>/Recordings/`（无 `Analysis/`，原始素材在 `data/_raw/`），兼容两种上传：
 - **新版分包（默认）**：独立 MP4（`<Student>_YYYY-MM-DD.mp4` 或 `_part1.mp4`, `_part2.mp4`…，单段 `<=59` 分钟，**1 FPS**，活跃 **1x**，静默静止 `>5s` 为 **10x** 静音快进，含右下角 ASS 原始时钟/说话人）+ 元数据 ZIP（`timemap.txt`/`timemap.json` 或 `*_timemap.txt`/`*_timemap.json`、`speakers.txt`/`speakers.json`、`activity.json`、`README.txt`；同日多节 `_2`/`_3`）。
@@ -71,11 +75,13 @@ description: "分析 math-classroom 多模态数学录课（高中/大学基础/
 
 缺 `timemap` 用 ASS/`● Recording` 并在第五节注明；无 ASS/仅 `lesson.webm` 综合元数据与声画；缺分段标 `部分录课（Part X/N）`，截断未完问记 `NOT-OBSERVED`, `P/U: N/A` 并降 `assessment_confidence`；`speakers.json` 含 `participant-leave/reconnect`/`teacher-muted`/`warnings` 时注非有效交互；模糊/失真标 `[画面模糊]`/`[音频不清]`，禁补编；非 `math-classroom` 录课降级通用分析并说明；纯寒暄/考务不编 `Q#`，速览单行注时。
 
+<!-- MLA-v1.3.1 EOF math_classroom_ingest.md -->
+
 ---
 
-<!-- MODULE 2/7: references/difficulty_rubric.md -->
+<!-- MODULE 2/7: difficulty_rubric.md -->
 
-# 题目客观难度与分问拆分标准（`MLA-v1.3`）
+# 题目客观难度与分问拆分标准（`MLA-v1.3.1`）
 
 ## 1. 定级与分问独立化
 
@@ -131,11 +137,13 @@ description: "分析 math-classroom 多模态数学录课（高中/大学基础/
 |8.5|几何|复杂多圆相切/射影调和点列证共线共点（反演/帕斯卡，CMO Q4 / USAMO P4）|
 |9.5|奥赛|非平凡极值构造+双计数/概率法完整证明（CMO Q5 / IMO P2/5）|
 
+<!-- MLA-v1.3.1 EOF difficulty_rubric.md -->
+
 ---
 
-<!-- MODULE 3/7: references/hint_levels.md -->
+<!-- MODULE 3/7: hint_levels.md -->
 
-# 提示分级与独立度标准（`MLA-v1.3`）
+# 提示分级与独立度标准（`MLA-v1.3.1`）
 
 ## 1. 提示等级（`H0–H5`，逐小问独立记，禁大题覆盖）
 
@@ -155,11 +163,13 @@ description: "分析 math-classroom 多模态数学录课（高中/大学基础/
 - **未测梯级**：评估问由 `H0` 直跳 `H5`（未测 `H1–H3`），必注 **`未测 H1–H3 响应`**（`hint_ladder_unprobed: true`），禁武断称必赖 `H5`。提示前等待有 `timemap` 时客观记录，离线/不明标不确定，**不评教师时机**。
 - **独立度**：`完全独立`(H0 主线完，含截停前核心完)｜`基本独立`(最高 H1)｜`轻度辅助`(H2 1–2 次)｜`中度脚手架`(H3 后自主)｜`高度依赖`(H4 或 H2/3 `>=4` 次)｜`教师主导`(H5 注类型)。
 
+<!-- MLA-v1.3.1 EOF hint_levels.md -->
+
 ---
 
-<!-- MODULE 4/7: references/competency_rubric.md -->
+<!-- MODULE 4/7: competency_rubric.md -->
 
-# 表现（`P`）、理解（`U`）、掌握（`M`）与八维能力（`C1–C8`）标准（`MLA-v1.3`）
+# 表现（`P`）、理解（`U`）、掌握（`M`）与八维能力（`C1–C8`）标准（`MLA-v1.3.1`）
 
 ## 1. 表现分（`P0–P10` 整数或 `N/A`）
 
@@ -213,11 +223,13 @@ description: "分析 math-classroom 多模态数学录课（高中/大学基础/
 
 巩固区（`comfort_zone`）：`H0–H1` 达 `P>=8,U>=U3` 最高区间｜拉伸区（`stretch_zone`）：`H1–H2`（偶 `H3`）达 `P=5–8`｜暂缓区（`defer_zone_min`）：普遍 `H4–H5`、`P<=3` 或前置未建起点。
 
+<!-- MLA-v1.3.1 EOF competency_rubric.md -->
+
 ---
 
-<!-- MODULE 5/7: references/evidence_standards.md -->
+<!-- MODULE 5/7: evidence_standards.md -->
 
-# 证据分级与置信度标准（`MLA-v1.3`）
+# 证据分级与置信度标准（`MLA-v1.3.1`）
 
 全局原则见 `SKILL.md` 第四节，音画特性见 `math_classroom_ingest.md`。
 
@@ -226,11 +238,13 @@ description: "分析 math-classroom 多模态数学录课（高中/大学基础/
 - **整课双轨元数据**：拆分**数据完整度（`data_integrity`）**（分段、`timemap`/`speakers`/ASS、音画清晰、书写可见；锁屏纸面常为 `M`）与**评估置信度（`assessment_confidence`）**（有效评估数、模块覆盖、直入 `H4/H5` 比例、各维置信分布；仅测单模块或多数 `M/N/A` 客观标 `M`）。
 - **交叉核验**：孤立笔误自纠或 `H1` 秒改标 `Slip`（偶发失误），同类错 `>=2` 次或暴露错概念才判系统缺陷；副语言（慢/停顿/升调）须与数学内容印证；主动提问等事实全文零矛盾，数据不足明注不虚构。
 
+<!-- MLA-v1.3.1 EOF evidence_standards.md -->
+
 ---
 
-<!-- MODULE 6/7: references/analysis_methodology.md -->
+<!-- MODULE 6/7: analysis_methodology.md -->
 
-# 逐题诊断与错误分类标准（`MLA-v1.3`）
+# 逐题诊断与错误分类标准（`MLA-v1.3.1`）
 
 ## 1. 独立核验与耗时原则
 - **独立求解**：逐小问核验答案、定义域、边界、充要性与最优思路，客观指出课堂漏察瑕疵；做反工具中心核验，区分未学符号/公式（`NOT-TAUGHT`）与缺初等构造思路（`REASONING-GAP`）。
@@ -249,20 +263,23 @@ description: "分析 math-classroom 多模态数学录课（高中/大学基础/
   - `Minor`：非关键瑕疵、题干已明示/隐含条件未重申（`distinct` 未写 $d\neq 0$）或短答偏乱 → 短答扣 `0–1`，禁排在 `Critical/Major` 前。
   - `Optional`：实数域或题干前提显然成立（$1+x^2\neq 0$、正数未写 $a\neq 0$）→ **零扣分、不入风险榜、不写 JSON**。
 
+<!-- MLA-v1.3.1 EOF analysis_methodology.md -->
+
 ---
 
-<!-- MODULE 7/7: references/report_template.md -->
+<!-- MODULE 7/7: report_template.md -->
 
-# 报告模板、JSON Schema、自适应作业与交付（`MLA-v1.3`）
+# 报告模板、JSON Schema、自适应作业与交付（`MLA-v1.3.1`）
 
 ## 1. 统一交付与 Google Drive 归档
 
-统一前缀 `<学生姓名>_YYYY-MM-DD`（同日多节补 `_HHMM` 或 `_2`/`_3`），每课**最多交付 4 个真实原文件**：
-- `<前缀>_课堂分析.md`（按需 `.docx`）→ `My Drive/Math Student Analysis/<学生姓名>/`
+前缀 `<学生姓名>_YYYY-MM-DD`（同日多节补 `_HHMM` 或 `_2`/`_3`），每课**最多交付 4 个真实原文件**：
+- `<前缀>_课堂分析.md`（或 `.docx`）→ `My Drive/Math Student Analysis/<学生姓名>/`
 - `<前缀>_课堂数据.json` → `My Drive/Math Student Analysis/<学生姓名>/json/`
 - `<前缀>_Homework.pdf`、`<前缀>_Homework_Solutions.pdf`（仅有作业时）→ `My Drive/Math Student Analysis/<学生姓名>/homework/`
 
-规则：**严禁创建或转换为 Google Docs**；原文件上传禁用格式转换（`text/markdown`/`application/json`/`application/pdf`）；自动建缺失目录（`json`/`homework` 小写），禁建额外 `Analysis/` 或日期子目录，禁静默覆盖；无作业时 `adaptive_homework: []` 且不生空 PDF；上传后核验实际路径与格式；受阻时明报阻塞与未归档项并提供下载或四反引号可复制兜底（作业分离题目与解答），禁伪造成功。聊天仅简报交付状态，**不评价教师、不写下节课计划或过程日志**。
+按所选报告格式调整模板文件名。无作业记 `adaptive_homework: []`，不建空卷。Drive 保留原格式，禁转 Google Docs、静默覆盖或另建日期/Analysis 子目录，缺目录按上表补建。
+缺编译工具时分别提供自含 LaTeX 源码替代两卷，标未编译。Drive 受阻则给本地文件或可复制内容，列未归档项。均须先通过 §5 前三项。
 
 ## 2. 精简 Markdown 报告模板（`课堂分析.md`）
 
@@ -326,7 +343,7 @@ description: "分析 math-classroom 多模态数学录课（高中/大学基础/
 
 ## 3. 标准化 JSON Schema（`课堂数据.json`｜历史兼容，无 `next_lesson_actions`）
 
-合法 UTF-8 JSON，数值与 MD 100% 一致，禁删改既有字段名、枚举或评分含义：
+合法 UTF-8 JSON，数值与报告 100% 一致，禁删改既有字段名、枚举或评分含义：
 
 ```json
 {
@@ -358,7 +375,13 @@ description: "分析 math-classroom 多模态数学录课（高中/大学基础/
 
 ## 5. 输出前核心自检（4 项质检门）
 
-1. **数学正确性**：课堂各问与作业均独立验算（答案/边界/充要/图形）；出处核实无伪造。
+1. **数学正确性**：可判各问与全部作业均独立验算（答案/边界/充要/图形）；出处核实无伪造。
 2. **评分一致性**：分问独立；`NOT-TAUGHT`/`TEACHER-STOP`/`Optional`/`未测 H1–H3` 隔离、`U1`/`U3`/`U4`、`D_verified` 封顶与 `C3` 门槛全满足；无教师评价或下节课计划。
-3. **数据完整性**：原始 `HH:MM:SS` 与算术闭环一致；JSON 合法且 `MLA-v1.3` 字段/枚举/数值与 MD 100% 同步；每错只在逐题详述一次。
-4. **文件交付**：真实 MD/JSON 与适用双 PDF 已核验 Drive 路径与格式（受阻明报给兜底），严禁 Google Docs。
+3. **数据完整性**：原始 `HH:MM:SS` 与算术闭环一致；JSON 合法且 `MLA-v1.3` 字段/枚举/数值与报告 100% 同步；每错只在逐题详述一次。
+4. **文件交付**：前三项通过后核文件名、格式和可读性，有作业逐页查分页、题号对应与学生卷无泄答。预检通过才上传，回读核对路径、类型、大小与内容后才能报成功。失败先修复复检，仍受阻仅按 §1 降级。
+
+交付摘要末尾四行依序写 PASS/FAIL 和实数：数学（已验/可判、待核数、作业已验/应验），评分（有效问数、违规数），数据（JSON 解析、时间或数值冲突数），文件（回查通过/应交、缺项）。未执行记 FAIL，零作业注明不适用。四项全过才算完成。
+
+<!-- MLA-v1.3.1 EOF report_template.md -->
+
+<!-- MLA-v1.3.1 EOF -->
