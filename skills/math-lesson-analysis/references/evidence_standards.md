@@ -1,4 +1,4 @@
-# 证据分级与置信度标准（`MLA-v1.3.1`）
+# 证据分级与置信度标准（`MLA-v1.3.2`）
 
 全局原则见 `SKILL.md` 第四节，音画特性见 `math_classroom_ingest.md`。
 
@@ -7,4 +7,4 @@
 - **整课双轨元数据**：拆分**数据完整度（`data_integrity`）**（分段、`timemap`/`speakers`/ASS、音画清晰、书写可见；锁屏纸面常为 `M`）与**评估置信度（`assessment_confidence`）**（有效评估数、模块覆盖、直入 `H4/H5` 比例、各维置信分布；仅测单模块或多数 `M/N/A` 客观标 `M`）。
 - **交叉核验**：孤立笔误自纠或 `H1` 秒改标 `Slip`（偶发失误），同类错 `>=2` 次或暴露错概念才判系统缺陷；副语言（慢/停顿/升调）须与数学内容印证；主动提问等事实全文零矛盾，数据不足明注不虚构。
 
-<!-- MLA-v1.3.1 EOF evidence_standards.md -->
+<!-- MLA-v1.3.2 EOF evidence_standards.md -->

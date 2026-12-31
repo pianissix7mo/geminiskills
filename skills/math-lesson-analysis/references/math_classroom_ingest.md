@@ -1,4 +1,4 @@
-# `math-classroom` 多模态解析规范（`MLA-v1.3.1`）
+# `math-classroom` 多模态解析规范（`MLA-v1.3.2`）
 
 ## 1. 输入格式
 
@@ -24,4 +24,4 @@
 
 缺 `timemap` 用 ASS/`● Recording` 并在第五节注明；无 ASS/仅 `lesson.webm` 综合元数据与声画；缺分段标 `部分录课（Part X/N）`，截断未完问记 `NOT-OBSERVED`, `P/U: N/A` 并降 `assessment_confidence`；`speakers.json` 含 `participant-leave/reconnect`/`teacher-muted`/`warnings` 时注非有效交互；模糊/失真标 `[画面模糊]`/`[音频不清]`，禁补编；非 `math-classroom` 录课降级通用分析并说明；纯寒暄/考务不编 `Q#`，速览单行注时。
 
-<!-- MLA-v1.3.1 EOF math_classroom_ingest.md -->
+<!-- MLA-v1.3.2 EOF math_classroom_ingest.md -->

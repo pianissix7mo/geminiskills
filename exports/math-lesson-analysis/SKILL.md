@@ -3,22 +3,22 @@ name: math-lesson-analysis
 description: 单节数学录课诊断与作业生成（single-lesson math recording analysis）。分析 math-classroom 高中、大学基础或 AMC/AIME/Fermat/CSMC/Euclid/COMC/CMO 课堂，输出中文报告、追踪 JSON、经独立验算的英文作业与教师解答 PDF。不用于跨课汇总、单题答疑或教师考评。
 compatibility: 本地规范或 GitHub Raw，课堂材料，选用 Python，PDF 编译与 Drive 读写。
 metadata:
-  version: MLA-v1.3.1
+  version: MLA-v1.3.2
 ---
 
-# 单节数学课堂分析（MLA-v1.3.1）
+# 单节数学课堂分析（MLA-v1.3.2）
 
 ## 一、定位与边界
 
 只做单课 Level 1 分问记录、Level 2 能力观察与自适应作业。评分及 JSON schema_version 沿用 MLA-v1.3，不重算历史或汇总 Level 3。
 - 最多 4 件：中文 `课堂分析.md`（按需改为 .docx，二选一）、`课堂数据.json`，有作业加纯英文 `_Homework.pdf` 与 `_Homework_Solutions.pdf`。Drive 原格式归档，严禁创建或转换为 Google Docs。受阻见模板 §1，禁虚报。
-- 不做：教师评价、教学改进建议、下节课教学计划、`next_lesson_actions`、中央题库建设/预分类、完整逐字稿、冗长过程说明与中间日志。
+- 不做：教师评价、教学改进建议、下节课教学计划、`next_lesson_actions`、改写共享题库、完整逐字稿、冗长过程说明与中间日志。
 
 ---
 
 ## 二、内嵌规范
 
-通读并核对 MLA-v1.3.1、依序七个 MODULE 及各自同版 EOF 文件名，末行须为 <!-- MLA-v1.3.1 EOF -->。缺段停用，否则不重读。
+通读并核对 MLA-v1.3.2、依序七个 MODULE 及各自同版 EOF 文件名，末行须为 <!-- MLA-v1.3.2 EOF -->。缺段停用，否则不重读。
 
 ---
 
@@ -44,12 +44,13 @@ metadata:
 6. **单课观察 ≠ 长期能力**：`C1–C8` 仅反映本课已测范围与难度表现，受 `D_verified` 硬封顶。
 7. **反过度严苛**：错漏按严重度分层，`Optional` 书写细节零扣分、不入风险榜。
 8. **先独立求解再判对错或出题**。不照抄板书结论。可执行代码时须辅助核对可计算部分，无工具用代回或第二解法复核。抽样不能代替证明。未验过的题禁入作业及其 JSON 清单。
+9. **作业按学生查重**：先查该生 homework/ 与 json/，已用库题按原题号排除。每次 120–180 分钟（Cayley Q20 约 20–30 题），约 2/3 Gemini 搜索或原创、1/3 来自 My Drive/Math 同方向题库，课太基础可不用。标记写入课堂 JSON 与教师卷，见模板 §4。
 
 ---
 
 <!-- MODULE 1/7: math_classroom_ingest.md -->
 
-# `math-classroom` 多模态解析规范（`MLA-v1.3.1`）
+# `math-classroom` 多模态解析规范（`MLA-v1.3.2`）
 
 ## 1. 输入格式
 
@@ -75,13 +76,13 @@ metadata:
 
 缺 `timemap` 用 ASS/`● Recording` 并在第五节注明；无 ASS/仅 `lesson.webm` 综合元数据与声画；缺分段标 `部分录课（Part X/N）`，截断未完问记 `NOT-OBSERVED`, `P/U: N/A` 并降 `assessment_confidence`；`speakers.json` 含 `participant-leave/reconnect`/`teacher-muted`/`warnings` 时注非有效交互；模糊/失真标 `[画面模糊]`/`[音频不清]`，禁补编；非 `math-classroom` 录课降级通用分析并说明；纯寒暄/考务不编 `Q#`，速览单行注时。
 
-<!-- MLA-v1.3.1 EOF math_classroom_ingest.md -->
+<!-- MLA-v1.3.2 EOF math_classroom_ingest.md -->
 
 ---
 
 <!-- MODULE 2/7: difficulty_rubric.md -->
 
-# 题目客观难度与分问拆分标准（`MLA-v1.3.1`）
+# 题目客观难度与分问拆分标准（`MLA-v1.3.2`）
 
 ## 1. 定级与分问独立化
 
@@ -137,13 +138,13 @@ metadata:
 |8.5|几何|复杂多圆相切/射影调和点列证共线共点（反演/帕斯卡，CMO Q4 / USAMO P4）|
 |9.5|奥赛|非平凡极值构造+双计数/概率法完整证明（CMO Q5 / IMO P2/5）|
 
-<!-- MLA-v1.3.1 EOF difficulty_rubric.md -->
+<!-- MLA-v1.3.2 EOF difficulty_rubric.md -->
 
 ---
 
 <!-- MODULE 3/7: hint_levels.md -->
 
-# 提示分级与独立度标准（`MLA-v1.3.1`）
+# 提示分级与独立度标准（`MLA-v1.3.2`）
 
 ## 1. 提示等级（`H0–H5`，逐小问独立记，禁大题覆盖）
 
@@ -163,13 +164,13 @@ metadata:
 - **未测梯级**：评估问由 `H0` 直跳 `H5`（未测 `H1–H3`），必注 **`未测 H1–H3 响应`**（`hint_ladder_unprobed: true`），禁武断称必赖 `H5`。提示前等待有 `timemap` 时客观记录，离线/不明标不确定，**不评教师时机**。
 - **独立度**：`完全独立`(H0 主线完，含截停前核心完)｜`基本独立`(最高 H1)｜`轻度辅助`(H2 1–2 次)｜`中度脚手架`(H3 后自主)｜`高度依赖`(H4 或 H2/3 `>=4` 次)｜`教师主导`(H5 注类型)。
 
-<!-- MLA-v1.3.1 EOF hint_levels.md -->
+<!-- MLA-v1.3.2 EOF hint_levels.md -->
 
 ---
 
 <!-- MODULE 4/7: competency_rubric.md -->
 
-# 表现（`P`）、理解（`U`）、掌握（`M`）与八维能力（`C1–C8`）标准（`MLA-v1.3.1`）
+# 表现（`P`）、理解（`U`）、掌握（`M`）与八维能力（`C1–C8`）标准（`MLA-v1.3.2`）
 
 ## 1. 表现分（`P0–P10` 整数或 `N/A`）
 
@@ -223,13 +224,13 @@ metadata:
 
 巩固区（`comfort_zone`）：`H0–H1` 达 `P>=8,U>=U3` 最高区间｜拉伸区（`stretch_zone`）：`H1–H2`（偶 `H3`）达 `P=5–8`｜暂缓区（`defer_zone_min`）：普遍 `H4–H5`、`P<=3` 或前置未建起点。
 
-<!-- MLA-v1.3.1 EOF competency_rubric.md -->
+<!-- MLA-v1.3.2 EOF competency_rubric.md -->
 
 ---
 
 <!-- MODULE 5/7: evidence_standards.md -->
 
-# 证据分级与置信度标准（`MLA-v1.3.1`）
+# 证据分级与置信度标准（`MLA-v1.3.2`）
 
 全局原则见 `SKILL.md` 第四节，音画特性见 `math_classroom_ingest.md`。
 
@@ -238,13 +239,13 @@ metadata:
 - **整课双轨元数据**：拆分**数据完整度（`data_integrity`）**（分段、`timemap`/`speakers`/ASS、音画清晰、书写可见；锁屏纸面常为 `M`）与**评估置信度（`assessment_confidence`）**（有效评估数、模块覆盖、直入 `H4/H5` 比例、各维置信分布；仅测单模块或多数 `M/N/A` 客观标 `M`）。
 - **交叉核验**：孤立笔误自纠或 `H1` 秒改标 `Slip`（偶发失误），同类错 `>=2` 次或暴露错概念才判系统缺陷；副语言（慢/停顿/升调）须与数学内容印证；主动提问等事实全文零矛盾，数据不足明注不虚构。
 
-<!-- MLA-v1.3.1 EOF evidence_standards.md -->
+<!-- MLA-v1.3.2 EOF evidence_standards.md -->
 
 ---
 
 <!-- MODULE 6/7: analysis_methodology.md -->
 
-# 逐题诊断与错误分类标准（`MLA-v1.3.1`）
+# 逐题诊断与错误分类标准（`MLA-v1.3.2`）
 
 ## 1. 独立核验与耗时原则
 - **独立求解**：逐小问核验答案、定义域、边界、充要性与最优思路，客观指出课堂漏察瑕疵；做反工具中心核验，区分未学符号/公式（`NOT-TAUGHT`）与缺初等构造思路（`REASONING-GAP`）。
@@ -263,13 +264,13 @@ metadata:
   - `Minor`：非关键瑕疵、题干已明示/隐含条件未重申（`distinct` 未写 $d\neq 0$）或短答偏乱 → 短答扣 `0–1`，禁排在 `Critical/Major` 前。
   - `Optional`：实数域或题干前提显然成立（$1+x^2\neq 0$、正数未写 $a\neq 0$）→ **零扣分、不入风险榜、不写 JSON**。
 
-<!-- MLA-v1.3.1 EOF analysis_methodology.md -->
+<!-- MLA-v1.3.2 EOF analysis_methodology.md -->
 
 ---
 
 <!-- MODULE 7/7: report_template.md -->
 
-# 报告模板、JSON Schema、自适应作业与交付（`MLA-v1.3.1`）
+# 报告模板、JSON Schema、自适应作业与交付（`MLA-v1.3.2`）
 
 ## 1. 统一交付与 Google Drive 归档
 
@@ -360,7 +361,7 @@ metadata:
   },
   "error_summary":[{"code":"E-LOGIC","severity":"Critical","slip":false,"item_ids":["Q2a"]}],
   "latent_flaw_summary":[{"code":"LF-CASE","severity":"Major","item_ids":["Q2a"]}],
-  "adaptive_homework":[{"homework_id":"HW1","source_item_ids":["Q2a"],"target_kps":["ALG/含参方程"],"target_step":"首项退化分类","difficulty":4.5,"purpose":"mastery_verification","source_type":"original","source_reference":null,"source_url":null,"verification_status":"verified"}]
+  "adaptive_homework":[{"homework_id":"HW1","source_item_ids":["Q2a"],"target_kps":["ALG/含参方程"],"target_step":"首项退化分类","difficulty":4.5,"purpose":"mastery_verification","source_type":"original","source_reference":null,"source_url":null,"bank_question_id":null,"estimated_minutes":8,"verification_status":"verified"}]
 }
 ```
 
@@ -368,10 +369,23 @@ metadata:
 
 ## 4. 自适应作业生成规范
 
-直接出题交付，**不建中央题库、不改动本课已观测评分**（作业属未观测数据，不影响 `D/P/H/U/M/C`、均值或 `D_verified`）。
-- **选题与题量**：针对 `U0/U1/U2` 与显著错漏的具体卡点步骤合并出题（非泛配考点名）：`U0`（已学不懂）1–3 降难递进题；`U1` 1–2 同构/略降难变式；`U2` 1–2 同等/略降难卡点题；`U3` 迁移 0–1 题；`U4(H)` 不重复；已讲 `NOT-TAUGHT` 可基础巩固，未讲前置不作必做；`TEACHER-STOP`/`NOT-OBSERVED`/`Slip`/`Optional` 不额外加题。按难度定题量不凑题（1h 常规 3–5、高难 2–4、掌握好 0–2），用户指定优先。
-- **出题与独立验算**：以匹配度与数学正确性为准，优先原创与改编（不伪造出处）；中高难（尤其 `D6+`）可按需核查 CEMC/MAA/CMS 真题（查询仅发抽象结构/考点/目标 `D`，**禁含学生姓名或隐私**；真题须核实题干/年份/题号/URL 标 `official`/`external`，改编标 `adapted` 注来源，原创标 `original`）。每题独立求解验算唯一性/多解/边界/图形/证明，不可靠即换删，并按 `D` 量尺重评难度。
-- **双 PDF**：学生版 `_Homework.pdf` 为**英文、一题一页**、含必要图形条件，**禁含答案、提示、知识点或难度标签**；教师解答版 `_Homework_Solutions.pdf` 同题号提供完整解答、最终答案、`D`、来源及对应单元/目标。
+作业不计入本课评分、均值或 `D_verified`。用户指定题量、时长、复做或免作业优先。以下按每名学生、每次作业独立执行。
+
+### 4.1 按本课内容和学生速度组卷
+- 每题绑定真实 `source_item_ids`、已讲方法与关键步骤。优先 U0 降难分步、U1 同构巩固、U2 针对卡点、U3 迁移。U4(H) 不重复。已讲的新知识可基础巩固，未讲前置不作必做。截停、未观察、Slip 或 Optional 本身不构成加题理由。
+- 每次目标 **120–180 分钟**，以 150 分钟起配，与课长无固定比例。参考该生同类题独立速度，逐题估读题、思考、完整书写和检查时间，排除教师讲解。无实测时注明估算。**Cayley Q20 左右通常 20–30 道**，例如每题约 6 分钟，25 题约 150 分钟。简单题增加，长证明减少。短则补不同条件、问法或解法选择的迁移题，超时则删减，换题后重算。不靠重复、拆小问或未教内容凑量。无合适任务或无法达标时说明原因。
+
+### 4.2 先查该生历史，再选两路题
+1. 在 §1 同一学生目录完整翻页列出 `homework/` 历次学生卷与解答卷，按课次配对，结合 `json/` 历次 `adaptive_homework` 收集已布置题（无须等批改）。旧卷无标记或缺配套文件时读实际题面、图形及出处，必要时 OCR。已确认首次使用可从空集开始。权限、分页或识别受限要指出未查范围，不得声称全量去重。
+2. 两路都与历史、本课已做题和本卷互查。相同题库 ID 必排除，再比赛事年份题号、规范化题干、关键条件和所求。避免跨来源重复、翻译、只换数或换名的旧题。允许同方法但需重新判断的变式。疑似重复优先换题。
+3. 按最终独立题数 N 分配，约 **1/3 题库**（N/3 四舍五入），其余约 **2/3 由 Gemini 搜索或原创**，如 24 题取 8+16。按实际来源只计一次。题库题同样须匹配本课讲过的方向、关键步骤、前置知识和学生难度，不能只按大类或分数选。课太基础可全用搜索或原创。合适新题不足或库不可读时由 Gemini 补足，说明实际比例与原因，禁编造库题。
+4. 只读 Google Drive `My Drive/Math/MathQA_Final_14642.sqlite` 的 `questions`，不能查 SQLite 则读同目录 `MathQA_Final_14642.csv`，两者是同一库。用 `domain/main_topic/aux_topics/difficulty`（大类/主Topic/辅助Topics/难度）初筛，逐题核 `question_text/source/diagram_url`（题面原文/出处/图档链接），保留 `question_id`（CSV 原题号，如 QB00004，非原序号）。缺必要图或条件即换。库内难度只供初筛。
+
+### 4.3 验算、标记和交付
+- 搜索只发抽象条件与考点，不发学生信息。真题核题干、年份、题号、URL，按 §3 标真实出处。每题独立求解，检查唯一性、多解、边界、图形与证明，按本规范重评 D。未核实即换。
+- 只标记最终布置题。每条 `adaptive_homework` 增记 `bank_question_id`（题库原题号字符串，其他为 null）与 `estimated_minutes`（正数）。库题用 `source_type="external"`，`source_reference` 记库名、原题号与出处，`source_url` 用核实的原题链接或实际 Drive 题库文件链接。历史缺字段仍兼容。题库改编也保留原 ID，标 adapted，不重复计数。
+- 学生版 `_Homework.pdf` **英文、一题一页**，含必要图形条件，无答案、提示、知识点、难度或来源标记。教师版 `_Homework_Solutions.pdf` 同题号给完整解答、答案、D、来源、目标，库题加 `[BANK:原题号]`。下次从该生 JSON 与教师卷读取标记，任一命中即排除。归档前复查新增历史，归档后回读两处标记。只用现有文件，不改共享库，不影响其他学生。
+- 在报告「作业关联」列总题数、题库/搜索/原创各题数、预计总分钟、查重范围及例外。核各项合计、题号和标记一致，再过 §5。
 
 ## 5. 输出前核心自检（4 项质检门）
 
@@ -382,6 +396,6 @@ metadata:
 
 交付摘要末尾四行依序写 PASS/FAIL 和实数：数学（已验/可判、待核数、作业已验/应验），评分（有效问数、违规数），数据（JSON 解析、时间或数值冲突数），文件（回查通过/应交、缺项）。未执行记 FAIL，零作业注明不适用。四项全过才算完成。
 
-<!-- MLA-v1.3.1 EOF report_template.md -->
+<!-- MLA-v1.3.2 EOF report_template.md -->
 
-<!-- MLA-v1.3.1 EOF -->
+<!-- MLA-v1.3.2 EOF -->

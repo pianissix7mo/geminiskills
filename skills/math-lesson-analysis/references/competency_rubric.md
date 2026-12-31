@@ -1,4 +1,4 @@
-# 表现（`P`）、理解（`U`）、掌握（`M`）与八维能力（`C1–C8`）标准（`MLA-v1.3.1`）
+# 表现（`P`）、理解（`U`）、掌握（`M`）与八维能力（`C1–C8`）标准（`MLA-v1.3.2`）
 
 ## 1. 表现分（`P0–P10` 整数或 `N/A`）
 
@@ -52,4 +52,4 @@
 
 巩固区（`comfort_zone`）：`H0–H1` 达 `P>=8,U>=U3` 最高区间｜拉伸区（`stretch_zone`）：`H1–H2`（偶 `H3`）达 `P=5–8`｜暂缓区（`defer_zone_min`）：普遍 `H4–H5`、`P<=3` 或前置未建起点。
 
-<!-- MLA-v1.3.1 EOF competency_rubric.md -->
+<!-- MLA-v1.3.2 EOF competency_rubric.md -->

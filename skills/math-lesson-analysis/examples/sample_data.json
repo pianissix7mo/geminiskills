@@ -288,6 +288,8 @@
   "adaptive_homework": [
     {
       "homework_id": "HW1",
+      "bank_question_id": null,
+      "estimated_minutes": 8,
       "source_item_ids": ["Q1"],
       "target_kps": ["ALG/定义域与增根"],
       "target_step": "对数合并后主动检验真数定义域与增根",
@@ -300,6 +302,8 @@
     },
     {
       "homework_id": "HW2",
+      "bank_question_id": null,
+      "estimated_minutes": 10,
       "source_item_ids": ["Q3"],
       "target_kps": ["FUNC/函数恒等式代换"],
       "target_step": "特值求参后回代原恒等式验证充分性",
@@ -312,6 +316,8 @@
     },
     {
       "homework_id": "HW3",
+      "bank_question_id": null,
+      "estimated_minutes": 12,
       "source_item_ids": ["Q4a"],
       "target_kps": ["NT/完全平方数夹逼", "PROOF/对称性WLOG"],
       "target_step": "WLOG 设序与相邻平方数夹逼证明",

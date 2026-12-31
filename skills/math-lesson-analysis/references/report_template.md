@@ -1,4 +1,4 @@
-# 报告模板、JSON Schema、自适应作业与交付（`MLA-v1.3.1`）
+# 报告模板、JSON Schema、自适应作业与交付（`MLA-v1.3.2`）
 
 ## 1. 统一交付与 Google Drive 归档
 
@@ -89,7 +89,7 @@
   },
   "error_summary":[{"code":"E-LOGIC","severity":"Critical","slip":false,"item_ids":["Q2a"]}],
   "latent_flaw_summary":[{"code":"LF-CASE","severity":"Major","item_ids":["Q2a"]}],
-  "adaptive_homework":[{"homework_id":"HW1","source_item_ids":["Q2a"],"target_kps":["ALG/含参方程"],"target_step":"首项退化分类","difficulty":4.5,"purpose":"mastery_verification","source_type":"original","source_reference":null,"source_url":null,"verification_status":"verified"}]
+  "adaptive_homework":[{"homework_id":"HW1","source_item_ids":["Q2a"],"target_kps":["ALG/含参方程"],"target_step":"首项退化分类","difficulty":4.5,"purpose":"mastery_verification","source_type":"original","source_reference":null,"source_url":null,"bank_question_id":null,"estimated_minutes":8,"verification_status":"verified"}]
 }
 ```
 
@@ -97,10 +97,23 @@
 
 ## 4. 自适应作业生成规范
 
-直接出题交付，**不建中央题库、不改动本课已观测评分**（作业属未观测数据，不影响 `D/P/H/U/M/C`、均值或 `D_verified`）。
-- **选题与题量**：针对 `U0/U1/U2` 与显著错漏的具体卡点步骤合并出题（非泛配考点名）：`U0`（已学不懂）1–3 降难递进题；`U1` 1–2 同构/略降难变式；`U2` 1–2 同等/略降难卡点题；`U3` 迁移 0–1 题；`U4(H)` 不重复；已讲 `NOT-TAUGHT` 可基础巩固，未讲前置不作必做；`TEACHER-STOP`/`NOT-OBSERVED`/`Slip`/`Optional` 不额外加题。按难度定题量不凑题（1h 常规 3–5、高难 2–4、掌握好 0–2），用户指定优先。
-- **出题与独立验算**：以匹配度与数学正确性为准，优先原创与改编（不伪造出处）；中高难（尤其 `D6+`）可按需核查 CEMC/MAA/CMS 真题（查询仅发抽象结构/考点/目标 `D`，**禁含学生姓名或隐私**；真题须核实题干/年份/题号/URL 标 `official`/`external`，改编标 `adapted` 注来源，原创标 `original`）。每题独立求解验算唯一性/多解/边界/图形/证明，不可靠即换删，并按 `D` 量尺重评难度。
-- **双 PDF**：学生版 `_Homework.pdf` 为**英文、一题一页**、含必要图形条件，**禁含答案、提示、知识点或难度标签**；教师解答版 `_Homework_Solutions.pdf` 同题号提供完整解答、最终答案、`D`、来源及对应单元/目标。
+作业不计入本课评分、均值或 `D_verified`。用户指定题量、时长、复做或免作业优先。以下按每名学生、每次作业独立执行。
+
+### 4.1 按本课内容和学生速度组卷
+- 每题绑定真实 `source_item_ids`、已讲方法与关键步骤。优先 U0 降难分步、U1 同构巩固、U2 针对卡点、U3 迁移。U4(H) 不重复。已讲的新知识可基础巩固，未讲前置不作必做。截停、未观察、Slip 或 Optional 本身不构成加题理由。
+- 每次目标 **120–180 分钟**，以 150 分钟起配，与课长无固定比例。参考该生同类题独立速度，逐题估读题、思考、完整书写和检查时间，排除教师讲解。无实测时注明估算。**Cayley Q20 左右通常 20–30 道**，例如每题约 6 分钟，25 题约 150 分钟。简单题增加，长证明减少。短则补不同条件、问法或解法选择的迁移题，超时则删减，换题后重算。不靠重复、拆小问或未教内容凑量。无合适任务或无法达标时说明原因。
+
+### 4.2 先查该生历史，再选两路题
+1. 在 §1 同一学生目录完整翻页列出 `homework/` 历次学生卷与解答卷，按课次配对，结合 `json/` 历次 `adaptive_homework` 收集已布置题（无须等批改）。旧卷无标记或缺配套文件时读实际题面、图形及出处，必要时 OCR。已确认首次使用可从空集开始。权限、分页或识别受限要指出未查范围，不得声称全量去重。
+2. 两路都与历史、本课已做题和本卷互查。相同题库 ID 必排除，再比赛事年份题号、规范化题干、关键条件和所求。避免跨来源重复、翻译、只换数或换名的旧题。允许同方法但需重新判断的变式。疑似重复优先换题。
+3. 按最终独立题数 N 分配，约 **1/3 题库**（N/3 四舍五入），其余约 **2/3 由 Gemini 搜索或原创**，如 24 题取 8+16。按实际来源只计一次。题库题同样须匹配本课讲过的方向、关键步骤、前置知识和学生难度，不能只按大类或分数选。课太基础可全用搜索或原创。合适新题不足或库不可读时由 Gemini 补足，说明实际比例与原因，禁编造库题。
+4. 只读 Google Drive `My Drive/Math/MathQA_Final_14642.sqlite` 的 `questions`，不能查 SQLite 则读同目录 `MathQA_Final_14642.csv`，两者是同一库。用 `domain/main_topic/aux_topics/difficulty`（大类/主Topic/辅助Topics/难度）初筛，逐题核 `question_text/source/diagram_url`（题面原文/出处/图档链接），保留 `question_id`（CSV 原题号，如 QB00004，非原序号）。缺必要图或条件即换。库内难度只供初筛。
+
+### 4.3 验算、标记和交付
+- 搜索只发抽象条件与考点，不发学生信息。真题核题干、年份、题号、URL，按 §3 标真实出处。每题独立求解，检查唯一性、多解、边界、图形与证明，按本规范重评 D。未核实即换。
+- 只标记最终布置题。每条 `adaptive_homework` 增记 `bank_question_id`（题库原题号字符串，其他为 null）与 `estimated_minutes`（正数）。库题用 `source_type="external"`，`source_reference` 记库名、原题号与出处，`source_url` 用核实的原题链接或实际 Drive 题库文件链接。历史缺字段仍兼容。题库改编也保留原 ID，标 adapted，不重复计数。
+- 学生版 `_Homework.pdf` **英文、一题一页**，含必要图形条件，无答案、提示、知识点、难度或来源标记。教师版 `_Homework_Solutions.pdf` 同题号给完整解答、答案、D、来源、目标，库题加 `[BANK:原题号]`。下次从该生 JSON 与教师卷读取标记，任一命中即排除。归档前复查新增历史，归档后回读两处标记。只用现有文件，不改共享库，不影响其他学生。
+- 在报告「作业关联」列总题数、题库/搜索/原创各题数、预计总分钟、查重范围及例外。核各项合计、题号和标记一致，再过 §5。
 
 ## 5. 输出前核心自检（4 项质检门）
 
@@ -111,4 +124,4 @@
 
 交付摘要末尾四行依序写 PASS/FAIL 和实数：数学（已验/可判、待核数、作业已验/应验），评分（有效问数、违规数），数据（JSON 解析、时间或数值冲突数），文件（回查通过/应交、缺项）。未执行记 FAIL，零作业注明不适用。四项全过才算完成。
 
-<!-- MLA-v1.3.1 EOF report_template.md -->
+<!-- MLA-v1.3.2 EOF report_template.md -->

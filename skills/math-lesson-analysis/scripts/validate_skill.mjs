@@ -2,7 +2,7 @@
 /**
  * Automated validation suite for skills/math-lesson-analysis (MLA-v1.3 Lean).
  * Checks:
- *  1. BUNDLE.md, Gemini export SKILL.md & ZIP synchronization + 18,000-22,000 char budget
+ *  1. BUNDLE.md, Gemini export SKILL.md & ZIP synchronization + 18,000-24,000 char budget
  *  2. SKILL.md frontmatter, RUBRIC_VERSION consistency & exclusion of removed features
  *  3. GitHub Raw URL manifest integrity
  *  4. Core MLA-v1.3 taxonomy, competition table, 18 difficulty anchors & Adaptive Homework coverage
@@ -181,7 +181,15 @@ function validateJsonPayload(data, label) {
   assert.ok(Array.isArray(data.adaptive_homework), `${label}: adaptive_homework must be array`);
 
   const hwIds = new Set();
+  const bankIds = new Set();
   for (const hw of data.adaptive_homework) {
+    if ('estimated_minutes' in hw) assert.ok(Number.isFinite(hw.estimated_minutes) && hw.estimated_minutes > 0);
+    const id = hw.bank_question_id;
+    if (id != null) {
+      assert.ok(typeof id === 'string' && /^QB[0-9]+$/.test(id) && !bankIds.has(id), label + ': invalid or duplicate bank ID');
+      assert.ok(['external', 'adapted'].includes(hw.source_type) && hw.source_reference?.includes(id));
+      bankIds.add(id);
+    }
     for (const k of REQUIRED_HW_KEYS) assert.ok(k in hw, `${label}: homework ${hw.homework_id} missing ${k}`);
     assert.ok(!hwIds.has(hw.homework_id), `${label}: duplicate homework_id ${hw.homework_id}`);
     hwIds.add(hw.homework_id);
@@ -200,7 +208,7 @@ function validateJsonPayload(data, label) {
   }
 }
 
-runCheck('1. BUNDLE.md, Gemini export SKILL.md & ZIP exist, stay in sync, and meet 18k–22k char target', () => {
+runCheck('1. BUNDLE.md, Gemini export SKILL.md & ZIP exist, stay in sync, and meet 18k–24k char target', () => {
   const bundlePath = path.join(skillDir, 'BUNDLE.md');
   const exportSkillPath = path.join(repoRoot, 'exports', 'math-lesson-analysis', 'SKILL.md');
   const exportZipPath = path.join(repoRoot, 'exports', 'math-lesson-analysis-gemini.zip');
@@ -218,12 +226,12 @@ runCheck('1. BUNDLE.md, Gemini export SKILL.md & ZIP exist, stay in sync, and me
   assert.ok(existingZip.equals(compiled.zipBuffer), 'exports/math-lesson-analysis-gemini.zip is out of sync; run build_bundle.mjs');
 
   assert.ok(
-    existingExport.length >= 18000 && existingExport.length <= 22000,
-    `Export SKILL.md length ${existingExport.length} chars outside 18,000–22,000 target`
+    existingExport.length >= 18000 && existingExport.length <= 24000,
+    `Export SKILL.md length ${existingExport.length} chars outside 18,000–24,000 target`
   );
   assert.ok(
-    existingBundle.length >= 18000 && existingBundle.length <= 22000,
-    `BUNDLE.md length ${existingBundle.length} chars outside 18,000–22,000 target`
+    existingBundle.length >= 18000 && existingBundle.length <= 24000,
+    `BUNDLE.md length ${existingBundle.length} chars outside 18,000–24,000 target`
   );
   return `Export=${existingExport.length} chars (${Buffer.byteLength(existingExport, 'utf8')} B), BUNDLE=${existingBundle.length} chars, ZIP=${existingZip.length} B, sha256:${compiled.digest}`;
 });
@@ -318,7 +326,7 @@ runCheck('4. Canonical MLA-v1.3 scoring, 18 difficulty anchors & Adaptive Homewo
     'Critical', 'Major', 'Minor', 'Optional',
     'TEACHER-STOP', 'TIME-LIMIT', 'HOMEWORK', 'NOT-OBSERVED',
     'D_verified', '课堂数据.json', 'Google Doc', 'N/A', '偶发失误', '未测 H1–H3',
-    'adaptive_homework', '_Homework.pdf', '_Homework_Solutions.pdf', 'homework/', '一题一页',
+    'bank_question_id', 'estimated_minutes', 'MathQA_Final_14642.sqlite', 'MathQA_Final_14642.csv', '120–180', 'Cayley Q20', '20–30', 'adaptive_homework', '_Homework.pdf', '_Homework_Solutions.pdf', 'homework/', '一题一页',
   ];
   for (const tok of requiredTokens) {
     assert.ok(exportSkill.includes(tok), `Missing canonical token in export SKILL.md: ${tok}`);
