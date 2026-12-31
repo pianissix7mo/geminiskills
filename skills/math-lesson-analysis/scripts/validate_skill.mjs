@@ -265,7 +265,7 @@ runCheck('2. SKILL.md YAML frontmatter, MLA-v1.3 consistency & removed-feature h
 
   const exportSkill = fs.readFileSync(path.join(repoRoot, 'exports', 'math-lesson-analysis', 'SKILL.md'), 'utf8');
   assert.ok(exportSkill.startsWith(fmMatch[0]), 'Export SKILL.md frontmatter version mismatch');
-  for (const forbidden of ['教师教学反馈', '可替换做法', '教师教学质量客观评估', '下节课针对性训练建议', 'AI 题库']) {
+  for (const forbidden of ['教师教学反馈', '可替换做法', '教师教学质量客观评估', '下节课针对性训练建议', 'AI 题库', '_Homework_Solutions.pdf', '替代两卷']) {
     assert.ok(!exportSkill.includes(forbidden), `Forbidden legacy phrase leaked into export SKILL.md: ${forbidden}`);
   }
   return `${filesToCheck.length + 2} files verified on ${RUBRIC_VERSION}; zero legacy teacher-eval/plan phrases`;
@@ -326,7 +326,7 @@ runCheck('4. Canonical MLA-v1.3 scoring, 18 difficulty anchors & Adaptive Homewo
     'Critical', 'Major', 'Minor', 'Optional',
     'TEACHER-STOP', 'TIME-LIMIT', 'HOMEWORK', 'NOT-OBSERVED',
     'D_verified', '课堂数据.json', 'Google Doc', 'N/A', '偶发失误', '未测 H1–H3',
-    'bank_question_id', 'estimated_minutes', 'MathQA_Final_14642.sqlite', 'MathQA_Final_14642.csv', '120–180', 'Cayley Q20', '20–30', 'adaptive_homework', '_Homework.pdf', '_Homework_Solutions.pdf', 'homework/', '一题一页',
+    'bank_question_id', 'estimated_minutes', 'MathQA_Final_14642.sqlite', 'MathQA_Final_14642.csv', '120–180', 'Cayley Q20', '20–30', 'adaptive_homework', '_Homework.pdf', '不生成教师解答', 'homework/', '一题一页',
   ];
   for (const tok of requiredTokens) {
     assert.ok(exportSkill.includes(tok), `Missing canonical token in export SKILL.md: ${tok}`);
