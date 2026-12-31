@@ -3,16 +3,16 @@ name: math-lesson-analysis
 description: 单节数学录课诊断与作业生成（single-lesson math recording analysis）。分析 math-classroom 高中、大学基础或 AMC/AIME/Fermat/CSMC/Euclid/COMC/CMO 课堂，输出中文报告、追踪 JSON、经独立验算的英文作业与教师解答 PDF。不用于跨课汇总、单题答疑或教师考评。
 compatibility: 本地规范或 GitHub Raw，课堂材料，选用 Python，PDF 编译与 Drive 读写。
 metadata:
-  version: MLA-v1.3.1
+  version: MLA-v1.3.2
 ---
 
-# 单节数学课堂分析（MLA-v1.3.1）
+# 单节数学课堂分析（MLA-v1.3.2）
 
 ## 一、定位与边界
 
 只做单课 Level 1 分问记录、Level 2 能力观察与自适应作业。评分及 JSON schema_version 沿用 MLA-v1.3，不重算历史或汇总 Level 3。
 - 最多 4 件：中文 `课堂分析.md`（按需改为 .docx，二选一）、`课堂数据.json`，有作业加纯英文 `_Homework.pdf` 与 `_Homework_Solutions.pdf`。Drive 原格式归档，严禁创建或转换为 Google Docs。受阻见模板 §1，禁虚报。
-- 不做：教师评价、教学改进建议、下节课教学计划、`next_lesson_actions`、中央题库建设/预分类、完整逐字稿、冗长过程说明与中间日志。
+- 不做：教师评价、教学改进建议、下节课教学计划、`next_lesson_actions`、改写共享题库、完整逐字稿、冗长过程说明与中间日志。
 
 ---
 
@@ -21,8 +21,8 @@ metadata:
 相对路径从本 Skill 目录算起。按序尝试，每次通读并校验，首次通过即停，不重读、不混用版本：
 1. 本地 `./BUNDLE.md` → 本地 `./references/` 下第三节所列七件。
 2. 本地均失败才用固定快照，同样先包后七件。逐件时将下址的 BUNDLE.md 换成 `references/<文件名>`。
-   https://raw.githubusercontent.com/pianissix7mo/geminiskills/1689dda49bfbf6defdd57274e5cb6cb75c95bc94/skills/math-lesson-analysis/BUNDLE.md
-3. 包首行含 MLA-v1.3.1，依次含七个完整 MODULE，末行须为 `<!-- MLA-v1.3.1 EOF -->`。分件首行含同版号，末行为 `<!-- MLA-v1.3.1 EOF 文件名 -->`。缺段、节选、版本不符均失败。全部途径失败则停止并列失败路径或 URL，禁自造评分与格式。
+   https://raw.githubusercontent.com/pianissix7mo/geminiskills/ec525cd2a372f7e4fba3f3e82d84a63a87353ab6/skills/math-lesson-analysis/BUNDLE.md
+3. 包首行含 MLA-v1.3.2，依次含七个完整 MODULE，末行须为 `<!-- MLA-v1.3.2 EOF -->`。分件首行含同版号，末行为 `<!-- MLA-v1.3.2 EOF 文件名 -->`。缺段、节选、版本不符均失败。全部途径失败则停止并列失败路径或 URL，禁自造评分与格式。
 
 ---
 
@@ -48,3 +48,4 @@ metadata:
 6. **单课观察 ≠ 长期能力**：`C1–C8` 仅反映本课已测范围与难度表现，受 `D_verified` 硬封顶。
 7. **反过度严苛**：错漏按严重度分层，`Optional` 书写细节零扣分、不入风险榜。
 8. **先独立求解再判对错或出题**。不照抄板书结论。可执行代码时须辅助核对可计算部分，无工具用代回或第二解法复核。抽样不能代替证明。未验过的题禁入作业及其 JSON 清单。
+9. **作业按学生查重**：先查该生 homework/ 与 json/，已用库题按原题号排除。每次 120–180 分钟（Cayley Q20 约 20–30 题），约 2/3 Gemini 搜索或原创、1/3 来自 My Drive/Math 同方向题库，课太基础可不用。标记写入课堂 JSON 与教师卷，见模板 §4。
