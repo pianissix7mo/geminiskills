@@ -1,4 +1,4 @@
-# 报告模板、JSON Schema、自适应作业与交付（`MLA-v1.3.4`）
+# 报告模板、JSON Schema、自适应作业与交付（`MLA-v1.3.5`）
 
 ## 1. 统一交付与 Google Drive 归档
 
@@ -8,8 +8,8 @@
 - `<前缀>_Homework.pdf`（仅有作业时）→ `My Drive/Math Student Analysis/<学生姓名>/homework/`
 
 按所选报告格式调整模板文件名。无作业记 `adaptive_homework: []`，不建空卷。不静默覆盖，不另建日期/Analysis 子目录，缺目录按上表补建。
-- **只走普通文件上传**：先生成真实 UTF-8 Markdown 和 JSON 文件（如明确选 DOCX 或需要 PDF，生成对应原文件）。用 Drive「上传文件」按原文件名上传原始字节，不启用转换。禁止使用 Drive 或 Docs 的「创建文档 / Create document」、复制/导出为 Google Docs，禁止用 Google 文档作临时中转；给文档取名 `.md` 不等于生成 Markdown。
-- **验收看文件类型，不只看名字**：按返回的文件 ID 回查目录、原文件名、类型、大小与内容；须能下载相同原文件，拒收 Google 原生文档或快捷方式（含 `application/vnd.google-apps.*`、`.gdoc`）。只有创建文档功能、不能上传或无法回查时，不尝试用 GDoc 替代；交付可下载原文件（不可生成附件时提供可复制内容），明确列为“未归档/未核验”。不自动删除或覆盖历史文件。
+- **只走普通文件上传**：先生成真实 UTF-8 Markdown 和 JSON（按需生成真正 DOCX、PDF）。用 Drive「上传文件」按原文件名传原始字节，不启用转换。Markdown 从首次上传起，每次都保留 `.md` 文件名并强制 MIME `text/plain`（元数据和媒体类型若分别可设，均指定该值），禁止 `text/markdown`，否则 Drive 可能自动转换为 Google Docs。禁止 Drive/Docs「创建文档 / Create document」、导入转换、Docs 导出或中转。
+- **验收看文件类型，不只看名字**：按返回的文件 ID 回查目录、原文件名、类型、大小与内容；须能下载相同原文件，Markdown 的 MIME 须为 `text/plain`；拒收 Google 原生文档或快捷方式（含 `application/vnd.google-apps.*`、`.gdoc`）。无法强制普通文件及指定 MIME 时不试传；若已意外生成 GDoc，不再重试另建。上传或回查失败时交付可下载原文件（无附件则给可复制内容），明确列为“未归档/未核验”。不自动删除或覆盖历史文件。
 有作业但缺编译工具时仅提供学生卷的自含 LaTeX 源码，标未编译。Drive 受阻则给本地文件或可复制内容，列未归档项。均须先通过 §5 前三项。
 
 ## 2. 精简 Markdown 报告模板（`课堂分析.md`）
@@ -126,4 +126,4 @@
 
 交付摘要末尾四行依序写 PASS/FAIL 和实数：数学（已验/可判、待核数、作业已验/应验），评分（有效问数、违规数），数据（JSON 解析、时间或数值冲突数），文件（回查通过/应交、缺项）。未执行记 FAIL，零作业注明不适用。四项全过才算完成。
 
-<!-- MLA-v1.3.4 EOF report_template.md -->
+<!-- MLA-v1.3.5 EOF report_template.md -->
