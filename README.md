@@ -2,11 +2,11 @@
 
 这个公开仓库存放给 Gemini 和 Antigravity 使用的项目指令。
 
-## 数学课堂多模态分析（`math-lesson-analysis`｜`MLA-v1.3.3`）
+## 数学课堂多模态分析（`math-lesson-analysis`｜`MLA-v1.3.4`）
 
 面向一对一（或小班）高中数学、大学基础数学及数学竞赛（AMC、AIME、Fermat、CSMC、Euclid、COMC、CMO）教学，适配 [`math-classroom`](https://github.com/pianissix7mo/math-classroom) 本地导出的录课文件（兼容新版“独立 `<=59` 分钟分段 MP4 + 纯元数据 ZIP”与旧版完整课程 ZIP）。每节课最多输出三份标准化文件：**`<前缀>_课堂分析.md`**（按需以 `.docx` 替换）、**`<前缀>_课堂数据.json`**，以及有作业时的 **`<前缀>_Homework.pdf`**（**严禁生成或转换为 Google Docs**）。
 
-### `MLA-v1.3.3` 核心特点
+### `MLA-v1.3.4` 核心特点
 - **精简去重、零功能折损**：入口列原则，子规范定义判定细则，去除教师表现评价、教学改进建议、下节课教学计划与 `next_lesson_actions`，压缩执行成本同时完整保留评分体系、竞赛难度对照表、18 个校准锚点与历史兼容 JSON Schema。
 - **分问独立与能力解耦**：多小问大题按最小独立作答单元评分（`Q1a/Q1b...`）；完整保留 `D1–D10`、`P0–P10`、`H0–H5`、`U0–U4`、`M0–M4`、`C1–C8`、`D_verified` 硬封顶与双轨 `Confidence`；既无正式证明又无一般性完整推导时 `C3` 强制 `N/A`。
 - **防偏误与反过度严苛**：严格区分 `NOT-TAUGHT / KNOWLEDGE-GAP / APPLICATION-GAP / REASONING-GAP` 与 `Slip`（偶发失误）；`TEACHER-STOP / TIME-LIMIT / HOMEWORK` 不判学生不会；口头称懂封顶 `U1`、单道常规原题做对上限 `U3`；`Optional` 细节零扣分。
@@ -20,10 +20,10 @@
 请完整读取以下单课分析入口，按其加载协议执行。入口跟随 main，远程规范锁定至对应提交。
 https://raw.githubusercontent.com/pianissix7mo/geminiskills/main/skills/math-lesson-analysis/SKILL.md
 
-核心要求（技能 MLA-v1.3.3，评分与 JSON 仍为 MLA-v1.3）：
+核心要求（技能 MLA-v1.3.4，评分与 JSON 仍为 MLA-v1.3）：
 - 若规范未完整加载，立即停止并列出失败 URL，严禁自造评分标准或格式。
 - 仅观察分析学生表现并生成针对性作业，不评价教师、不写下节课教学计划、不输出 next_lesson_actions 或逐字稿。
-- 严禁生成或转换为 Google Docs；每课最多交付 3 个真实原文件并归档核验：报告 → `My Drive/Math Student Analysis/<学生姓名>/`，JSON → `.../json/`，有作业时的英文学生版 `_Homework.pdf`（一题一页、无答案提示标签） → `.../homework/`（无作业不生成空 PDF）。若上传受阻，明报阻塞并提供下载/可复制兜底。
+- 先生成真实原文件，仅用 Drive「上传文件」传原始字节，禁止用 Drive/Docs「创建文档 / Create document」或转换；每课最多交付 3 个真实原文件并归档核验：报告 → `My Drive/Math Student Analysis/<学生姓名>/`，JSON → `.../json/`，有作业时的英文学生版 `_Homework.pdf`（一题一页、无答案提示标签） → `.../homework/`（无作业不生成空 PDF）。若上传受阻，明报阻塞并提供下载/可复制兜底。
 ```
 
 旧版下划线路径的 BUNDLE.md 保留兼容副本。CLI 请挂载新目录，旧版远程入口请更新为上方链接。
@@ -31,7 +31,7 @@ https://raw.githubusercontent.com/pianissix7mo/geminiskills/main/skills/math-les
 ### 方式二：可靠备用导入方式（Gemini Web 无法联网抓取时）
 
 - **Gemini Web Skill / Gem 知识文件导入**：直接上传最新 [`exports/math-lesson-analysis-gemini.zip`](exports/math-lesson-analysis-gemini.zip) 或单文件 [`exports/math-lesson-analysis/SKILL.md`](exports/math-lesson-analysis/SKILL.md) / [`BUNDLE.md`](skills/math-lesson-analysis/BUNDLE.md)（均已完整内嵌全部 7 份规范）。
-- **单次对话直拖**：在聊天框把本地 `BUNDLE.md` 与本课 MP4 + 元数据 ZIP 一并上传，附一句“按 `BUNDLE.md`（MLA-v1.3.3）分析本节录课，交付 `.md`、`.json` 及适用的学生作业 PDF 并按规范归档核验，严禁 Google Docs”。
+- **单次对话直拖**：在聊天框把本地 `BUNDLE.md` 与本课 MP4 + 元数据 ZIP 一并上传，附一句“按 `BUNDLE.md`（MLA-v1.3.4）分析本节录课，交付 `.md`、`.json` 及适用的学生作业 PDF 并按规范归档核验，严禁 Google Docs”。
 - **Antigravity / Gemini CLI 本地目录**：直接挂载 `skills/math-lesson-analysis/` 即可自动发现。
 
 ### 模块结构与维护命令
