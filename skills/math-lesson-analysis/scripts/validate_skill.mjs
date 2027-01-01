@@ -314,6 +314,9 @@ runCheck('3. Every GitHub Raw URL in SKILL.md, BUNDLE.md, and README.md resolves
 
 runCheck('4. Canonical MLA-v1.3 scoring, 18 difficulty anchors & Adaptive Homework coverage', () => {
   const exportSkill = fs.readFileSync(path.join(repoRoot, 'exports', 'math-lesson-analysis', 'SKILL.md'), 'utf8');
+  for (const token of ['上传文件', 'Create document', '原始字节', 'application/vnd.google-apps.*', '.gdoc', '未归档/未核验']) {
+    assert.ok(exportSkill.includes(token), 'Missing ordinary-file delivery guard: ' + token);
+  }
   const requiredTokens = [
     'D1.0–D10.0', 'Fermat', 'CSMC', 'Euclid', 'AMC 10', 'AMC 12', 'AIME', 'COMC', 'CMO', 'IMO',
     'P0–P10', 'H0', 'H1', 'H2', 'H3', 'H4', 'H5', 'E+', 'E~', 'E-',

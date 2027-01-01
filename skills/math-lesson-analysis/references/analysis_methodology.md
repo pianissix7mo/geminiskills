@@ -1,4 +1,4 @@
-# 逐题诊断与错误分类标准（`MLA-v1.3.3`）
+# 逐题诊断与错误分类标准（`MLA-v1.3.4`）
 
 ## 1. 独立核验与耗时原则
 - **独立求解**：逐小问核验答案、定义域、边界、充要性与最优思路，客观指出课堂漏察瑕疵；做反工具中心核验，区分未学符号/公式（`NOT-TAUGHT`）与缺初等构造思路（`REASONING-GAP`）。
@@ -17,4 +17,4 @@
   - `Minor`：非关键瑕疵、题干已明示/隐含条件未重申（`distinct` 未写 $d\neq 0$）或短答偏乱 → 短答扣 `0–1`，禁排在 `Critical/Major` 前。
   - `Optional`：实数域或题干前提显然成立（$1+x^2\neq 0$、正数未写 $a\neq 0$）→ **零扣分、不入风险榜、不写 JSON**。
 
-<!-- MLA-v1.3.3 EOF analysis_methodology.md -->
+<!-- MLA-v1.3.4 EOF analysis_methodology.md -->
