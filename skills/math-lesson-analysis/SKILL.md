@@ -21,7 +21,7 @@ metadata:
 相对路径从本 Skill 目录算起。按序尝试，每次通读并校验，首次通过即停，不重读、不混用版本：
 1. 本地 `./BUNDLE.md` → 本地 `./references/` 下第三节所列七件。
 2. 本地均失败才用固定快照，同样先包后七件。逐件时将下址的 BUNDLE.md 换成 `references/<文件名>`。
-   https://raw.githubusercontent.com/pianissix7mo/geminiskills/2405870765bfbdc5bac2597beeb80c3c365e6513/skills/math-lesson-analysis/BUNDLE.md
+   https://raw.githubusercontent.com/pianissix7mo/geminiskills/e748d5ed2ff7f94abb8235a2d57c0f5dfb785bc2/skills/math-lesson-analysis/BUNDLE.md
 3. 包首行含 MLA-v1.3.4，依次含七个完整 MODULE，末行须为 `<!-- MLA-v1.3.4 EOF -->`。分件首行含同版号，末行为 `<!-- MLA-v1.3.4 EOF 文件名 -->`。缺段、节选、版本不符均失败。全部途径失败则停止并列失败路径或 URL，禁自造评分与格式。
 
 ---
