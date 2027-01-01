@@ -25,7 +25,7 @@ const exportZipPath = path.join(repoRoot, 'exports', 'math-lesson-analysis-gemin
 
 export const RUBRIC_VERSION = 'MLA-v1.3';
 
-export const RELEASE = 'MLA-v1.3.4';
+export const RELEASE = 'MLA-v1.3.5';
 export const MODULE_ORDER = [
   'references/math_classroom_ingest.md',
   'references/difficulty_rubric.md',

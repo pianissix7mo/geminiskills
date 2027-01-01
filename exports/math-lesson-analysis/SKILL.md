@@ -3,22 +3,22 @@ name: math-lesson-analysis
 description: 单节数学录课诊断与作业生成（single-lesson math recording analysis）。分析 math-classroom 高中、大学基础或 AMC/AIME/Fermat/CSMC/Euclid/COMC/CMO 课堂，输出中文报告、追踪 JSON、经独立验算的英文作业 PDF。不用于跨课汇总、单题答疑或教师考评。
 compatibility: 本地规范或 GitHub Raw，课堂材料，选用 Python，PDF 编译与 Drive 读写。
 metadata:
-  version: MLA-v1.3.4
+  version: MLA-v1.3.5
 ---
 
-# 单节数学课堂分析（MLA-v1.3.4）
+# 单节数学课堂分析（MLA-v1.3.5）
 
 ## 一、定位与边界
 
 只做单课 Level 1 分问记录、Level 2 能力观察与自适应作业。评分及 JSON schema_version 沿用 MLA-v1.3，不重算历史或汇总 Level 3。
-- 最多 3 件：中文 `课堂分析.md`（按需改为 .docx，二选一）、`课堂数据.json`，有作业只加纯英文 `_Homework.pdf`，不生成教师解答。先生成真实原文件，再用 Drive「上传文件」上传原始字节；禁止调用「创建文档 / Create document」、Docs 导出或转换，即使文档标题以 .md 结尾也不行。无法上传普通文件时给下载并标未归档，按模板 §1 回查。
+- 最多 3 件：中文 `课堂分析.md`（按需改为 .docx，二选一）、`课堂数据.json`，有作业只加纯英文 `_Homework.pdf`，不生成教师解答。先生成真实原文件，仅用 Drive「上传文件」传原始字节；Markdown 首次及每次上传均保留 .md 文件名、强制 MIME `text/plain`，禁用 `text/markdown`（会自动转成 GDoc）。禁止「创建文档 / Create document」、Docs 导出或转换。不能保证普通文件及指定 MIME 时不试传，给下载并标未归档，按模板 §1 回查。
 - 不做：教师评价、教学改进建议、下节课教学计划、`next_lesson_actions`、改写共享题库、完整逐字稿、冗长过程说明与中间日志。
 
 ---
 
 ## 二、内嵌规范
 
-通读并核对 MLA-v1.3.4、依序七个 MODULE 及各自同版 EOF 文件名，末行须为 <!-- MLA-v1.3.4 EOF -->。缺段停用，否则不重读。
+通读并核对 MLA-v1.3.5、依序七个 MODULE 及各自同版 EOF 文件名，末行须为 <!-- MLA-v1.3.5 EOF -->。缺段停用，否则不重读。
 
 ---
 
@@ -50,7 +50,7 @@ metadata:
 
 <!-- MODULE 1/7: math_classroom_ingest.md -->
 
-# `math-classroom` 多模态解析规范（`MLA-v1.3.4`）
+# `math-classroom` 多模态解析规范（`MLA-v1.3.5`）
 
 ## 1. 输入格式
 
@@ -76,13 +76,13 @@ metadata:
 
 缺 `timemap` 用 ASS/`● Recording` 并在第五节注明；无 ASS/仅 `lesson.webm` 综合元数据与声画；缺分段标 `部分录课（Part X/N）`，截断未完问记 `NOT-OBSERVED`, `P/U: N/A` 并降 `assessment_confidence`；`speakers.json` 含 `participant-leave/reconnect`/`teacher-muted`/`warnings` 时注非有效交互；模糊/失真标 `[画面模糊]`/`[音频不清]`，禁补编；非 `math-classroom` 录课降级通用分析并说明；纯寒暄/考务不编 `Q#`，速览单行注时。
 
-<!-- MLA-v1.3.4 EOF math_classroom_ingest.md -->
+<!-- MLA-v1.3.5 EOF math_classroom_ingest.md -->
 
 ---
 
 <!-- MODULE 2/7: difficulty_rubric.md -->
 
-# 题目客观难度与分问拆分标准（`MLA-v1.3.4`）
+# 题目客观难度与分问拆分标准（`MLA-v1.3.5`）
 
 ## 1. 定级与分问独立化
 
@@ -138,13 +138,13 @@ metadata:
 |8.5|几何|复杂多圆相切/射影调和点列证共线共点（反演/帕斯卡，CMO Q4 / USAMO P4）|
 |9.5|奥赛|非平凡极值构造+双计数/概率法完整证明（CMO Q5 / IMO P2/5）|
 
-<!-- MLA-v1.3.4 EOF difficulty_rubric.md -->
+<!-- MLA-v1.3.5 EOF difficulty_rubric.md -->
 
 ---
 
 <!-- MODULE 3/7: hint_levels.md -->
 
-# 提示分级与独立度标准（`MLA-v1.3.4`）
+# 提示分级与独立度标准（`MLA-v1.3.5`）
 
 ## 1. 提示等级（`H0–H5`，逐小问独立记，禁大题覆盖）
 
@@ -164,13 +164,13 @@ metadata:
 - **未测梯级**：评估问由 `H0` 直跳 `H5`（未测 `H1–H3`），必注 **`未测 H1–H3 响应`**（`hint_ladder_unprobed: true`），禁武断称必赖 `H5`。提示前等待有 `timemap` 时客观记录，离线/不明标不确定，**不评教师时机**。
 - **独立度**：`完全独立`(H0 主线完，含截停前核心完)｜`基本独立`(最高 H1)｜`轻度辅助`(H2 1–2 次)｜`中度脚手架`(H3 后自主)｜`高度依赖`(H4 或 H2/3 `>=4` 次)｜`教师主导`(H5 注类型)。
 
-<!-- MLA-v1.3.4 EOF hint_levels.md -->
+<!-- MLA-v1.3.5 EOF hint_levels.md -->
 
 ---
 
 <!-- MODULE 4/7: competency_rubric.md -->
 
-# 表现（`P`）、理解（`U`）、掌握（`M`）与八维能力（`C1–C8`）标准（`MLA-v1.3.4`）
+# 表现（`P`）、理解（`U`）、掌握（`M`）与八维能力（`C1–C8`）标准（`MLA-v1.3.5`）
 
 ## 1. 表现分（`P0–P10` 整数或 `N/A`）
 
@@ -224,13 +224,13 @@ metadata:
 
 巩固区（`comfort_zone`）：`H0–H1` 达 `P>=8,U>=U3` 最高区间｜拉伸区（`stretch_zone`）：`H1–H2`（偶 `H3`）达 `P=5–8`｜暂缓区（`defer_zone_min`）：普遍 `H4–H5`、`P<=3` 或前置未建起点。
 
-<!-- MLA-v1.3.4 EOF competency_rubric.md -->
+<!-- MLA-v1.3.5 EOF competency_rubric.md -->
 
 ---
 
 <!-- MODULE 5/7: evidence_standards.md -->
 
-# 证据分级与置信度标准（`MLA-v1.3.4`）
+# 证据分级与置信度标准（`MLA-v1.3.5`）
 
 全局原则见 `SKILL.md` 第四节，音画特性见 `math_classroom_ingest.md`。
 
@@ -239,13 +239,13 @@ metadata:
 - **整课双轨元数据**：拆分**数据完整度（`data_integrity`）**（分段、`timemap`/`speakers`/ASS、音画清晰、书写可见；锁屏纸面常为 `M`）与**评估置信度（`assessment_confidence`）**（有效评估数、模块覆盖、直入 `H4/H5` 比例、各维置信分布；仅测单模块或多数 `M/N/A` 客观标 `M`）。
 - **交叉核验**：孤立笔误自纠或 `H1` 秒改标 `Slip`（偶发失误），同类错 `>=2` 次或暴露错概念才判系统缺陷；副语言（慢/停顿/升调）须与数学内容印证；主动提问等事实全文零矛盾，数据不足明注不虚构。
 
-<!-- MLA-v1.3.4 EOF evidence_standards.md -->
+<!-- MLA-v1.3.5 EOF evidence_standards.md -->
 
 ---
 
 <!-- MODULE 6/7: analysis_methodology.md -->
 
-# 逐题诊断与错误分类标准（`MLA-v1.3.4`）
+# 逐题诊断与错误分类标准（`MLA-v1.3.5`）
 
 ## 1. 独立核验与耗时原则
 - **独立求解**：逐小问核验答案、定义域、边界、充要性与最优思路，客观指出课堂漏察瑕疵；做反工具中心核验，区分未学符号/公式（`NOT-TAUGHT`）与缺初等构造思路（`REASONING-GAP`）。
@@ -264,13 +264,13 @@ metadata:
   - `Minor`：非关键瑕疵、题干已明示/隐含条件未重申（`distinct` 未写 $d\neq 0$）或短答偏乱 → 短答扣 `0–1`，禁排在 `Critical/Major` 前。
   - `Optional`：实数域或题干前提显然成立（$1+x^2\neq 0$、正数未写 $a\neq 0$）→ **零扣分、不入风险榜、不写 JSON**。
 
-<!-- MLA-v1.3.4 EOF analysis_methodology.md -->
+<!-- MLA-v1.3.5 EOF analysis_methodology.md -->
 
 ---
 
 <!-- MODULE 7/7: report_template.md -->
 
-# 报告模板、JSON Schema、自适应作业与交付（`MLA-v1.3.4`）
+# 报告模板、JSON Schema、自适应作业与交付（`MLA-v1.3.5`）
 
 ## 1. 统一交付与 Google Drive 归档
 
@@ -280,8 +280,8 @@ metadata:
 - `<前缀>_Homework.pdf`（仅有作业时）→ `My Drive/Math Student Analysis/<学生姓名>/homework/`
 
 按所选报告格式调整模板文件名。无作业记 `adaptive_homework: []`，不建空卷。不静默覆盖，不另建日期/Analysis 子目录，缺目录按上表补建。
-- **只走普通文件上传**：先生成真实 UTF-8 Markdown 和 JSON 文件（如明确选 DOCX 或需要 PDF，生成对应原文件）。用 Drive「上传文件」按原文件名上传原始字节，不启用转换。禁止使用 Drive 或 Docs 的「创建文档 / Create document」、复制/导出为 Google Docs，禁止用 Google 文档作临时中转；给文档取名 `.md` 不等于生成 Markdown。
-- **验收看文件类型，不只看名字**：按返回的文件 ID 回查目录、原文件名、类型、大小与内容；须能下载相同原文件，拒收 Google 原生文档或快捷方式（含 `application/vnd.google-apps.*`、`.gdoc`）。只有创建文档功能、不能上传或无法回查时，不尝试用 GDoc 替代；交付可下载原文件（不可生成附件时提供可复制内容），明确列为“未归档/未核验”。不自动删除或覆盖历史文件。
+- **只走普通文件上传**：先生成真实 UTF-8 Markdown 和 JSON（按需生成真正 DOCX、PDF）。用 Drive「上传文件」按原文件名传原始字节，不启用转换。Markdown 从首次上传起，每次都保留 `.md` 文件名并强制 MIME `text/plain`（元数据和媒体类型若分别可设，均指定该值），禁止 `text/markdown`，否则 Drive 可能自动转换为 Google Docs。禁止 Drive/Docs「创建文档 / Create document」、导入转换、Docs 导出或中转。
+- **验收看文件类型，不只看名字**：按返回的文件 ID 回查目录、原文件名、类型、大小与内容；须能下载相同原文件，Markdown 的 MIME 须为 `text/plain`；拒收 Google 原生文档或快捷方式（含 `application/vnd.google-apps.*`、`.gdoc`）。无法强制普通文件及指定 MIME 时不试传；若已意外生成 GDoc，不再重试另建。上传或回查失败时交付可下载原文件（无附件则给可复制内容），明确列为“未归档/未核验”。不自动删除或覆盖历史文件。
 有作业但缺编译工具时仅提供学生卷的自含 LaTeX 源码，标未编译。Drive 受阻则给本地文件或可复制内容，列未归档项。均须先通过 §5 前三项。
 
 ## 2. 精简 Markdown 报告模板（`课堂分析.md`）
@@ -398,6 +398,6 @@ metadata:
 
 交付摘要末尾四行依序写 PASS/FAIL 和实数：数学（已验/可判、待核数、作业已验/应验），评分（有效问数、违规数），数据（JSON 解析、时间或数值冲突数），文件（回查通过/应交、缺项）。未执行记 FAIL，零作业注明不适用。四项全过才算完成。
 
-<!-- MLA-v1.3.4 EOF report_template.md -->
+<!-- MLA-v1.3.5 EOF report_template.md -->
 
-<!-- MLA-v1.3.4 EOF -->
+<!-- MLA-v1.3.5 EOF -->
