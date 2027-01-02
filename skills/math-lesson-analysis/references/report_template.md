@@ -1,4 +1,4 @@
-# 报告模板、JSON Schema、自适应作业与交付（`MLA-v1.4.1`）
+# 报告模板、JSON Schema、自适应作业与交付（`MLA-v1.4.2`）
 
 ## 1. 统一交付与 Google Drive 归档
 
@@ -22,8 +22,8 @@
 
 |字段|内容|字段|内容|
 |---|---|---|---|
-|**学生/日期**|<学生姓名>｜YYYY-MM-DD（多节补 HH:MM/#2）|**评分版本**|`MLA-v1.4.1`｜赛道：`<赛道>`|
-|**原始时长**|HH:MM:SS（压缩 HH:MM:SS / N 段）|**主域/主Topic**|`<domain>/<main_topic>`（<主题>）|
+|**学生/日期**|<学生姓名>｜YYYY-MM-DD（多节补 HH:MM/#2）|**评分版本**|`MLA-v1.4.2`｜赛道：`<赛道>`|
+|**原始时长**|HH:MM:SS（压缩 HH:MM:SS / N 段）|**主域/主Topic**|`<domain>/<main_topic>`（混合课可为 MIXED；null 显示“无单一主Topic”；列实际考点）|
 |**有效评估**|有效 `N` 问（`D_min–D_max`, 均 `D_avg`, 均分 `P_avg/10`）｜另 `M` 讲授/`K` 未学或作业|**发言比**|师 XX%/生 XX%（来源；缺标 `N/A`）|
 |**完整度/置信度**|数据 `H/M/L`｜评估 `H/M/L`（注受限项）|**主动性观察**|`X.X/5`（`Conf: H/M/L`；窗口充分/受限）|
 
@@ -53,8 +53,8 @@
 |---|---|---|---|---|---|---|---|
 |`ALG/方程与方程组`｜含参二次|Q2a|`M2`|`U3`|`H`|否|否|初答 `E-LOGIC(Crit)` 已修正|
 
-### 3.2 本课八维观察表现（`MLA-v1.4.1`｜仅本课观察，非长期绝对能力；按 `C1–C8` 列齐）
-|维度|观察分|`D_ver`|`Conf`|领域与证据索引（引单元号与上限）|
+### 3.2 本课八维观察表现（`MLA-v1.4.2`｜仅本课观察，非长期绝对能力；按 `C1–C8` 列齐）
+|维度|观察分|`D_ver`|`Conf`|领域与证据索引（引单元号、该维直接独立达成证据与上限）|
 |---|---|---|---|---|
 |**C1 概念理解与知识掌握**|`3.5/5`|`D4.5`|`H`|ALG 稳（Q2a）|
 |**C3 逻辑严谨与证明能力**|`3.0/5`|`D4.5`|`M`|含 Full Solution（Q2a）；纯短答标 `N/A`|
@@ -65,7 +65,7 @@
 
 ## 四、综合诊断与作业关联
 - **优势与短板**：优势：<引单元号，含自纠/生产性失败>；短板：<区分 `NOT-TAUGHT` 与缺口，仅引单元号与代码>
-- **高风险（仅 `Critical/Major`）**：① `<代码(Crit/Maj)>`（`<单元>`）……（命中 `Base-Zone Leakage` 或 `full_solution` 呈现失分习惯时单列警示）
+- **高风险（仅 `Critical/Major`，未修正优先；已修初错加注已修正）**：① `<代码(Crit/Maj)>`（`<单元>`）……（命中 `Base-Zone Leakage` 或 `full_solution` 呈现失分习惯时单列警示）
 - **独立与提示**：<推进力、对 `H1/H2` 响应、含 `CALC-RESCUE`/`CRUX` 或 `未测 H1–H3 响应`>
 - **适配难度**：巩固 `D_x–D_y`｜拉伸 `D_x–D_y`｜暂缓 `D_z+`
 - **待验证项**：<`U1`、`cued_mimicry`、`TEACHER-STOP`、异常 `awayfocus` 或未测模块>
@@ -76,23 +76,23 @@
 - **观测受限项**：<锁屏/纸面、交互受限原因、静音/断线、异常 `awayfocus`、截停/作业、未涉模块>
 ````
 
-## 3. 标准化 JSON Schema（`课堂数据.json`｜`MLA-v1.4.1` 增量兼容 `MLA-v1.3`，无 `next_lesson_actions`）
+## 3. 标准化 JSON Schema（`课堂数据.json`｜`MLA-v1.4.2` 增量兼容 `MLA-v1.3`，无 `next_lesson_actions`）
 
-合法 UTF-8 JSON，数值与报告 100% 一致；保留 `MLA-v1.3`/`MLA-v1.4` 既有键名、枚举，`schema_version` 仍为 MLA-v1.4。新增 `rubric_version`、`quality_q`、`errors[].resolved`；旧 JSON 缺新键仍有效，不重写。跨版评分比较按实际评分版本区分：
+合法 UTF-8 JSON，数值与报告 100% 一致；保留 `MLA-v1.3`/`MLA-v1.4` 既有键名、枚举，`schema_version` 仍为 MLA-v1.4。新字段兼容旧 JSON（不重写）；跨版对比分评分版本：
 
 ```json
 {
   "schema_version":"MLA-v1.4",
-  "rubric_version":"MLA-v1.4.1",
+  "rubric_version":"MLA-v1.4.2",
   "lesson":{"student_name":"Evan","lesson_date":"2026-10-18","session_suffix":null,"track":"EUCLID_TOP25","domain":"ALG","main_topic":"方程与方程组","aux_topics":["多项式与根"],"raw_duration_sec":3520,"compressed_duration_sec":2772,"video_parts":1,"topics":["含参方程"],"domains_tested":["ALG"],"teacher_talk_ratio":0.624,"student_talk_ratio":0.376,"talk_ratio_source":"timemap","data_integrity":"H","assessment_confidence":"H","student_writing_visible":true},
   "summary":{"total_items":1,"evaluated_items":1,"worked_examples":0,"not_taught_items":0,"homework_or_unobserved_items":0,"difficulty_min":4.5,"difficulty_max":4.5,"evaluated_difficulty_avg":4.5,"evaluated_score_avg":9.0,"comfort_zone":[4.0,4.5],"stretch_zone":[5.0,5.5],"defer_zone_min":6.5,"base_zone_leakage":false},
-  "items":[{"item_id":"Q2a","parent_id":"Q2","title":"含参方程","role":"assessment","completion_status":"COMPLETED","diagnostic_status":"REASONING-GAP","domain":"ALG","main_topic":"方程与方程组","aux_topics":["多项式与根"],"kps":["ALG/含参方程"],"response_format":"full_solution","difficulty":4.5,"difficulty_bottleneck":["L","S"],"benchmark":"Euclid Q6","start_time":"00:10:15","end_time":"00:19:35","duration_sec":560,"phase_sec":{"read":50,"plan":130,"execute":280,"verify":100,"instruction":0},"ten_x_sec":55,"quality_q":10,"score_p":9,"provisional":false,"attempt_p_ref":null,"include_in_ability_calc":true,"max_hint":"H1","hint_qualifier":null,"crux_hint_given":false,"hint_counts":{"H1":1,"H2":0,"H3":0,"H4":0,"H5":0},"hint_ladder_unprobed":false,"hint_effectiveness":"E+","understanding_u":"U3","understanding_conf":"H","cued_mimicry":false,"idea_source":["自主识别(Cold)","轻推触发(H1)"],"errors":[{"code":"E-LOGIC","severity":"Critical","slip":false,"resolved":true}],"latent_flaws":[]}],
+  "items":[{"item_id":"Q2a","parent_id":"Q2","title":"含参方程","role":"assessment","completion_status":"COMPLETED","diagnostic_status":"REASONING-GAP","domain":"ALG","main_topic":"方程与方程组","aux_topics":["多项式与根"],"kps":["ALG/含参方程"],"response_format":"full_solution","difficulty":4.5,"difficulty_bottleneck":["L","S"],"benchmark":"Euclid Q6","start_time":"00:10:15","end_time":"00:19:35","duration_sec":560,"phase_sec":{"read":50,"plan":130,"execute":280,"verify":100,"instruction":0},"ten_x_sec":55,"quality_q":10,"score_p":9,"provisional":false,"attempt_p_ref":null,"include_in_ability_calc":true,"max_hint":"H1","hint_qualifier":null,"crux_hint_given":false,"hint_counts":{"H1":1,"H2":0,"H3":0,"H4":0,"H5":0},"hint_ladder_unprobed":false,"hint_effectiveness":"E+","understanding_u":"U3","understanding_conf":"H","cued_mimicry":false,"idea_source":["自主识别(Cold)","轻推触发(H1)"],"errors":[{"code":"E-LOGIC","severity":"Critical","slip":false,"resolved":true,"resolution_hint":"H1"}],"latent_flaws":[]}],
   "knowledge_points":[{"kp":"ALG/含参方程","item_ids":["Q2a"],"mastery":"M2","mastery_note":"tested","understanding":"U3","confidence":"H","reduce_drill_eligible":false}],
   "competencies":{
-    "C1":{"score":3.5,"d_verified":4.5,"confidence":"H","ceiling_applied":true,"domains":["ALG"]},"C2":{"score":3.5,"d_verified":4.5,"confidence":"H","ceiling_applied":true,"domains":["ALG"]},
-    "C3":{"score":3.0,"d_verified":4.5,"confidence":"M","ceiling_applied":false,"domains":["ALG"]},"C4":{"score":4.0,"d_verified":4.5,"confidence":"H","ceiling_applied":true,"domains":["ALG"]},
-    "C5":{"score":3.5,"d_verified":4.5,"confidence":"M","ceiling_applied":false,"domains":["ALG"]},"C6":{"score":3.5,"d_verified":4.5,"confidence":"H","ceiling_applied":true,"domains":["ALG"]},
-    "C7":{"score":3.0,"d_verified":4.5,"confidence":"M","ceiling_applied":false,"domains":["ALG"]},"C8":{"score":3.5,"d_verified":4.5,"confidence":"M","ceiling_applied":false,"domains":["ALG"]}
+    "C1":{"score":3.5,"d_verified":4.5,"confidence":"H","ceiling_applied":true,"domains":["ALG"],"d_verified_evidence":[{"item_id":"Q2a","observation":"辨明首项退化原理"}]},"C2":{"score":3.5,"d_verified":4.5,"confidence":"H","ceiling_applied":true,"domains":["ALG"],"d_verified_evidence":[{"item_id":"Q2a","observation":"自主建立方程并分类"}]},
+    "C3":{"score":3.0,"d_verified":4.5,"confidence":"M","ceiling_applied":false,"domains":["ALG"],"d_verified_evidence":[{"item_id":"Q2a","observation":"轻推后自行完整论证"}]},"C4":{"score":4.0,"d_verified":4.5,"confidence":"H","ceiling_applied":true,"domains":["ALG"],"d_verified_evidence":[{"item_id":"Q2a","observation":"独立算判别式及线性根"}]},
+    "C5":{"score":3.5,"d_verified":4.5,"confidence":"M","ceiling_applied":false,"domains":["ALG"],"d_verified_evidence":[{"item_id":"Q2a","observation":"轻推后及时补全漏分支"}]},"C6":{"score":3.5,"d_verified":4.5,"confidence":"H","ceiling_applied":true,"domains":["ALG"],"d_verified_evidence":[{"item_id":"Q2a","observation":"H1后自主完成主步骤"}]},
+    "C7":{"score":3.0,"d_verified":4.5,"confidence":"M","ceiling_applied":false,"domains":["ALG"],"d_verified_evidence":[{"item_id":"Q2a","observation":"识别并自修退化分类漏洞"}]},"C8":{"score":3.5,"d_verified":4.5,"confidence":"M","ceiling_applied":false,"domains":["ALG"],"d_verified_evidence":[{"item_id":"Q2a","observation":"明确写出两类精确结论"}]}
   },
   "proactivity":{"score":3.5,"confidence":"H","opportunity_constrained":false,"constraint_reason":null,"cold_start_initiative":"high","inquiry_count":1,"help_seeking_style":"adaptive","extension_signals":[],"evidence":["[00:17:32] 轻推后4s自悟并阐明退化原理"]},
   "error_summary":[{"code":"E-LOGIC","severity":"Critical","slip":false,"item_ids":["Q2a"]}],
@@ -101,7 +101,7 @@
 }
 ```
 
-**枚举与不变式**：`track`=`G7_10_CONTEST|HS_UNI_FOUNDATION|EUCLID_TOP25|EUCLID_HONOUR_ROLL|HIGH_OLYMPIAD`；`domain`=`ALG|GEO|NT|COMB`（`main_topic`/`aux_topics` 逐字对齐 `topic_taxonomy.md` 且 `main_topic` 归属 `domain`）；`response_format`=`short_answer|full_solution|formal_proof`；`hint_qualifier`=`null|CALC-RESCUE|CRUX`；`role`=`assessment|worked_example|assessment_to_instruction|variant_check`；`completion_status`=`COMPLETED|TEACHER-STOP|TIME-LIMIT|HOMEWORK|NOT-OBSERVED`；`diagnostic_status`=`MASTERED|SLIP-ONLY|NOT-TAUGHT|KNOWLEDGE-GAP|APPLICATION-GAP|REASONING-GAP|NOT-APPLICABLE`；`mastery_note`=`tested|not_taught|unverified_lecture`；`quality_q`（终答 Q）为整数0–10，P 为 null 时 Q 为 null；`errors[].resolved` 为 boolean（实证修正才为 true；历史缺字段不推定）；`errors[].severity`=`Critical|Major|Minor`；`latent_flaws[].severity`=`Major|Minor`（`Optional` 不写）；`competencies.Cx.score` 为数或 `null`；`proactivity.cold_start_initiative`=`high|moderate|low|unobserved`，`help_seeking_style`=`adaptive|passive|mostly_independent|unobserved`，`score` 豁免 `D_verified` 封顶；缺发言比时两 ratio 为 `null`；`sum(phase_sec)==duration_sec`；`adaptive_homework[]`：`purpose`=`foundation|consolidation|mastery_verification|transfer`，`design_role`=`diagnostic_contrast|variation_chain|full_solution_core|interleaved_mixed|listki_stretch`，`source_type`=`original|official|external|adapted`，`verification_status`=`verified`，`anti_cheese_checked`=`true`，非原创必填已核实 `source_reference`/`source_url`（原创 `null`），`homework_id` 唯一对 PDF 题号，`source_item_ids` 引真实 `item_id`，无作业 `[]`。
+**枚举与不变式**：`track`=`G7_10_CONTEST|HS_UNI_FOUNDATION|EUCLID_TOP25|EUCLID_HONOUR_ROLL|HIGH_OLYMPIAD`；单问/作业 `domain`=`ALG|GEO|NT|COMB`（主标归本域、辅标可跨域，逐字对齐50词）；仅 `lesson.domain` 增加 `MIXED`（跨域且无主域），`lesson.main_topic` 无明确主Topic为 null（MIXED 必为 null，有值须属主域标准词），`lesson.aux_topics` 仍用50词；`domains_tested` 列 items 实际有效评估的四域，不含只讲授/未学；`response_format`=`short_answer|full_solution|formal_proof`；`hint_qualifier`=`null|CALC-RESCUE|CRUX`；`role`=`assessment|worked_example|assessment_to_instruction|variant_check`；`completion_status`=`COMPLETED|TEACHER-STOP|TIME-LIMIT|HOMEWORK|NOT-OBSERVED`；`diagnostic_status`=`MASTERED|SLIP-ONLY|NOT-TAUGHT|KNOWLEDGE-GAP|APPLICATION-GAP|REASONING-GAP|NOT-APPLICABLE`；`mastery_note`=`tested|not_taught|unverified_lecture`；`quality_q`（终答 Q）为整数0–10，P 为 null 时 Q 为 null；`errors[].resolved` 为 boolean（实证修正才为 true；历史缺字段不推定）；resolution_hint=null/H0–H5（实给修正提示，未知/未修正 null；H0 自修不计失血、仍入错误汇总）；`errors[].severity`=`Critical|Major|Minor`；`latent_flaws[].severity`=`Major|Minor`（`Optional` 不写）；`competencies.Cx.score` 为数或 `null`；`d_verified_evidence` 为支持已验证最高D的 `[{item_id,observation}]`；无达成证据 d_verified/score 为 null、证据数组空；见 competency_rubric.md §4；`proactivity.cold_start_initiative`=`high|moderate|low|unobserved`，`help_seeking_style`=`adaptive|passive|mostly_independent|unobserved`，`score` 豁免 `D_verified` 封顶；缺发言比时两 ratio 为 `null`；`sum(phase_sec)==duration_sec`；`adaptive_homework[]`：`purpose`=`foundation|consolidation|mastery_verification|transfer`，`design_role`=`diagnostic_contrast|variation_chain|full_solution_core|interleaved_mixed|listki_stretch`，`source_type`=`original|official|external|adapted`，`verification_status`=`verified`，`anti_cheese_checked`=`true`，`official` 必填核实的 `source_reference` 和 `source_url`；`external/adapted` 必填真实 `source_reference`，有真实已核链接才填 `source_url` 否则 null；库题/库改编必填 `bank_question_id` 且 reference 含同ID，非库题 ID 为 null；原创 reference/url/id 均 null，`homework_id` 唯一对 PDF 题号，`source_item_ids` 引真实 `item_id`，无作业 `[]`。
 
 ## 4. 自适应作业生成规范（四段式认知结构 + 词表双通道查库）
 
@@ -129,7 +129,7 @@
 3. 只读 Drive `My Drive/Math/MathQA_Final_14642.sqlite`（`questions`/`student_question_view` + `question_topics`；兜底 `MathQA_Final_14642.csv`），按 `topic_taxonomy.md` §4 精确词表双通道初筛，逐题核 `question_text/source/diagram_url`，记 `question_id`（如 `QB00004`）入 `bank_question_id`，缺图即换。
 
 ### 4.4 验算、标记与零泄密学生卷
-- 搜索只发抽象条件，不发学生信息。每题独立求解 + Python 验算 + **Anti-Cheese Check**，重评 `D`，未核即换。库题标 `source_type="external"`、`bank_question_id`、`source_reference`、`source_url`；题库改编保留 `bank_question_id` 标 `adapted` 不重复计数。
+- 搜索只发抽象条件，不发学生信息。每题独立求解 + Python 验算 + **Anti-Cheese Check**，重评 `D`，未核即换。库题 external、库改编 adapted，reference 写库名/真实ID及来源，保留 bank_question_id，不重复计数；非库改编写真实来源/页码，ID=null。其余按 §3 来源字段守卫，无已核链接不造网址。
 - 学生版 `_Homework.pdf` **全英文、一题一页**，留足作答空白，**零信息泄露**（禁 `domain`/`main_topic`/`kps`/板块名/难度/出处/提示/答案/中文），不生成教师解答。仅可在末 1–2 道难题底角留零剧透自检线：
   `Self-Check (exact form / domain / cases) & Key Trigger: ________________________________________`
 - 归档前复查新增历史，归档后回读 JSON 与学生卷题号对账；不改共享库。报告「作业关联」列总数、来源、四段式配比、预计分钟与查重范围。
@@ -137,10 +137,10 @@
 ## 5. 输出前核心自检（4 项质检门）
 
 1. **数学正确性**：可判各问与全部作业独立验算（答案/边界/充要/图形 + Python + Anti-Cheese）；出处核实无伪造。
-2. **评分与边界一致性**：分问独立；`NOT-TAUGHT`/`TEACHER-STOP`/`Optional`/`未测 H1–H3`/`CALC-RESCUE`/`CRUX`/`cued_mimicry` 隔离、`U1`/`U3`/`U4`、`D_verified` 封顶、逐问实际格式、`C3` 分轨准入、H 实给与 Q/P/初错修正一致、`Proactivity` 豁免封顶且 `opportunity_constrained` 与置信一致；零教师评价、零下节课计划、零人格标签。
-3. **数据与词表完整性**：原始 `HH:MM:SS` 与算术闭环一致；JSON 合法且 `MLA-v1.4.1` 字段/枚举/数值与报告 100% 同步；全题 `domain`/`main_topic`/`aux_topics` 逐字匹配 `topic_taxonomy.md`；每错仅在逐题详述一次。
+2. **评分与边界一致性**：分问独立；`NOT-TAUGHT`/`TEACHER-STOP`/`Optional`/`未测 H1–H3`/`CALC-RESCUE`/`CRUX`/`cued_mimicry` 隔离、`U1`/`U3`/`U4`、逐维 `D_verified` 已达成证据与封顶（失败不抬）、失血排除 H0 实证自纠但初错仍入统计、逐问实际格式、`C3` 分轨准入、H 实给与 Q/P/初错修正一致、`Proactivity` 豁免封顶且 `opportunity_constrained` 与置信一致；零教师评价、零下节课计划、零人格标签。
+3. **数据与词表完整性**：原始 `HH:MM:SS` 与算术闭环一致；JSON 合法且 `MLA-v1.4.2` 字段/枚举/数值与报告 100% 同步；逐题/作业主辅标严格匹配50词；仅课级可 MIXED/null，domains_tested 据实际有效评估；按来源类型核实 reference/url/题库ID，不造网址；每错仅在逐题详述一次。
 4. **文件交付**：前三项通过后核文件名、分页、题号与学生卷零泄密；预检通过才上传，回读核对路径、MIME（`.md` 为 `text/plain`）、类型、大小与内容。失败先修复检，仍受阻仅按 §1 降级。
 
 交付摘要末尾四行依序写 PASS/FAIL 和实数：数学（已验/可判、待核数、作业已验/应验），评分（有效问数、违规数），数据（JSON 解析、时间或词表/数值冲突数），文件（回查通过/应交、缺项）。未执行记 FAIL，零作业注明不适用。四项全过才算完成。
 
-<!-- MLA-v1.4.1 EOF report_template.md -->
+<!-- MLA-v1.4.2 EOF report_template.md -->

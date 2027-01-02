@@ -1,9 +1,9 @@
-# MathQA 题库标准分类字典（`MLA-v1.4.1`）
+# MathQA 题库标准分类字典（`MLA-v1.4.2`）
 
 来源：`MathQA_Final_14642.sqlite`（`questions` 与 `question_topics`，14,642 题，14,642 `primary` + 30,521 `secondary`，难度 `4.5–8.5`；同名 `MathQA_Final_14642.csv` 为兜底只读副本）。
 
 ## 1. 铁律与 `kps` 分离
-- **精确匹配**：所有课堂原子问与作业题的 `domain`（`ALG|GEO|NT|COMB`）、`main_topic`（须归属该 `domain`）、`aux_topics`（0–N 个，允许跨 Domain）**须逐字使用下表 4 域 50 词（含顿号）**，禁自造同义词。
+- **精确匹配**：所有课堂原子问与作业题的 `domain`（`ALG|GEO|NT|COMB`）、`main_topic`（须归属该 `domain`）、`aux_topics`（0–N 个，允许跨 Domain）**须逐字使用下表 4 域 50 词（含顿号）**，禁自造同义词。仅课级可 MIXED/null（见模板 §3）；原子问/作业仍严格四域50词。
 - **`kps` 分离与兼容**：细粒度公式/技巧写入 `kps`（可沿用 `ALG/`、`FUNC/`、`TRIG/`、`PROOF/` 等前缀），不混入 `main_topic`/`aux_topics`；历史 `MLA-v1.3` JSON 只读兼容，无需重写。
 
 ## 2. 四 Domain / 50 标准 Topic 精确词表
@@ -23,4 +23,4 @@
 - **核心巩固**：查 `questions`（`domain`+`main_topic`+`difficulty`）；对辅标远多于主标的工具型 Topic（`代数式、指数与对数`、`相似、全等与比例`、`三角形、角度与长度`、`质数与因数分解`），**须 `JOIN question_topics` 查 `role='secondary'` 扩池**，再核 `kps`、前置与去重。
 - **去标签交叉辨识（`interleaved_mixed`）**：**通道 A（跨 Domain 伪装）**查 `question_topics` 中 `topic=本课 main_topic AND role='secondary'` 且 `questions.main_topic` 异域/异 Topic 的题；**通道 B（同域异策略）**选同 `domain` 相邻但方法异构的 `main_topic`。
 
-<!-- MLA-v1.4.1 EOF topic_taxonomy.md -->
+<!-- MLA-v1.4.2 EOF topic_taxonomy.md -->
