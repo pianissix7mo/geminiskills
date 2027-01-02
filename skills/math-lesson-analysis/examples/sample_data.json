@@ -1,5 +1,6 @@
 {
   "schema_version": "MLA-v1.4",
+  "rubric_version": "MLA-v1.4.1",
   "lesson": {
     "student_name": "Evan",
     "lesson_date": "2026-10-18",
@@ -7,12 +8,24 @@
     "track": "EUCLID_TOP25",
     "domain": "ALG",
     "main_topic": "方程与方程组",
-    "aux_topics": ["代数式、指数与对数", "函数方程与函数不等式", "完全幂与整数表示"],
+    "aux_topics": [
+      "代数式、指数与对数",
+      "函数方程与函数不等式",
+      "完全幂与整数表示"
+    ],
     "raw_duration_sec": 3520,
     "compressed_duration_sec": 2772,
     "video_parts": 1,
-    "topics": ["对数定义域", "含参方程分类", "函数恒等式", "数论夹逼证明"],
-    "domains_tested": ["ALG", "NT"],
+    "topics": [
+      "对数定义域",
+      "含参方程分类",
+      "函数恒等式",
+      "数论夹逼证明"
+    ],
+    "domains_tested": [
+      "ALG",
+      "NT"
+    ],
     "teacher_talk_ratio": 0.624,
     "student_talk_ratio": 0.376,
     "talk_ratio_source": "timemap",
@@ -29,10 +42,16 @@
     "difficulty_min": 3.5,
     "difficulty_max": 6.5,
     "evaluated_difficulty_avg": 5.13,
-    "evaluated_score_avg": 7.0,
-    "comfort_zone": [4.0, 5.0],
-    "stretch_zone": [5.5, 6.0],
-    "defer_zone_min": 7.0,
+    "evaluated_score_avg": 8,
+    "comfort_zone": [
+      4,
+      5
+    ],
+    "stretch_zone": [
+      5.5,
+      6
+    ],
+    "defer_zone_min": 7,
     "base_zone_leakage": false
   },
   "items": [
@@ -45,16 +64,30 @@
       "diagnostic_status": "NOT-APPLICABLE",
       "domain": "ALG",
       "main_topic": "代数式、指数与对数",
-      "aux_topics": ["方程与方程组"],
-      "kps": ["ALG/对数运算", "ALG/定义域与增根"],
+      "aux_topics": [
+        "方程与方程组"
+      ],
+      "kps": [
+        "ALG/对数运算",
+        "ALG/定义域与增根"
+      ],
       "response_format": "full_solution",
       "difficulty": 3.5,
-      "difficulty_bottleneck": ["K", "L"],
+      "difficulty_bottleneck": [
+        "K",
+        "L"
+      ],
       "benchmark": "AMC12 #9",
       "start_time": "00:02:10",
       "end_time": "00:09:50",
       "duration_sec": 460,
-      "phase_sec": {"read": 0, "plan": 0, "execute": 0, "verify": 0, "instruction": 460},
+      "phase_sec": {
+        "read": 0,
+        "plan": 0,
+        "execute": 0,
+        "verify": 0,
+        "instruction": 460
+      },
       "ten_x_sec": 0,
       "score_p": null,
       "provisional": false,
@@ -63,15 +96,24 @@
       "max_hint": "H5",
       "hint_qualifier": null,
       "crux_hint_given": false,
-      "hint_counts": {"H1": 0, "H2": 0, "H3": 0, "H4": 0, "H5": 1},
+      "hint_counts": {
+        "H1": 0,
+        "H2": 0,
+        "H3": 0,
+        "H4": 0,
+        "H5": 1
+      },
       "hint_ladder_unprobed": false,
       "hint_effectiveness": "E~",
       "understanding_u": "U2",
       "understanding_conf": "M",
       "cued_mimicry": false,
-      "idea_source": ["被动跟随(H5讲授)"],
+      "idea_source": [
+        "被动跟随(H5讲授)"
+      ],
       "errors": [],
-      "latent_flaws": []
+      "latent_flaws": [],
+      "quality_q": null
     },
     {
       "item_id": "Q2a",
@@ -82,33 +124,64 @@
       "diagnostic_status": "REASONING-GAP",
       "domain": "ALG",
       "main_topic": "方程与方程组",
-      "aux_topics": ["多项式与根"],
-      "kps": ["ALG/含参二次方程", "ALG/首项系数分类"],
+      "aux_topics": [
+        "多项式与根"
+      ],
+      "kps": [
+        "ALG/含参二次方程",
+        "ALG/首项系数分类"
+      ],
       "response_format": "full_solution",
       "difficulty": 4.5,
-      "difficulty_bottleneck": ["L", "S"],
+      "difficulty_bottleneck": [
+        "L",
+        "S"
+      ],
       "benchmark": "AMC12 #15 / Euclid Q6",
       "start_time": "00:10:15",
       "end_time": "00:19:35",
       "duration_sec": 560,
-      "phase_sec": {"read": 50, "plan": 130, "execute": 280, "verify": 100, "instruction": 0},
+      "phase_sec": {
+        "read": 50,
+        "plan": 130,
+        "execute": 280,
+        "verify": 100,
+        "instruction": 0
+      },
       "ten_x_sec": 55,
-      "score_p": 8,
+      "score_p": 9,
       "provisional": false,
       "attempt_p_ref": null,
       "include_in_ability_calc": true,
       "max_hint": "H1",
       "hint_qualifier": null,
       "crux_hint_given": false,
-      "hint_counts": {"H1": 1, "H2": 0, "H3": 0, "H4": 0, "H5": 0},
+      "hint_counts": {
+        "H1": 1,
+        "H2": 0,
+        "H3": 0,
+        "H4": 0,
+        "H5": 0
+      },
       "hint_ladder_unprobed": false,
       "hint_effectiveness": "E+",
       "understanding_u": "U3",
       "understanding_conf": "H",
       "cued_mimicry": false,
-      "idea_source": ["自主识别(Cold)", "轻推触发(H1)"],
-      "errors": [{"code": "E-LOGIC", "severity": "Critical", "slip": false}],
-      "latent_flaws": [{"code": "LF-CASE", "severity": "Major"}]
+      "idea_source": [
+        "自主识别(Cold)",
+        "轻推触发(H1)"
+      ],
+      "errors": [
+        {
+          "code": "E-LOGIC",
+          "severity": "Critical",
+          "slip": false,
+          "resolved": true
+        }
+      ],
+      "latent_flaws": [],
+      "quality_q": 10
     },
     {
       "item_id": "Q2b",
@@ -119,33 +192,56 @@
       "diagnostic_status": "MASTERED",
       "domain": "ALG",
       "main_topic": "方程与方程组",
-      "aux_topics": ["不等式与最值"],
-      "kps": ["ALG/含参二次方程", "ALG/首项系数分类"],
+      "aux_topics": [
+        "不等式与最值"
+      ],
+      "kps": [
+        "ALG/含参二次方程",
+        "ALG/首项系数分类"
+      ],
       "response_format": "full_solution",
       "difficulty": 4.5,
-      "difficulty_bottleneck": ["L", "S"],
+      "difficulty_bottleneck": [
+        "L",
+        "S"
+      ],
       "benchmark": "AMC12 #15 / Euclid Q6",
       "start_time": "00:19:40",
       "end_time": "00:23:40",
       "duration_sec": 240,
-      "phase_sec": {"read": 30, "plan": 70, "execute": 120, "verify": 20, "instruction": 0},
+      "phase_sec": {
+        "read": 30,
+        "plan": 70,
+        "execute": 120,
+        "verify": 20,
+        "instruction": 0
+      },
       "ten_x_sec": 30,
-      "score_p": 9,
+      "score_p": 10,
       "provisional": true,
       "attempt_p_ref": null,
       "include_in_ability_calc": true,
       "max_hint": "H0",
       "hint_qualifier": null,
       "crux_hint_given": false,
-      "hint_counts": {"H1": 0, "H2": 0, "H3": 0, "H4": 0, "H5": 0},
+      "hint_counts": {
+        "H1": 0,
+        "H2": 0,
+        "H3": 0,
+        "H4": 0,
+        "H5": 0
+      },
       "hint_ladder_unprobed": false,
       "hint_effectiveness": null,
       "understanding_u": "U4",
       "understanding_conf": "H",
       "cued_mimicry": false,
-      "idea_source": ["旧知迁移"],
+      "idea_source": [
+        "旧知迁移"
+      ],
       "errors": [],
-      "latent_flaws": []
+      "latent_flaws": [],
+      "quality_q": 10
     },
     {
       "item_id": "Q3",
@@ -153,39 +249,59 @@
       "title": "线性函数复合恒等式",
       "role": "assessment",
       "completion_status": "COMPLETED",
-      "diagnostic_status": "APPLICATION-GAP",
+      "diagnostic_status": "MASTERED",
       "domain": "ALG",
       "main_topic": "函数方程与函数不等式",
-      "aux_topics": ["方程与方程组"],
-      "kps": ["FUNC/函数复合", "ALG/恒等式"],
+      "aux_topics": [
+        "方程与方程组"
+      ],
+      "kps": [
+        "FUNC/函数复合",
+        "ALG/恒等式"
+      ],
       "response_format": "short_answer",
       "difficulty": 5.5,
-      "difficulty_bottleneck": ["S", "L"],
+      "difficulty_bottleneck": [
+        "S",
+        "L"
+      ],
       "benchmark": "Fermat Q23 / Euclid Q8",
       "start_time": "00:24:05",
       "end_time": "00:39:55",
       "duration_sec": 950,
-      "phase_sec": {"read": 80, "plan": 280, "execute": 510, "verify": 80, "instruction": 0},
+      "phase_sec": {
+        "read": 80,
+        "plan": 280,
+        "execute": 510,
+        "verify": 80,
+        "instruction": 0
+      },
       "ten_x_sec": 140,
-      "score_p": 8,
+      "score_p": 10,
       "provisional": false,
       "attempt_p_ref": null,
       "include_in_ability_calc": true,
       "max_hint": "H0",
       "hint_qualifier": null,
       "crux_hint_given": false,
-      "hint_counts": {"H1": 0, "H2": 0, "H3": 0, "H4": 0, "H5": 0},
+      "hint_counts": {
+        "H1": 0,
+        "H2": 0,
+        "H3": 0,
+        "H4": 0,
+        "H5": 0
+      },
       "hint_ladder_unprobed": false,
       "hint_effectiveness": null,
       "understanding_u": "U3",
       "understanding_conf": "H",
       "cued_mimicry": false,
-      "idea_source": ["探索发现"],
+      "idea_source": [
+        "探索发现"
+      ],
       "errors": [],
-      "latent_flaws": [
-        {"code": "LF-SUFF", "severity": "Major"},
-        {"code": "LF-RIGOR", "severity": "Minor"}
-      ]
+      "latent_flaws": [],
+      "quality_q": 10
     },
     {
       "item_id": "Q4a",
@@ -196,16 +312,30 @@
       "diagnostic_status": "REASONING-GAP",
       "domain": "NT",
       "main_topic": "完全幂与整数表示",
-      "aux_topics": ["不等式与最值"],
-      "kps": ["NT/完全平方数夹逼", "PROOF/对称性WLOG"],
+      "aux_topics": [
+        "不等式与最值"
+      ],
+      "kps": [
+        "NT/完全平方数夹逼",
+        "PROOF/对称性WLOG"
+      ],
       "response_format": "formal_proof",
-      "difficulty": 6.0,
-      "difficulty_bottleneck": ["S", "L"],
+      "difficulty": 6,
+      "difficulty_bottleneck": [
+        "S",
+        "L"
+      ],
       "benchmark": "Euclid Q9",
       "start_time": "00:40:10",
       "end_time": "00:58:40",
       "duration_sec": 1110,
-      "phase_sec": {"read": 60, "plan": 540, "execute": 0, "verify": 80, "instruction": 430},
+      "phase_sec": {
+        "read": 60,
+        "plan": 540,
+        "execute": 0,
+        "verify": 80,
+        "instruction": 430
+      },
       "ten_x_sec": 90,
       "score_p": 3,
       "provisional": false,
@@ -214,18 +344,41 @@
       "max_hint": "H4",
       "hint_qualifier": "CRUX",
       "crux_hint_given": true,
-      "hint_counts": {"H1": 0, "H2": 0, "H3": 1, "H4": 1, "H5": 0},
+      "hint_counts": {
+        "H1": 0,
+        "H2": 0,
+        "H3": 1,
+        "H4": 1,
+        "H5": 0
+      },
       "hint_ladder_unprobed": false,
       "hint_effectiveness": "E~",
       "understanding_u": "U1",
       "understanding_conf": "M",
       "cued_mimicry": false,
-      "idea_source": ["脚手架激活(H3)", "被动跟随(H4)"],
-      "errors": [{"code": "E-STRAT", "severity": "Major", "slip": false}],
+      "idea_source": [
+        "脚手架激活(H3)",
+        "被动跟随(H4)"
+      ],
+      "errors": [
+        {
+          "code": "E-STRAT",
+          "severity": "Major",
+          "slip": false,
+          "resolved": false
+        }
+      ],
       "latent_flaws": [
-        {"code": "LF-BOUND", "severity": "Major"},
-        {"code": "LF-RIGOR", "severity": "Minor"}
-      ]
+        {
+          "code": "LF-BOUND",
+          "severity": "Major"
+        },
+        {
+          "code": "LF-RIGOR",
+          "severity": "Minor"
+        }
+      ],
+      "quality_q": 7
     },
     {
       "item_id": "Q4b",
@@ -236,16 +389,29 @@
       "diagnostic_status": "NOT-APPLICABLE",
       "domain": "NT",
       "main_topic": "完全幂与整数表示",
-      "aux_topics": ["整数方程"],
-      "kps": ["NT/完全平方数夹逼"],
+      "aux_topics": [
+        "整数方程"
+      ],
+      "kps": [
+        "NT/完全平方数夹逼"
+      ],
       "response_format": "formal_proof",
       "difficulty": 6.5,
-      "difficulty_bottleneck": ["S", "L"],
+      "difficulty_bottleneck": [
+        "S",
+        "L"
+      ],
       "benchmark": "Euclid Q9",
       "start_time": null,
       "end_time": null,
       "duration_sec": 0,
-      "phase_sec": {"read": 0, "plan": 0, "execute": 0, "verify": 0, "instruction": 0},
+      "phase_sec": {
+        "read": 0,
+        "plan": 0,
+        "execute": 0,
+        "verify": 0,
+        "instruction": 0
+      },
       "ten_x_sec": 0,
       "score_p": null,
       "provisional": false,
@@ -254,7 +420,13 @@
       "max_hint": null,
       "hint_qualifier": null,
       "crux_hint_given": false,
-      "hint_counts": {"H1": 0, "H2": 0, "H3": 0, "H4": 0, "H5": 0},
+      "hint_counts": {
+        "H1": 0,
+        "H2": 0,
+        "H3": 0,
+        "H4": 0,
+        "H5": 0
+      },
       "hint_ladder_unprobed": false,
       "hint_effectiveness": null,
       "understanding_u": null,
@@ -262,13 +434,16 @@
       "cued_mimicry": false,
       "idea_source": [],
       "errors": [],
-      "latent_flaws": []
+      "latent_flaws": [],
+      "quality_q": null
     }
   ],
   "knowledge_points": [
     {
       "kp": "ALG/对数运算与定义域",
-      "item_ids": ["Q1"],
+      "item_ids": [
+        "Q1"
+      ],
       "mastery": null,
       "mastery_note": "unverified_lecture",
       "understanding": "U2",
@@ -277,7 +452,10 @@
     },
     {
       "kp": "ALG/含参二次方程分类",
-      "item_ids": ["Q2a", "Q2b"],
+      "item_ids": [
+        "Q2a",
+        "Q2b"
+      ],
       "mastery": "M3",
       "mastery_note": "tested",
       "understanding": "U4",
@@ -286,7 +464,9 @@
     },
     {
       "kp": "FUNC/函数恒等式代换",
-      "item_ids": ["Q3"],
+      "item_ids": [
+        "Q3"
+      ],
       "mastery": "M3",
       "mastery_note": "tested",
       "understanding": "U3",
@@ -295,7 +475,9 @@
     },
     {
       "kp": "NT/完全平方数夹逼",
-      "item_ids": ["Q4a"],
+      "item_ids": [
+        "Q4a"
+      ],
       "mastery": "M1",
       "mastery_note": "tested",
       "understanding": "U1",
@@ -304,7 +486,9 @@
     },
     {
       "kp": "PROOF/对称性与WLOG",
-      "item_ids": ["Q4a"],
+      "item_ids": [
+        "Q4a"
+      ],
       "mastery": "M1",
       "mastery_note": "tested",
       "understanding": "U1",
@@ -313,14 +497,85 @@
     }
   ],
   "competencies": {
-    "C1": {"score": 3.5, "d_verified": 6.0, "confidence": "H", "ceiling_applied": false, "domains": ["ALG", "NT"]},
-    "C2": {"score": 3.5, "d_verified": 5.5, "confidence": "H", "ceiling_applied": false, "domains": ["ALG", "NT"]},
-    "C3": {"score": 2.5, "d_verified": 6.0, "confidence": "H", "ceiling_applied": false, "domains": ["ALG", "NT"]},
-    "C4": {"score": 4.0, "d_verified": 5.5, "confidence": "H", "ceiling_applied": true, "domains": ["ALG"]},
-    "C5": {"score": 3.0, "d_verified": 6.0, "confidence": "M", "ceiling_applied": false, "domains": ["ALG", "NT"]},
-    "C6": {"score": 3.5, "d_verified": 5.5, "confidence": "H", "ceiling_applied": false, "domains": ["ALG", "NT"]},
-    "C7": {"score": 2.5, "d_verified": 6.0, "confidence": "H", "ceiling_applied": false, "domains": ["ALG", "NT"]},
-    "C8": {"score": 3.0, "d_verified": 6.0, "confidence": "M", "ceiling_applied": false, "domains": ["ALG", "NT"]}
+    "C1": {
+      "score": 3.5,
+      "d_verified": 6,
+      "confidence": "H",
+      "ceiling_applied": false,
+      "domains": [
+        "ALG",
+        "NT"
+      ]
+    },
+    "C2": {
+      "score": 3.5,
+      "d_verified": 5.5,
+      "confidence": "H",
+      "ceiling_applied": false,
+      "domains": [
+        "ALG",
+        "NT"
+      ]
+    },
+    "C3": {
+      "score": 2.5,
+      "d_verified": 6,
+      "confidence": "H",
+      "ceiling_applied": false,
+      "domains": [
+        "ALG",
+        "NT"
+      ]
+    },
+    "C4": {
+      "score": 4,
+      "d_verified": 5.5,
+      "confidence": "H",
+      "ceiling_applied": true,
+      "domains": [
+        "ALG"
+      ]
+    },
+    "C5": {
+      "score": 3,
+      "d_verified": 6,
+      "confidence": "M",
+      "ceiling_applied": false,
+      "domains": [
+        "ALG",
+        "NT"
+      ]
+    },
+    "C6": {
+      "score": 3.5,
+      "d_verified": 5.5,
+      "confidence": "H",
+      "ceiling_applied": false,
+      "domains": [
+        "ALG",
+        "NT"
+      ]
+    },
+    "C7": {
+      "score": 2.5,
+      "d_verified": 6,
+      "confidence": "H",
+      "ceiling_applied": false,
+      "domains": [
+        "ALG",
+        "NT"
+      ]
+    },
+    "C8": {
+      "score": 3,
+      "d_verified": 6,
+      "confidence": "M",
+      "ceiling_applied": false,
+      "domains": [
+        "ALG",
+        "NT"
+      ]
+    }
   },
   "proactivity": {
     "score": 3.5,
@@ -330,7 +585,10 @@
     "cold_start_initiative": "high",
     "inquiry_count": 2,
     "help_seeking_style": "adaptive",
-    "extension_signals": ["Q2b 主动阐明首项退化原因", "Q3 自主特值试探"],
+    "extension_signals": [
+      "Q2b 主动阐明首项退化原因",
+      "Q3 自主特值试探"
+    ],
     "evidence": [
       "[00:17:32] 经 H1 轻推 4s 后自悟并口述 k=0 退化机制",
       "[00:24:40] Q3 纸面自主代 x=0,1 探索破冰",
@@ -338,27 +596,57 @@
     ]
   },
   "error_summary": [
-    {"code": "E-LOGIC", "severity": "Critical", "slip": false, "item_ids": ["Q2a"]},
-    {"code": "E-STRAT", "severity": "Major", "slip": false, "item_ids": ["Q4a"]}
+    {
+      "code": "E-LOGIC",
+      "severity": "Critical",
+      "slip": false,
+      "item_ids": [
+        "Q2a"
+      ]
+    },
+    {
+      "code": "E-STRAT",
+      "severity": "Major",
+      "slip": false,
+      "item_ids": [
+        "Q4a"
+      ]
+    }
   ],
   "latent_flaw_summary": [
-    {"code": "LF-CASE", "severity": "Major", "item_ids": ["Q2a"]},
-    {"code": "LF-SUFF", "severity": "Major", "item_ids": ["Q3"]},
-    {"code": "LF-BOUND", "severity": "Major", "item_ids": ["Q4a"]},
-    {"code": "LF-RIGOR", "severity": "Minor", "item_ids": ["Q3", "Q4a"]}
+    {
+      "code": "LF-BOUND",
+      "severity": "Major",
+      "item_ids": [
+        "Q4a"
+      ]
+    },
+    {
+      "code": "LF-RIGOR",
+      "severity": "Minor",
+      "item_ids": [
+        "Q4a"
+      ]
+    }
   ],
   "adaptive_homework": [
     {
       "homework_id": "HW1",
       "bank_question_id": null,
       "estimated_minutes": 8,
-      "source_item_ids": ["Q1"],
+      "source_item_ids": [
+        "Q1"
+      ],
       "domain": "ALG",
       "main_topic": "代数式、指数与对数",
-      "aux_topics": ["方程与方程组"],
-      "target_kps": ["ALG/定义域与增根"],
+      "aux_topics": [
+        "方程与方程组"
+      ],
+      "target_kps": [
+        "ALG/定义域与增根"
+      ],
       "target_step": "对数合并后主动检验真数定义域与增根",
-      "difficulty": 4.0,
+      "difficulty": 4,
       "purpose": "consolidation",
       "design_role": "diagnostic_contrast",
       "response_format": "full_solution",
@@ -372,11 +660,17 @@
       "homework_id": "HW2",
       "bank_question_id": null,
       "estimated_minutes": 10,
-      "source_item_ids": ["Q3"],
+      "source_item_ids": [
+        "Q3"
+      ],
       "domain": "ALG",
       "main_topic": "函数方程与函数不等式",
-      "aux_topics": ["方程与方程组"],
-      "target_kps": ["FUNC/函数恒等式代换"],
+      "aux_topics": [
+        "方程与方程组"
+      ],
+      "target_kps": [
+        "FUNC/函数恒等式代换"
+      ],
       "target_step": "特值求参后回代原恒等式验证充分性",
       "difficulty": 5.5,
       "purpose": "mastery_verification",
@@ -392,11 +686,18 @@
       "homework_id": "HW3",
       "bank_question_id": null,
       "estimated_minutes": 12,
-      "source_item_ids": ["Q4a"],
+      "source_item_ids": [
+        "Q4a"
+      ],
       "domain": "NT",
       "main_topic": "完全幂与整数表示",
-      "aux_topics": ["不等式与最值"],
-      "target_kps": ["NT/完全平方数夹逼", "PROOF/对称性WLOG"],
+      "aux_topics": [
+        "不等式与最值"
+      ],
+      "target_kps": [
+        "NT/完全平方数夹逼",
+        "PROOF/对称性WLOG"
+      ],
       "target_step": "WLOG 设序与相邻平方数夹逼证明",
       "difficulty": 5.5,
       "purpose": "foundation",

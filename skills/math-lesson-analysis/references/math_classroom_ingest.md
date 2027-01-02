@@ -1,4 +1,4 @@
-# `math-classroom` 多模态解析规范（`MLA-v1.4`）
+# `math-classroom` 多模态解析规范（`MLA-v1.4.1`）
 
 ## 1. 输入格式
 
@@ -26,4 +26,4 @@
 - **主动性多模态抓点（绑 `[HH:MM:SS]`，评分见 `competency_rubric.md` §6）**：① 切题首 10–30s/`10x` 后起手破冰动作；② `Worked Example`/`NOT-TAUGHT`/复盘期主动追问或预测；③ 卡点求助结构（先亮已试思路的定位型 vs 零尝试伸手型 vs `awayfocus` 回避）；④ 解锁执笔表达、追问多解/推广或试探压轴铺垫问。
 - **交互窗口受限（`opportunity_constrained`）**：若 `teacher_talk_ratio >= 0.75`、连续直入 `H4/H5` 或持续 `Student writing: locked` 遮蔽离线思考，标 `opportunity_constrained: true` 并写客观 `constraint_reason`（仅用于置信校准，不评价教师节奏）。
 
-<!-- MLA-v1.4 EOF math_classroom_ingest.md -->
+<!-- MLA-v1.4.1 EOF math_classroom_ingest.md -->

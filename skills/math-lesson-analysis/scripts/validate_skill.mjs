@@ -1,15 +1,15 @@
 #!/usr/bin/env node
 /**
- * Automated validation suite for skills/math-lesson-analysis (MLA-v1.4).
+ * Automated validation suite for skills/math-lesson-analysis (MLA-v1.4.1).
  * Checks:
  *  1. BUNDLE.md, Gemini export SKILL.md, legacy BUNDLE & ZIP synchronization + 28,000-36,000 char budget
  *  2. SKILL.md frontmatter, RUBRIC_VERSION consistency & exclusion of removed features
  *  3. GitHub Raw URL manifest integrity, pinned SHA & 8 complete modules
- *  4. Canonical MLA-v1.4 scoring, 4-domain/50-topic MathQA taxonomy, 18 difficulty anchors & 4-stage homework coverage
+ *  4. Canonical MLA-v1.4.1 scoring, 4-domain/50-topic MathQA taxonomy, 18 difficulty anchors & 4-stage homework coverage
  *  5. math-classroom technical compatibility (cross-checked against local repo if present)
  *  6. Sample report schema compliance (incl. Proactivity 3.3), concise length & no teacher-eval/next-lesson plan
- *  7. JSON MLA-v1.3 backward-compatible + MLA-v1.4 additive schema (template & sample_data.json), 50-topic check, enums, time closure & ceilings
- *  8. Scoring examples calibration coverage (10 cases) & privacy/PII hygiene
+ *  7. JSON MLA-v1.3 backward-compatible + MLA-v1.4.1 additive schema (template & sample_data.json), 50-topic check, enums, time closure & ceilings
+ *  8. Scoring examples calibration coverage (13 cases) & privacy/PII hygiene
  */
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -21,6 +21,7 @@ const scriptDir = path.dirname(fileURLToPath(import.meta.url));
 const skillDir = path.resolve(scriptDir, '..');
 const repoRoot = path.resolve(skillDir, '..', '..');
 
+const SCHEMA_VERSION = "MLA-v1.4";
 const RAW_PREFIX = 'https://raw.githubusercontent.com/pianissix7mo/geminiskills/main/';
 
 const TAXONOMY = {
@@ -135,7 +136,7 @@ const REQUIRED_ITEM_KEYS = [
   'item_id', 'parent_id', 'title', 'role', 'completion_status', 'diagnostic_status',
   'domain', 'main_topic', 'aux_topics', 'kps', 'response_format', 'difficulty', 'difficulty_bottleneck',
   'benchmark', 'start_time', 'end_time', 'duration_sec', 'phase_sec', 'ten_x_sec',
-  'score_p', 'provisional', 'attempt_p_ref', 'include_in_ability_calc',
+  'score_p', 'quality_q', 'provisional', 'attempt_p_ref', 'include_in_ability_calc',
   'max_hint', 'hint_qualifier', 'crux_hint_given', 'hint_counts', 'hint_ladder_unprobed',
   'hint_effectiveness', 'understanding_u', 'understanding_conf', 'cued_mimicry',
   'idea_source', 'errors', 'latent_flaws',
@@ -159,7 +160,8 @@ const REQUIRED_HW_KEYS = [
 ];
 
 function validateJsonPayload(data, label) {
-  assert.equal(data.schema_version, RUBRIC_VERSION, `${label}: schema_version mismatch`);
+  assert.equal(data.schema_version, SCHEMA_VERSION, `${label}: schema_version mismatch`);
+  assert.equal(data.rubric_version, RUBRIC_VERSION, label + ': rubric_version mismatch');
   assert.equal('next_lesson_actions' in data, false, `${label}: forbidden key next_lesson_actions present`);
 
   for (const k of REQUIRED_LESSON_KEYS) assert.ok(k in data.lesson, `${label}: missing lesson.${k}`);
@@ -205,8 +207,17 @@ function validateJsonPayload(data, label) {
       assert.equal(diff, item.duration_sec, `${label}: ${item.item_id} end-start (${diff}s) != duration_sec (${item.duration_sec}s)`);
     }
     for (const err of item.errors) {
+      assert.equal(typeof err.resolved, 'boolean', label + ': observed error resolution must be explicit');
       assert.ok(VALID_ENUMS.error_severity.has(err.severity), `${label}: invalid error severity ${err.severity}`);
       assert.equal(typeof err.slip, 'boolean', `${label}: error.slip must be boolean`);
+    }
+    if (item.score_p === null) assert.equal(item.quality_q, null);
+    else {
+      assert.ok(Number.isInteger(item.quality_q) && item.quality_q >= 0 && item.quality_q <= 10);
+      assert.ok(item.score_p <= item.quality_q, label + ': hint adjusted score exceeds final Q');
+      if (item.max_hint === 'H0') assert.equal(item.score_p, item.quality_q);
+      if (item.errors.some(e => e.severity === 'Critical' && !e.resolved)) assert.ok(item.quality_q <= 6, label + ': unresolved critical error inflated Q');
+      if (item.max_hint === 'H1') assert.ok(item.score_p <= Math.min(9, item.quality_q));
     }
     for (const fl of item.latent_flaws) {
       assert.ok(VALID_ENUMS.flaw_severity.has(fl.severity), `${label}: invalid latent_flaw severity ${fl.severity}`);
@@ -320,7 +331,7 @@ runCheck('1. BUNDLE.md, Gemini export SKILL.md & ZIP exist, stay in sync, and me
   return `Export=${existingExport.length} chars (${Buffer.byteLength(existingExport, 'utf8')} B), BUNDLE=${existingBundle.length} chars, ZIP=${existingZip.length} B, sha256:${compiled.digest}`;
 });
 
-runCheck('2. SKILL.md YAML frontmatter, MLA-v1.4 consistency & removed-feature hygiene', () => {
+runCheck('2. SKILL.md YAML frontmatter, MLA-v1.4.1 consistency & removed-feature hygiene', () => {
   const skillMd = fs.readFileSync(path.join(skillDir, 'SKILL.md'), 'utf8');
   const fmMatch = skillMd.match(/^---\r?\n([\s\S]*?)\r?\n---/);
   assert.ok(fmMatch, 'Missing YAML frontmatter in SKILL.md');
@@ -396,7 +407,7 @@ runCheck('3. Every GitHub Raw URL in SKILL.md, BUNDLE.md, and README.md resolves
   return `${checked.size} main paths, pinned URL and ${MODULE_ORDER.length} complete modules`;
 });
 
-runCheck('4. Canonical MLA-v1.4 scoring, 50-topic taxonomy, 18 difficulty anchors & 4-stage homework coverage', () => {
+runCheck('4. Canonical MLA-v1.4.1 scoring, 50-topic taxonomy, 18 difficulty anchors & 4-stage homework coverage', () => {
   const exportSkill = fs.readFileSync(path.join(repoRoot, 'exports', 'math-lesson-analysis', 'SKILL.md'), 'utf8');
   for (const token of ['上传文件', 'Create document', '原始字节', 'application/vnd.google-apps.*', '.gdoc', '未归档/未核验', '首次上传起', '强制 MIME `text/plain`', '禁止 `text/markdown`', '不再重试另建']) {
     assert.ok(exportSkill.includes(token), 'Missing ordinary-file delivery guard: ' + token);
@@ -503,7 +514,7 @@ runCheck('6. Sample report schema compliance, concise length & no teacher-eval/n
   return `6 atomic items, ${stats.analyticalChineseChars} analytical Chinese chars, ~${stats.estTokens} est. tokens`;
 });
 
-runCheck('7. JSON MLA-v1.4 additive compatibility (template & sample_data.json), 50-topic check, enums, time closure & ceilings', () => {
+runCheck('7. JSON MLA-v1.4.1 additive compatibility (template & sample_data.json), 50-topic check, enums, time closure & ceilings', () => {
   const sampleData = JSON.parse(fs.readFileSync(path.join(skillDir, 'examples/sample_data.json'), 'utf8'));
   validateJsonPayload(sampleData, 'sample_data.json');
 
@@ -516,9 +527,9 @@ runCheck('7. JSON MLA-v1.4 additive compatibility (template & sample_data.json),
   return `sample_data.json (${sampleData.items.length} items, ${sampleData.adaptive_homework.length} HW) & report_template.md schema 100% compatible`;
 });
 
-runCheck('8. Scoring examples calibration coverage (10 cases) & privacy/PII hygiene', () => {
+runCheck('8. Scoring examples calibration coverage (13 cases) & privacy/PII hygiene', () => {
   const scoring = fs.readFileSync(path.join(skillDir, 'examples/scoring_examples.md'), 'utf8');
-  for (let i = 1; i <= 10; i++) {
+  for (let i = 1; i <= 13; i++) {
     assert.ok(scoring.includes(`## 案例 ${i}：`), `Missing calibration case ${i}`);
   }
 
@@ -538,7 +549,26 @@ runCheck('8. Scoring examples calibration coverage (10 cases) & privacy/PII hygi
     }
   }
   walk(skillDir);
-  return '10 calibration cases present; zero media/PII artifacts';
+  return '13 calibration cases present; zero media/PII artifacts';
+});
+
+runCheck('9. Regression: per-item formats, actual hints, and corrected P', () => {
+  const s = JSON.parse(fs.readFileSync(path.join(skillDir, 'examples/sample_data.json'), 'utf8'));
+  const jsonMatch = fs.readFileSync(path.join(skillDir, 'references/report_template.md'), 'utf8').match(/```json\n([\s\S]*?)\n```/);
+  const t = JSON.parse(jsonMatch[1]);
+  const byId = Object.fromEntries(s.items.map(x => [x.item_id,x]));
+  assert.equal(byId.Q3.response_format,'short_answer'); assert.equal(byId.Q3.max_hint,'H0');
+  assert.equal(byId.Q3.score_p,10); assert.equal(byId.Q3.latent_flaws.length,0);
+  assert.equal(byId.Q2a.response_format,'full_solution'); assert.equal(byId.Q4a.response_format,'formal_proof');
+  for (const it of [byId.Q2a,t.items[0]]) {
+    assert.equal(it.quality_q,10); assert.equal(it.max_hint,'H1');
+    assert.equal(it.score_p,9); assert.equal(it.errors[0].severity,'Critical');
+    assert.equal(it.errors[0].resolved,true); assert.equal(it.latent_flaws.length,0);
+  }
+  const bad = structuredClone(t); bad.items[0].errors[0].resolved = false;
+  assert.throws(() => validateJsonPayload(bad,'unresolved omission'), /unresolved critical error/);
+  assert.equal(t.schema_version,SCHEMA_VERSION); assert.equal(t.rubric_version,RUBRIC_VERSION);
+  return 'short-answer no full-solution penalty; corrected Critical Q10→P9; reject unresolved omission at Q10; schema v1.4 retained';
 });
 
 console.log(`\nSummary: ${passed} passed, ${failed} failed.`);

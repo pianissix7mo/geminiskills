@@ -1,4 +1,4 @@
-# 证据分级与置信度标准（`MLA-v1.4`）
+# 证据分级与置信度标准（`MLA-v1.4.1`）
 
 全局原则见 `SKILL.md` 第四节，音画与窗口特性见 `math_classroom_ingest.md`。
 
@@ -9,4 +9,4 @@
 - **交叉核验与 `Base-Zone Leakage`**：孤立笔误自纠或 `H1(CALC-RESCUE)` 标 `Slip`（偶发失误），同类错 `>=2` 次或暴露错概念才判系统缺陷；若同一课**保分带（`D<=4.0`）跨题累计 `>=2` 处实发失误**（不同题的 `E-CALC`/`E-READ`/`E-ENCODE`/`LF-DOMAIN`），标 **`Base-Zone Leakage`**（`summary.base_zone_leakage: true`）。严禁将高师主导、锁屏或纸面静思臆测为低主动性/人格态度问题；全文零内部矛盾。
 - **作业 Anti-Cheese 校验**：全部作业题须独立求解、可算部分 Python 验算（抽样不代证明），并核查无绕开目标考点的意外暴力/特值秒杀捷径（非刻意多解则改参或换题）。
 
-<!-- MLA-v1.4 EOF evidence_standards.md -->
+<!-- MLA-v1.4.1 EOF evidence_standards.md -->

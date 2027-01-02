@@ -1,8 +1,8 @@
-# 逐题诊断、作答格式与错误分类标准（`MLA-v1.4`）
+# 逐题诊断、作答格式与错误分类标准（`MLA-v1.4.1`）
 
 ## 1. 独立核验、作答格式与耗时原则
 - **独立求解与词表**：逐小问核验答案、定义域、边界、充要性与最优思路，客观指出题面/板书瑕疵（不归咎学生）；做反工具中心核验，区分 `NOT-TAUGHT` 与 `REASONING-GAP`。每问按 `topic_taxonomy.md` 精确标 `domain/main_topic/aux_topics`，细点留 `kps`。
-- **作答格式（`response_format`）**：`short_answer`（Gauss/Pascal/Cayley/Fermat/AMC/AIME/**Euclid Lightbulb**/CIMC & CSMC A）｜`full_solution`（**Euclid Q4–Q8**、CIMC/CSMC B、COMC B、高中/大学解答题）｜`formal_proof`（**Euclid Q9–Q10**、COMC C、CMO、大学证明题）。
+- **作答格式（`response_format`）逐小问确定**：优先课堂明确的训练要求；真题默认核该小问原卷官方标识（如 Euclid Lightbulb → `short_answer`，Full Solution → `full_solution`）；题意明确要求证明普遍命题时为 `formal_proof`，不是所有求值/计数/求解全解题都属证明。禁止仅凭题号或大题编号定格式。Gauss/Pascal/Cayley/Fermat/AMC/AIME、CIMC/CSMC A 常为短答；CIMC/CSMC B、COMC B 常为全解；COMC C/CMO 和大学题依题意。缺明确要求时保守按短答，不臆造书写门槛；若真实课上明确要求完整解答/证明则注明依据。
 - **原始耗时与防虚假精度**：用原始 `HH:MM:SS`，有锚点时 `end - start == duration_sec == sum(phase_sec)`。不可可靠拆分时并入主阶段（或 `instruction`）；`ten_x_sec` 属包含项，不重复相加。
 
 ## 2. 思路来源、模仿风险与六分诊断
@@ -17,6 +17,6 @@
   - `Major`：答案碰巧对但漏检非平凡条件或实质断层（对数未验域、枚举代证、`LF-SUFF`、除可能零含参）→ 扣 `Q` 至 `7–8`，入高风险 `LF-*`。
   - `Minor`：非关键瑕疵、题干隐含条件未重申（`distinct` 未写 $d\neq 0$）或短答偏乱 → 短答扣 `0–1`，禁排 `Critical/Major` 前。
   - `Optional`：实数域或题干前提显然成立（$1+x^2\neq 0$、正数未写 $a\neq 0$）→ **零扣分、不入风险榜、不写 JSON**。
-  - **分格式校准**：`short_answer`（含 Lightbulb）只看精确结果，跳步零扣分；**`full_solution`**（Euclid Q4–Q8、CIMC/CSMC B、COMC B）中省略关键求解步、“Determine all…”未证无他解（`LF-SUFF`）、小数替精确最简值（`E-ENCODE`）、无依据断言关键性质（`LF-RIGOR`）均按 **`Major`** 计；`formal_proof` 对 `LF-QUANT`/`LF-SUFF`/`LF-CASE`/`LF-RIGOR` 严格按 `Major`/`Critical` 计。
+  - **分格式校准**：`short_answer`（含 Lightbulb）只看精确结果，跳步/未写充分性论证零扣分；只记真实实错或独立证据显示的理解缺口，不因短答未写完整过程虚构 Major；**`full_solution`**（按该小问实际要求）中省略关键求解步、“Determine all…”未证无他解（`LF-SUFF`）、小数替精确最简值（`E-ENCODE`）、无依据断言关键性质（`LF-RIGOR`）均按 **`Major`** 计；`formal_proof` 对 `LF-QUANT`/`LF-SUFF`/`LF-CASE`/`LF-RIGOR` 严格按 `Major`/`Critical` 计。
 
-<!-- MLA-v1.4 EOF analysis_methodology.md -->
+<!-- MLA-v1.4.1 EOF analysis_methodology.md -->
