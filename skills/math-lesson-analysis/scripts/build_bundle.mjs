@@ -23,11 +23,12 @@ const legacyBundle = path.join(repoRoot, 'skills', 'math_lesson_analysis', 'BUND
 const exportSkillPath = path.join(repoRoot, 'exports', 'math-lesson-analysis', 'SKILL.md');
 const exportZipPath = path.join(repoRoot, 'exports', 'math-lesson-analysis-gemini.zip');
 
-export const RUBRIC_VERSION = 'MLA-v1.3';
+export const RUBRIC_VERSION = 'MLA-v1.4';
 
-export const RELEASE = 'MLA-v1.3.5';
+export const RELEASE = 'MLA-v1.4';
 export const MODULE_ORDER = [
   'references/math_classroom_ingest.md',
+  'references/topic_taxonomy.md',
   'references/difficulty_rubric.md',
   'references/hint_levels.md',
   'references/competency_rubric.md',
@@ -50,7 +51,7 @@ function makeEmbeddedSkillBody(skillBody, label) {
     [
       `## 二、内嵌规范`,
       '',
-      `通读并核对 ${RELEASE}、依序七个 MODULE 及各自同版 EOF 文件名，末行须为 <!-- ${RELEASE} EOF -->。缺段停用，否则不重读。`,
+      `通读并核对 ${RELEASE}、依序八个 MODULE 及各自同版 EOF 文件名，末行须为 <!-- ${RELEASE} EOF -->。缺段停用，否则不重读。`,
       '',
     ].join('\n')
   );
