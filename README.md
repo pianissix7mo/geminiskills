@@ -2,13 +2,13 @@
 
 这个公开仓库存放给 Gemini 和 Antigravity 使用的项目指令。
 
-## 数学课堂多模态分析（`math-lesson-analysis`｜`MLA-v1.4`）
+## 数学课堂多模态分析（`math-lesson-analysis`｜`MLA-v1.4.1`）
 
 面向一对一（或小班）G7–10 竞赛（Gauss/Pascal/Cayley/AMC 8–10/CIMC）、高中/大学基础数学、Euclid（冲前 25% 与冲荣誉榜）及高阶竞赛（Fermat/CSMC/COMC/AIME/CMO）教学，适配 [`math-classroom`](https://github.com/pianissix7mo/math-classroom) 本地导出的录课文件（兼容新版“独立 `<=59` 分钟分段 MP4 + 纯元数据 ZIP”与旧版完整课程 ZIP）。每节课最多输出三份标准化文件：**`<前缀>_课堂分析.md`**（按需以 `.docx` 替换）、**`<前缀>_课堂数据.json`**，以及有作业时的 **`<前缀>_Homework.pdf`**（**严禁生成或转换为 Google Docs**）。
 
-### `MLA-v1.4` 核心特点
+### `MLA-v1.4.1` 核心特点
 - **正交学习主动性（`Proactivity`）**：新增独立行为维（`1.0–5.0`），**严格豁免 `D_verified` 难度封顶**且覆盖讲授/新知期，基于起手破冰、讲授求真、求助品质与表达延伸四柱客观时间戳评分；配高师主导/锁屏 `opportunity_constrained` 置信降档、探究型提问不降 `C6` 与反人格标签铁律。
-- **Euclid 冲前 25% 与多赛道精细化**：显式区分 `short_answer` / `full_solution` / `formal_proof` 作答格式与严谨口径；**`full_solution`（如 Euclid Q4–Q8、CIMC/CSMC B）正式启用 `C3`**；新增 `H1(CALC-RESCUE)`、`H3(CRUX)`、`cued_mimicry`（同构模仿风险）、生产性失败保护与 `Base-Zone Leakage`（保分带 `D<=4.0` 跨题失血监测）；完整保留 `D1.0–D10.0`（补全 G7–10 锚点与 18 个跨领域标定锚点）、`P0–P10`、`U0–U4`、`M0–M4`、`C1–C8` 及对 `MLA-v1.3` 100% 增量兼容的 JSON Schema。
+- **Euclid 冲前 25% 与多赛道精细化**：显式区分 `short_answer` / `full_solution` / `formal_proof` 作答格式与严谨口径；**`full_solution`（按每小问原卷标识与实际作答要求，不按题号）正式启用 `C3`**；新增 `H1(CALC-RESCUE)`、`H3(CRUX)`、`cued_mimicry`（同构模仿风险）、生产性失败保护与 `Base-Zone Leakage`（保分带 `D<=4.0` 跨题失血监测）；完整保留 `D1.0–D10.0`（补全 G7–10 锚点与 18 个跨领域标定锚点）、`P0–P10`、`U0–U4`、`M0–M4`、`C1–C8` 及对 `MLA-v1.3` 100% 增量兼容的 JSON Schema（`schema_version` 仍为 MLA-v1.4；新评分版本记录在 `rubric_version`）。
 - **MathQA 4 域 50 词精准对齐与四段式作业**：新增 [`topic_taxonomy.md`](skills/math-lesson-analysis/references/topic_taxonomy.md) 逐字对齐 `MathQA_Final_14642.sqlite`（`questions` + `question_topics` 14,642 题，`difficulty 4.5–8.5`）的 4 Domain / 50 标准 Topic（细考点留在 `kps`），释放主/辅双通道检索与跨 Domain 去标签交叉选题；作业按赛道分轨（120–180 min：G7–10 15–24 题［Cayley Q20 短答 20–30 题］、基础课 12–18 题、Euclid 前 25% 10–14 题、荣誉榜/CMO 4–8 题），按四段式认知结构编排（含 20–30% 去标签交叉辨识区与 Listki `(a)(b)` 阶梯链）并增加 Anti-Cheese 防暴力捷径校验；严格学生级查重，纯英文一题一页零泄密，不生成教师解答。
 - **精简去重与普通文件归档守卫**：严禁输出教师评价、教学改进建议、下节课教学计划、`next_lesson_actions` 或人格标签；严格按 `学生根目录` / `json/` / `homework/` 归档原始字节（`.md` 强制 MIME `text/plain` 禁转 GDoc）。
 
@@ -20,7 +20,7 @@
 请完整读取以下单课分析入口，按其加载协议执行。入口跟随 main，远程规范锁定至对应提交。
 https://raw.githubusercontent.com/pianissix7mo/geminiskills/main/skills/math-lesson-analysis/SKILL.md
 
-核心要求（MLA-v1.4，对 MLA-v1.3 JSON 100% 增量向下兼容）：
+核心要求（MLA-v1.4.1，对 MLA-v1.3 JSON 100% 增量向下兼容）：
 - 若规范未完整加载，立即停止并列出失败 URL，严禁自造评分标准或格式。
 - 仅观察分析学生表现与主动性并生成针对性作业，不评价教师、不写下节课教学计划、不输出 next_lesson_actions、人格标签或逐字稿。
 - 先生成真实原文件，仅用 Drive「上传文件」传原始字节，Markdown 保留 .md 文件名，首次及每次上传均强制 MIME `text/plain`，禁用 `text/markdown`；禁止用 Drive/Docs「创建文档 / Create document」或转换；每课最多交付 3 个真实原文件并归档核验：报告 → `My Drive/Math Student Analysis/<学生姓名>/`，JSON → `.../json/`，有作业时的英文学生版 `_Homework.pdf`（一题一页、无答案提示标签） → `.../homework/`（无作业不生成空 PDF）。若上传受阻，明报阻塞并提供下载/可复制兜底。
@@ -31,14 +31,14 @@ https://raw.githubusercontent.com/pianissix7mo/geminiskills/main/skills/math-les
 ### 方式二：可靠备用导入方式（Gemini Web 无法联网抓取时）
 
 - **Gemini Web Skill / Gem 知识文件导入**：直接上传最新 [`exports/math-lesson-analysis-gemini.zip`](exports/math-lesson-analysis-gemini.zip) 或单文件 [`exports/math-lesson-analysis/SKILL.md`](exports/math-lesson-analysis/SKILL.md) / [`BUNDLE.md`](skills/math-lesson-analysis/BUNDLE.md)（均已完整内嵌全部 8 份规范）。
-- **单次对话直拖**：在聊天框把本地 `BUNDLE.md` 与本课 MP4 + 元数据 ZIP 一并上传，附一句“按 `BUNDLE.md`（MLA-v1.4）分析本节录课，交付 `.md`、`.json` 及适用的学生作业 PDF 并按规范归档核验，严禁 Google Docs”。
+- **单次对话直拖**：在聊天框把本地 `BUNDLE.md` 与本课 MP4 + 元数据 ZIP 一并上传，附一句“按 `BUNDLE.md`（MLA-v1.4.1）分析本节录课，交付 `.md`、`.json` 及适用的学生作业 PDF 并按规范归档核验，严禁 Google Docs”。
 - **Antigravity / Gemini CLI 本地目录**：直接挂载 `skills/math-lesson-analysis/` 即可自动发现。
 
 ### 模块结构与维护命令
 
 - 核心入口：[SKILL.md](skills/math-lesson-analysis/SKILL.md)｜单链接编译包：[BUNDLE.md](skills/math-lesson-analysis/BUNDLE.md)｜Gemini 导出包：[exports/math-lesson-analysis-gemini.zip](exports/math-lesson-analysis-gemini.zip)
 - 规范模块：[`references/`](skills/math-lesson-analysis/references/)（`math_classroom_ingest.md`、`topic_taxonomy.md`、`difficulty_rubric.md`、`hint_levels.md`、`competency_rubric.md`、`evidence_standards.md`、`analysis_methodology.md`、`report_template.md`）
-- 标定示例：[`sample_report.md`](skills/math-lesson-analysis/examples/sample_report.md) + [`sample_data.json`](skills/math-lesson-analysis/examples/sample_data.json)（60 分钟完整匿名范例）、[`scoring_examples.md`](skills/math-lesson-analysis/examples/scoring_examples.md)（10 组 `MLA-v1.4` 边界校准案例）
+- 标定示例：[`sample_report.md`](skills/math-lesson-analysis/examples/sample_report.md) + [`sample_data.json`](skills/math-lesson-analysis/examples/sample_data.json)（60 分钟完整匿名范例）、[`scoring_examples.md`](skills/math-lesson-analysis/examples/scoring_examples.md)（10 组 `MLA-v1.4.1` 边界校准案例）
 - 更新规范后重新编译（同步更新 `BUNDLE.md` 与 `exports/`）并运行自检：
 
 ```bash

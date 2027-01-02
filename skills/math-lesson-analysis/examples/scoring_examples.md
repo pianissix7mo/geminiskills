@@ -1,6 +1,6 @@
-# 评分一致性与边界场景校准示例库（MLA-v1.4）
+# 评分一致性与边界场景校准示例库（MLA-v1.4.1）
 
-本文件提供 10 组标准化校准案例，覆盖 `MLA-v1.4` 全部核心规则（分问独立、未学隔离、反过度严苛、`U3/U4` 与 `cued_mimicry` 严控、教师截停、`D_verified` 硬封顶、`full_solution → C3`、`H1(CALC-RESCUE)` vs `H3(CRUX)`、`Proactivity` 正交评估与 `Base-Zone Leakage`）。
+本文件提供 13 组标准化校准案例，覆盖 `MLA-v1.4.1` 全部核心规则（分问独立、未学隔离、反过度严苛、`U3/U4` 与 `cued_mimicry` 严控、教师截停、`D_verified` 硬封顶、`full_solution → C3`、`H1(CALC-RESCUE)` vs `H3(CRUX)`、`Proactivity` 正交评估与 `Base-Zone Leakage`）。
 
 ---
 
@@ -12,7 +12,7 @@
 - `Q1c`（`D4.5`, `full_solution`）：漏边界解 `(2,48)` → `P = 6/10`, `H2`, `U2(M)`, `COMPLETED`
 - `Q1d`（`D6.5`, `formal_proof`）：卡壳后师直接代解（未测 `H1–H3`）→ `P = 1/10`, `H5(未测H1–H3)`, `U1(L)`, `COMPLETED`
 - **错误评法**：把整道题合并评成 `D6.5 / 4/10 / H5 / U2`，掩盖了 `Q1a` 独立满分的事实。
-- **MLA-v1.4 正确评定**：
+- **MLA-v1.4.1 正确评定**：
   - 速览表与 JSON 拆成 4 个独立单元 `Q1a–Q1d`，各自保留独立 `(D, 格式, P, H, U, 耗时)`。
   - 若需大题参考总分，按难度加权 $\operatorname{round}\!\left(\frac{2.0\times 10 + 3.5\times 5 + 4.5\times 6 + 6.5\times 1}{2.0+3.5+4.5+6.5}\right)=4/10$，并注明 `H` 分布为 `a:H0/b:H2/c:H2/d:H5(未测H1–H3)`。
 
@@ -23,7 +23,7 @@
 ### 场景：前 200 个三角形数求和（`D4.5`）
 - 学生独立求差分并算出 $T_{200}=20100$ 后卡住；教师引入 $\Sigma$ 符号与双写法配对消元，学生问 “What is that? The sigma? No” 明确未学过 $\Sigma$；随后教师讲完公式，学生算得终值后仅说 “Okay”。
 - **错误评法**：评 `P = 2/10`, `E-CONCEPT`, `M0` 并扣减 `C2/C5/C6`，同时在综合诊断写“未主动提问”。
-- **MLA-v1.4 正确评定**：
+- **MLA-v1.4.1 正确评定**：
   - 性质/状态：`评估转讲授 / COMPLETED / NOT-TAUGHT`；`P = N/A（未学前置，尝试参考 2/10）`（JSON 记 `attempt_p_ref: 2`, `include_in_ability_calc: false`）。
   - 独立核验注明：$\Sigma$ 仅是记号，并非本题唯一前提（亦可用初等配对），故客观记录尝试阶段未突破，但**严禁以未学 $\Sigma$ 扣减 `C2/C3/C5/C6`**，不误标 `E-CONCEPT`。
   - 知识点记 `ALG/西格玛求和` = `M0(未学)`；后半段新知吸收 `U_teach = U1(L)`。
@@ -34,7 +34,7 @@
 ## 案例 3：四级严重度分级与分格式口径（杜绝 `Optional` 充数，防 Euclid 误判）
 
 ### 场景：数列短答题组 vs Euclid Q6 Full Solution
-| 现象 | 错误评法 | MLA-v1.4 正确分级与处理 |
+| 现象 | 错误评法 | MLA-v1.4.1 正确分级与处理 |
 |---|---|---|
 | 实数域约去 $1+x^2$ 未写 $1+x^2\neq 0$ | 记 `LF-CASE` 并扣分 | **`Optional`**：实数域显然成立，**零扣分、不进风险清单** |
 | 题干已给 `positive numbers`，消去 $a$ 未写 $a\neq 0$ | 记 `LF-DOMAIN` 扣分 | **`Optional`**：题干已明示正数，**零扣分、不进风险清单** |
@@ -47,7 +47,7 @@
 
 ## 案例 4：真懂验证 `U0–U4` 与 `cued_mimicry` 严控
 
-| 学生表现情境 | 错误评法 | MLA-v1.4 正确评定 | 原因 |
+| 学生表现情境 | 错误评法 | MLA-v1.4.1 正确评定 | 原因 |
 |---|---|---|---|
 | **情境 4a**：独立算出容斥结果，但被问“为何减 77 倍数”说不清 | `U3(M)` | **`U2(M)`** | 无法阐明核心原理，只达部分应用 `U2` |
 | **情境 4b**：刚讲完例题，紧接同构原题 `H0` 秒解 | `U4(H)` 且抬高 `D_verified` | **`U3(M)`, `cued_mimicry: true`** | 同构模仿置信封顶 `M`，不可单凭抬 `D_verified`，作业交叉区验真 |
@@ -60,7 +60,7 @@
 
 ### 场景：等比分组求前三项（`D3.5`）
 - 学生 `H0` 迅速算出 $r=\pm\sqrt{5}$，问 “That's the answer?”（漏看题干问前三项）；教师圈出 “first three terms” 提醒后，认为核心考点已测完即主动切入下一题。
-- **MLA-v1.4 正确评定**：`completion_status: TEACHER-STOP`；仅记截停前已实发的 `E-ENCODE(Minor)`，截停后未执行步**不判不会或 `LF-*`**；`P = 8/10 (暂定, TEACHER-STOP)`，`U = U3(M)`。
+- **MLA-v1.4.1 正确评定**：`completion_status: TEACHER-STOP`；仅记截停前已实发的 `E-ENCODE(Minor)`，截停后未执行步**不判不会或 `LF-*`**；`P = 8/10 (暂定, TEACHER-STOP)`，`U = U3(M)`。
 
 ---
 
@@ -84,7 +84,7 @@
 ## 案例 8：数据缺失与分段截断边界处理
 
 - 教师仅上传 `Part 1`（缺 `timemap` 与 `Part 2`），Q4b 在 `00:59:00` 未解完即截断。
-- **MLA-v1.4 正确处理**：`data_integrity: M`、`assessment_confidence: M`；用右下角 ASS 时钟还原 Q1–Q4a 耗时并保证 `end - start == duration_sec == sum(phase_sec)`；Q4b 记 `NOT-OBSERVED`, `P: N/A`, `U: N/A`, `include_in_ability_calc: false`。
+- **MLA-v1.4.1 正确处理**：`data_integrity: M`、`assessment_confidence: M`；用右下角 ASS 时钟还原 Q1–Q4a 耗时并保证 `end - start == duration_sec == sum(phase_sec)`；Q4b 记 `NOT-OBSERVED`, `P: N/A`, `U: N/A`, `include_in_ability_calc: false`。
 
 ---
 
@@ -99,3 +99,14 @@
 
 - **情境 10a（`H1(CALC-RESCUE)`）**：Euclid Q7(`D4.5`) 学生独立建出正确方程与分类，仅展开时把 $3\times 9$ 写成 $24$，教师顺口指出 “$3\times 9$ is $27$” → 记 `H1` + `hint_qualifier: "CALC-RESCUE"` + `E-CALC(Minor, Slip)`，**不升 `H2`、不压 `C6`、不阻 `D_verified`**，`P = 9/10`。
 - **情境 10b（`H3(CRUX)`）**：Euclid Q8b(`D5.5`) 核心壁垒是作对称点 $P'$，教师仅说一句 “Try reflecting $P$ across $AB$” 随后学生独立算完 → 记 `H3` + `hint_qualifier: "CRUX"` + `crux_hint_given: true`，**`P` 上限收紧至 `5/10`**，且**该问不得用于抬高 `C2/C6` 的 `D_verified` 上限**。
+
+---
+
+## 案例 11：按每小问标识及实际要求定格式
+- 2026 Euclid Q9(a) 求多项式，若原卷标 Full Solution，应记 `full_solution`，Q9(b) 要求证明才记 `formal_proof`。另年 Q6 的 Lightbulb 小问仍为 `short_answer`；只答正确短答且无实错，Q10、H0→P10；全短答 C3=N/A。课堂明确改作完整解答练习时注明依据。
+
+## 案例 12：提问和实给提示解耦
+- 学生没起手便问“怎么做”，老师仅说“自己试试”，学生随后独立解出，记 H0、零次及客观求助行为。若教师确实给方向“画图”才是 H2；点破决定性构造才是 H3(CRUX)。同一句求助不能推定不同等级帮助。
+
+## 案例 13：初答漏解及终答评分
+- (A) 初答漏退化分支，H1“检查所有情况”后学生自行补全并闭环：E-LOGIC Critical、resolved:true、无终答 LF，Q10→P9。(B) 轻推后仍漏解：Critical、resolved:false、Q6→P6，不能给8或9。(C) H0 学生自行补全而非老师代写：初错仍保留、resolved:true；若完整终答且无瑕疵，Q10、P10。不能把老师的正确板书当作学生的终答。

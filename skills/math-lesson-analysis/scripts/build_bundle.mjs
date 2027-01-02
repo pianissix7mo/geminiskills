@@ -23,9 +23,9 @@ const legacyBundle = path.join(repoRoot, 'skills', 'math_lesson_analysis', 'BUND
 const exportSkillPath = path.join(repoRoot, 'exports', 'math-lesson-analysis', 'SKILL.md');
 const exportZipPath = path.join(repoRoot, 'exports', 'math-lesson-analysis-gemini.zip');
 
-export const RUBRIC_VERSION = 'MLA-v1.4';
+export const RUBRIC_VERSION = 'MLA-v1.4.1';
 
-export const RELEASE = 'MLA-v1.4';
+export const RELEASE = 'MLA-v1.4.1';
 export const MODULE_ORDER = [
   'references/math_classroom_ingest.md',
   'references/topic_taxonomy.md',

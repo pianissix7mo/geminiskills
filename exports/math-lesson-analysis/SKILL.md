@@ -3,14 +3,14 @@ name: math-lesson-analysis
 description: 单节数学录课诊断与作业生成（single-lesson math recording analysis）。分析 math-classroom G7–10 竞赛（Gauss/Pascal/Cayley/AMC 8–10/CIMC）、高中/大学基础、Euclid（冲前25%/荣誉榜）及 Fermat/CSMC/COMC/AIME/CMO 课堂，输出中文报告、追踪 JSON、经独立验算的英文作业 PDF。不用于跨课汇总、单题答疑或教师考评。
 compatibility: 本地规范或 GitHub Raw，课堂材料，选用 Python，PDF 编译与 Drive 读写。
 metadata:
-  version: MLA-v1.4
+  version: MLA-v1.4.1
 ---
 
-# 单节数学课堂分析（MLA-v1.4）
+# 单节数学课堂分析（MLA-v1.4.1）
 
 ## 一、定位与边界
 
-只做单课 Level 1 分问记录、Level 2 能力与独立主动性观察及四段式自适应作业。评分与 JSON `schema_version` 升级为 `MLA-v1.4`（对 `MLA-v1.3` 100% 增量向下兼容，不删改既有键名，不重算历史或汇总 Level 3）。
+只做单课 Level 1 分问记录、Level 2 能力与独立主动性观察及四段式自适应作业。评分版本 `MLA-v1.4.1`，JSON `schema_version` 保持 `MLA-v1.4`，以新增 `rubric_version` 记录评分版本（对 `MLA-v1.3` 100% 增量向下兼容，不删改既有键名，不重算历史或汇总 Level 3）。
 - 最多 3 件：中文 `课堂分析.md`（按需改为 .docx，二选一）、`课堂数据.json`，有作业只加纯英文 `_Homework.pdf`，不生成教师解答或额外 `.txt`。先生成真实原文件，仅用 Drive「上传文件」传原始字节；Markdown 首次及每次上传均保留 .md 文件名、强制 MIME `text/plain`，禁用 `text/markdown`（会自动转成 GDoc）。禁止「创建文档 / Create document」、Docs 导出或转换。不能保证普通文件及指定 MIME 时不试传，给下载并标未归档，按模板 §1 回查。
 - 不做：教师评价、教学改进建议、下节课教学计划、`next_lesson_actions`、人格/态度标签、改写共享题库、完整逐字稿、冗长过程说明与中间日志。
 
@@ -18,7 +18,7 @@ metadata:
 
 ## 二、内嵌规范
 
-通读并核对 MLA-v1.4、依序八个 MODULE 及各自同版 EOF 文件名，末行须为 <!-- MLA-v1.4 EOF -->。缺段停用，否则不重读。
+通读并核对 MLA-v1.4.1、依序八个 MODULE 及各自同版 EOF 文件名，末行须为 <!-- MLA-v1.4.1 EOF -->。缺段停用，否则不重读。
 
 ---
 
@@ -42,7 +42,7 @@ metadata:
 4. **原题做对 ≠ `U4`，同构模仿 ≠ 独立迁移**：常规原题 `H0` 上限 `U3`；紧随同构例题标 `cued_mimicry: true`（置信封顶 `M`）；`U4` 需变式、跨表征或深阐明硬证据。
 5. **无证据即 `N/A`、不虚构**：未测维度（含全课仅 `short_answer`、无 `full_solution`/`formal_proof` 时的 `C3`）标 `N/A`，不造虚假精度。
 6. **`C1–C8` 受 `D_verified` 硬封顶；主动性正交独立**：`Proactivity` 豁免难度封顶且覆盖讲授期；窗口受限标 `opportunity_constrained` 降置信；探究/定位提问不降 `C6`；禁贴人格/态度标签。
-7. **提示重质、分格式严谨与反过度严苛**：`H1(CALC-RESCUE)` 不压独立度；`H3(CRUX)` 限 `P<=5` 且不抬 `C2/C6` 上限；按 `short_answer`/`full_solution`/`formal_proof` 分轨判严谨，`Optional` 零扣分；自纠与生产性失败不降 `U`。
+7. **提示重质、分格式严谨与反过度严苛**：`H1(CALC-RESCUE)` 不压独立度；`H3(CRUX)` 限 `P<=5` 且不抬 `C2/C6` 上限；按每小问实际要求分轨判严谨，不按题号；H 仅记实际提示；P 按终答质量与提示计分，初错与修正状态分记，`Optional` 零扣分；自纠与生产性失败不降 `U`。
 8. **先独立求解再判对错或出题**：不照抄板书；可算部分用 Python 或代回/二解核对，抽样不代证明；作业须过独立验算与 Anti-Cheese，未验禁入卷及 JSON。
 9. **词表对齐、学生查重与四段式作业**：按 `topic_taxonomy.md` 标 `domain/main_topic/aux_topics`（细点留 `kps`）；先查该生 `homework/` 与 `json/` 排已用库题；按赛道配 120–180 分钟（约 1/3 查 `My Drive/Math` 题库 `D>=4.5` 双通道，2/3 按真题 > 变式改编 > 原创补齐，基础课可不用库），含去标签交叉区，学生卷零泄密，见模板 §4。
 
@@ -50,7 +50,7 @@ metadata:
 
 <!-- MODULE 1/8: math_classroom_ingest.md -->
 
-# `math-classroom` 多模态解析规范（`MLA-v1.4`）
+# `math-classroom` 多模态解析规范（`MLA-v1.4.1`）
 
 ## 1. 输入格式
 
@@ -78,13 +78,13 @@ metadata:
 - **主动性多模态抓点（绑 `[HH:MM:SS]`，评分见 `competency_rubric.md` §6）**：① 切题首 10–30s/`10x` 后起手破冰动作；② `Worked Example`/`NOT-TAUGHT`/复盘期主动追问或预测；③ 卡点求助结构（先亮已试思路的定位型 vs 零尝试伸手型 vs `awayfocus` 回避）；④ 解锁执笔表达、追问多解/推广或试探压轴铺垫问。
 - **交互窗口受限（`opportunity_constrained`）**：若 `teacher_talk_ratio >= 0.75`、连续直入 `H4/H5` 或持续 `Student writing: locked` 遮蔽离线思考，标 `opportunity_constrained: true` 并写客观 `constraint_reason`（仅用于置信校准，不评价教师节奏）。
 
-<!-- MLA-v1.4 EOF math_classroom_ingest.md -->
+<!-- MLA-v1.4.1 EOF math_classroom_ingest.md -->
 
 ---
 
 <!-- MODULE 2/8: topic_taxonomy.md -->
 
-# MathQA 题库标准分类字典（`MLA-v1.4`）
+# MathQA 题库标准分类字典（`MLA-v1.4.1`）
 
 来源：`MathQA_Final_14642.sqlite`（`questions` 与 `question_topics`，14,642 题，14,642 `primary` + 30,521 `secondary`，难度 `4.5–8.5`；同名 `MathQA_Final_14642.csv` 为兜底只读副本）。
 
@@ -109,13 +109,13 @@ metadata:
 - **核心巩固**：查 `questions`（`domain`+`main_topic`+`difficulty`）；对辅标远多于主标的工具型 Topic（`代数式、指数与对数`、`相似、全等与比例`、`三角形、角度与长度`、`质数与因数分解`），**须 `JOIN question_topics` 查 `role='secondary'` 扩池**，再核 `kps`、前置与去重。
 - **去标签交叉辨识（`interleaved_mixed`）**：**通道 A（跨 Domain 伪装）**查 `question_topics` 中 `topic=本课 main_topic AND role='secondary'` 且 `questions.main_topic` 异域/异 Topic 的题；**通道 B（同域异策略）**选同 `domain` 相邻但方法异构的 `main_topic`。
 
-<!-- MLA-v1.4 EOF topic_taxonomy.md -->
+<!-- MLA-v1.4.1 EOF topic_taxonomy.md -->
 
 ---
 
 <!-- MODULE 3/8: difficulty_rubric.md -->
 
-# 题目客观难度与分问拆分标准（`MLA-v1.4`）
+# 题目客观难度与分问拆分标准（`MLA-v1.4.1`）
 
 ## 1. 定级与分问独立化
 
@@ -174,13 +174,13 @@ metadata:
 |8.5|几何|复杂多圆相切/射影调和点列证共线共点（反演/帕斯卡，CMO Q4 / USAMO P4）|
 |9.5|奥赛|非平凡极值构造+双计数/概率法完整证明（CMO Q5 / IMO P2/5）|
 
-<!-- MLA-v1.4 EOF difficulty_rubric.md -->
+<!-- MLA-v1.4.1 EOF difficulty_rubric.md -->
 
 ---
 
 <!-- MODULE 4/8: hint_levels.md -->
 
-# 提示分级与独立度标准（`MLA-v1.4`）
+# 提示分级与独立度标准（`MLA-v1.4.1`）
 
 ## 1. 提示等级（`H0–H5`，逐小问独立记，禁大题覆盖）
 
@@ -195,6 +195,7 @@ metadata:
 
 ## 2. 计数、效果、未测梯级与独立度
 
+- **只依据实际给出的数学帮助定 H0–H5**，不由学生问法、次数、求助意图或延迟推定。未给线索/仅中性回应后独立完成 → H0、零次；缺音画则记未核、降置信，不虚构提示。
 - **计数**：计实质提示 `H1–H5`（同轮连续补充计 1 次取最高级）；不计鼓励、设备确认、非数学翻译、勘误、`TEACHER-STOP`。格式：`最高 H3｜3次(H1×1,H2×1,H3×1)`。例题后半段交学生独立收尾可拆子任务记 `H`。
 - **效果**：`E+`（自主突破/纠错）、`E~`（推 1–2 步再卡）、`E-`（未吸收或滑 `H4/H5`）。
 - **未测梯级**：评估问由 `H0` 直跳 `H3(CRUX)/H4/H5`（未测 `H1–H3`），必注 **`未测 H1–H3 响应`**（`hint_ladder_unprobed: true`），降 `C6` 置信至 `M/L`，禁武断称重度依赖。等待时间有 `timemap` 客观记录，离线标不确定，**不评教师时机**。
@@ -204,21 +205,22 @@ metadata:
 
 - **`H1(CALC-RESCUE)`**：策略与逻辑全对、仅纯算术/抄写 Slip 被顺口指出 → 仍记 `H1` + `hint_qualifier: "CALC-RESCUE"` + `E-CALC(Slip)`，不升 `H2`、不降 `C6`、不阻 `D_verified`（`P` 上限 `9`）。
 - **`H3(CRUX)`**：题眼集中于单一构造/代换/不变量，教师简短点破该 Crux → 记 `hint_qualifier: "CRUX"`、`crux_hint_given: true`，**`P` 上限收紧至 `5`**，且**不得用于抬高 `C2/C6` 的 `D_verified` 上限**（多难点仅点常规局部工具仍为普通 `H3` 上限 `6`）。
-- **提问多 ≠ 依赖高**：先亮已推步骤并定位疑点或问边界/反例/多解（探究/定位型），仅获方向确认至多 `H1`，**不降 `C6` 且计为主动性正向证据**；零尝试问“怎么做”（伸手型）按常规记 `H2–H4`。
+- **提问多 ≠ 依赖高**：先亮已推步骤并定位疑点或问边界/反例/多解（探究/定位型），仅获中性回应为 `H0`，实际元认知轻推为 `H1`；提问本身**不降 `C6` 且计为主动性正向证据**。零尝试问“怎么做”只记录求助品质；实际获方向/脚手架/代推时才据 §1 内容定级。
 
-<!-- MLA-v1.4 EOF hint_levels.md -->
+<!-- MLA-v1.4.1 EOF hint_levels.md -->
 
 ---
 
 <!-- MODULE 5/8: competency_rubric.md -->
 
-# 表现（`P`）、理解（`U`）、掌握（`M`）、能力（`C1–C8`）与主动性（`Proactivity`）标准（`MLA-v1.4`）
+# 表现（`P`）、理解（`U`）、掌握（`M`）、能力（`C1–C8`）与主动性（`Proactivity`）标准（`MLA-v1.4.1`）
 
 ## 1. 表现分（`P0–P10` 整数或 `N/A`）
 
 - **状态前置**：评估/变式（`COMPLETED`）评 `0–10` 计均值；讲授例题（`Worked Example`）`P=N/A(讲授)` 仅评 `U`；评估转讲授（`NOT-TAUGHT`）记 `N/A(未学前置，尝试参考 X/10)`（`attempt_p_ref`）与 `U_teach`，不计均值且不扣 `C2/C3/C5/C6`；`TEACHER-STOP`/`TIME-LIMIT` 仅记截停前已实发问题，核心完记 `X/10(暂定)` 否则 `N/A`；`HOMEWORK`/`NOT-OBSERVED` 记 `P/U: N/A`。
-- **步 1 基础质量 `Q`（`0–10`）**：`10` 全对闭环无 `Crit/Maj`（短答仅 `Optional` 仍 10）｜`9` 核心全对仅 `Minor` 或自纠 `Slip`｜`7–8` 结论对但含 `Major` 潜漏（域/增根/含参零/充要/枚举外推或 `full_solution` 缺关键步/小数近似）｜`5–6` 核心转化或主分支对但卡死、`Crit` 漏解/逻辑错｜`3–4` 审题建模试探对但未破核心｜`1–2` 仅写少量条件公式且方向偏｜`0` 无有效尝试。
-- **步 2 提示封顶与扣减**：`H0` `P=Q`(上限10)｜`H1` 确认细节或 `H1(CALC-RESCUE)` `min(9,Q)`，助发实质错漏 `min(9,Q-1)`(上限9)｜`H2` `min(8,max(0,Q-1))`（多次 `-2`，上限8）｜普通 `H3` `min(6,max(0,Q-3))`(上限6)，**`H3(CRUX)` 收紧上限 `5`**（`min(5,max(0,Q-3))`）｜`H4` `min(4,max(0,Q-4))`(上限4)｜`H5` 卡壳代解 `min(2,Q)`（上限2；`NOT-TAUGHT` 记 `attempt_p_ref`）。均值取 `include_in_ability_calc=true` 算术平均并注 `N`。
+- **步 1 终答基础质量 `Q`（`0–10`）**：`10` 全对闭环无 `Crit/Maj`（短答仅 `Optional` 仍 10）｜`9` 核心全对仅 `Minor` 或自纠 `Slip`｜`7–8` 结论对但含 `Major` 潜漏（域/增根/含参零/充要/枚举外推或 `full_solution` 缺关键步/小数近似）｜`5–6` 核心转化或主分支对但卡死、`Crit` 漏解/逻辑错｜`3–4` 审题建模试探对但未破核心｜`1–2` 仅写少量条件公式且方向偏｜`0` 无有效尝试。
+- **初答与终答分记**：Q 看截至观察结束的学生实际终答（不得以老师代写当独立完成）。初答实错按当时严重度留痕；学生实证自修（含提示后自修）标 `errors[].resolved: true` 并附证据，未证实修正标 false。已修正实错不重复扣 Q；终答仍有的潜漏才记 `latent_flaws`。终答仍漏解不可因教师正确答案抬 Q；实证补正后才按实际终答评 Q，再扣提示。
+- **步 2 提示封顶与扣减**：`H0` `P=Q`(上限10)｜`H1` 确认细节或 `H1(CALC-RESCUE)` `min(9,Q)`，促使学生补正实质错漏 `min(9,max(0,Q-1))`(上限9)｜`H2` `min(8,max(0,Q-1))`（多次 `-2`，上限8）｜普通 `H3` `min(6,max(0,Q-3))`(上限6)，**`H3(CRUX)` 收紧上限 `5`**（`min(5,max(0,Q-3))`）｜`H4` `min(4,max(0,Q-4))`(上限4)｜`H5` 卡壳代解 `min(2,Q)`（上限2；`NOT-TAUGHT` 记 `attempt_p_ref`）。数值 P 须对应 `quality_q`（最终 Q；P=N/A 为 null）。初答漏解但经 H1 自行补全，终答完整 Q10→P9；轻推后仍漏解 Q5–6，P<=6。均值取 `include_in_ability_calc=true` 算术平均并注 `N`。
 
 ## 2. 真实理解（`U0–U4` 或 `N/A`）
 
@@ -243,7 +245,7 @@ metadata:
 |`6.0–6.5`|4.5|4.5|
 |`>=7.0`|5.0|5.0|
 
-- **`C3` 分轨门槛**：含有效评估的 **`full_solution`**（Euclid Q4–Q8、CIMC/CSMC B、COMC B、高中/大学完整解答）或 **`formal_proof`**（Euclid Q9–10、COMC C、CMO）即须评 `C3`；全课仅 `short_answer`（含 Lightbulb）时 **`C3` 强制 `N/A`**。`NOT-TAUGHT` 不扣 `C2/C3/C5/C6`；无观测证据标 `N/A`。
+- **`C3` 分轨门槛**：含有效评估的 **`full_solution`** 或 **`formal_proof`**（按每个小问实际要求，见 analysis_methodology.md）即须评 `C3`；全课仅 `short_answer`（含 Lightbulb）时 **`C3` 强制 `N/A`**。`NOT-TAUGHT` 不扣 `C2/C3/C5/C6`；无观测证据标 `N/A`。
 
 |维|名称与核心指标|2.0|3.0|4.0|5.0|
 |---|---|---|---|---|---|
@@ -273,13 +275,13 @@ metadata:
 |`4.0–4.5`|积极主动：陌生题立画图/试特值破冰，卡壳呈定位型求助，讲授期主动追问关键步或边界，乐啃压轴铺垫问|
 |`5.0`|高度能动：全课持续主导思考，主动挑战假设、提替代解法/反例或举一反三，卡壳能独立切换思路并高效发问|
 
-<!-- MLA-v1.4 EOF competency_rubric.md -->
+<!-- MLA-v1.4.1 EOF competency_rubric.md -->
 
 ---
 
 <!-- MODULE 6/8: evidence_standards.md -->
 
-# 证据分级与置信度标准（`MLA-v1.4`）
+# 证据分级与置信度标准（`MLA-v1.4.1`）
 
 全局原则见 `SKILL.md` 第四节，音画与窗口特性见 `math_classroom_ingest.md`。
 
@@ -290,17 +292,17 @@ metadata:
 - **交叉核验与 `Base-Zone Leakage`**：孤立笔误自纠或 `H1(CALC-RESCUE)` 标 `Slip`（偶发失误），同类错 `>=2` 次或暴露错概念才判系统缺陷；若同一课**保分带（`D<=4.0`）跨题累计 `>=2` 处实发失误**（不同题的 `E-CALC`/`E-READ`/`E-ENCODE`/`LF-DOMAIN`），标 **`Base-Zone Leakage`**（`summary.base_zone_leakage: true`）。严禁将高师主导、锁屏或纸面静思臆测为低主动性/人格态度问题；全文零内部矛盾。
 - **作业 Anti-Cheese 校验**：全部作业题须独立求解、可算部分 Python 验算（抽样不代证明），并核查无绕开目标考点的意外暴力/特值秒杀捷径（非刻意多解则改参或换题）。
 
-<!-- MLA-v1.4 EOF evidence_standards.md -->
+<!-- MLA-v1.4.1 EOF evidence_standards.md -->
 
 ---
 
 <!-- MODULE 7/8: analysis_methodology.md -->
 
-# 逐题诊断、作答格式与错误分类标准（`MLA-v1.4`）
+# 逐题诊断、作答格式与错误分类标准（`MLA-v1.4.1`）
 
 ## 1. 独立核验、作答格式与耗时原则
 - **独立求解与词表**：逐小问核验答案、定义域、边界、充要性与最优思路，客观指出题面/板书瑕疵（不归咎学生）；做反工具中心核验，区分 `NOT-TAUGHT` 与 `REASONING-GAP`。每问按 `topic_taxonomy.md` 精确标 `domain/main_topic/aux_topics`，细点留 `kps`。
-- **作答格式（`response_format`）**：`short_answer`（Gauss/Pascal/Cayley/Fermat/AMC/AIME/**Euclid Lightbulb**/CIMC & CSMC A）｜`full_solution`（**Euclid Q4–Q8**、CIMC/CSMC B、COMC B、高中/大学解答题）｜`formal_proof`（**Euclid Q9–Q10**、COMC C、CMO、大学证明题）。
+- **作答格式（`response_format`）逐小问确定**：优先课堂明确的训练要求；真题默认核该小问原卷官方标识（如 Euclid Lightbulb → `short_answer`，Full Solution → `full_solution`）；题意明确要求证明普遍命题时为 `formal_proof`，不是所有求值/计数/求解全解题都属证明。禁止仅凭题号或大题编号定格式。Gauss/Pascal/Cayley/Fermat/AMC/AIME、CIMC/CSMC A 常为短答；CIMC/CSMC B、COMC B 常为全解；COMC C/CMO 和大学题依题意。缺明确要求时保守按短答，不臆造书写门槛；若真实课上明确要求完整解答/证明则注明依据。
 - **原始耗时与防虚假精度**：用原始 `HH:MM:SS`，有锚点时 `end - start == duration_sec == sum(phase_sec)`。不可可靠拆分时并入主阶段（或 `instruction`）；`ten_x_sec` 属包含项，不重复相加。
 
 ## 2. 思路来源、模仿风险与六分诊断
@@ -315,15 +317,15 @@ metadata:
   - `Major`：答案碰巧对但漏检非平凡条件或实质断层（对数未验域、枚举代证、`LF-SUFF`、除可能零含参）→ 扣 `Q` 至 `7–8`，入高风险 `LF-*`。
   - `Minor`：非关键瑕疵、题干隐含条件未重申（`distinct` 未写 $d\neq 0$）或短答偏乱 → 短答扣 `0–1`，禁排 `Critical/Major` 前。
   - `Optional`：实数域或题干前提显然成立（$1+x^2\neq 0$、正数未写 $a\neq 0$）→ **零扣分、不入风险榜、不写 JSON**。
-  - **分格式校准**：`short_answer`（含 Lightbulb）只看精确结果，跳步零扣分；**`full_solution`**（Euclid Q4–Q8、CIMC/CSMC B、COMC B）中省略关键求解步、“Determine all…”未证无他解（`LF-SUFF`）、小数替精确最简值（`E-ENCODE`）、无依据断言关键性质（`LF-RIGOR`）均按 **`Major`** 计；`formal_proof` 对 `LF-QUANT`/`LF-SUFF`/`LF-CASE`/`LF-RIGOR` 严格按 `Major`/`Critical` 计。
+  - **分格式校准**：`short_answer`（含 Lightbulb）只看精确结果，跳步/未写充分性论证零扣分；只记真实实错或独立证据显示的理解缺口，不因短答未写完整过程虚构 Major；**`full_solution`**（按该小问实际要求）中省略关键求解步、“Determine all…”未证无他解（`LF-SUFF`）、小数替精确最简值（`E-ENCODE`）、无依据断言关键性质（`LF-RIGOR`）均按 **`Major`** 计；`formal_proof` 对 `LF-QUANT`/`LF-SUFF`/`LF-CASE`/`LF-RIGOR` 严格按 `Major`/`Critical` 计。
 
-<!-- MLA-v1.4 EOF analysis_methodology.md -->
+<!-- MLA-v1.4.1 EOF analysis_methodology.md -->
 
 ---
 
 <!-- MODULE 8/8: report_template.md -->
 
-# 报告模板、JSON Schema、自适应作业与交付（`MLA-v1.4`）
+# 报告模板、JSON Schema、自适应作业与交付（`MLA-v1.4.1`）
 
 ## 1. 统一交付与 Google Drive 归档
 
@@ -347,7 +349,7 @@ metadata:
 
 |字段|内容|字段|内容|
 |---|---|---|---|
-|**学生/日期**|<学生姓名>｜YYYY-MM-DD（多节补 HH:MM/#2）|**评分版本**|`MLA-v1.4`｜赛道：`<赛道>`|
+|**学生/日期**|<学生姓名>｜YYYY-MM-DD（多节补 HH:MM/#2）|**评分版本**|`MLA-v1.4.1`｜赛道：`<赛道>`|
 |**原始时长**|HH:MM:SS（压缩 HH:MM:SS / N 段）|**主域/主Topic**|`<domain>/<main_topic>`（<主题>）|
 |**有效评估**|有效 `N` 问（`D_min–D_max`, 均 `D_avg`, 均分 `P_avg/10`）｜另 `M` 讲授/`K` 未学或作业|**发言比**|师 XX%/生 XX%（来源；缺标 `N/A`）|
 |**完整度/置信度**|数据 `H/M/L`｜评估 `H/M/L`（注受限项）|**主动性观察**|`X.X/5`（`Conf: H/M/L`；窗口充分/受限）|
@@ -357,7 +359,7 @@ metadata:
 
 |单元|标准 Topic / 考点|格式/状态|诊断|`D(瓶颈)`|`P`|提示|`U`|耗时|简评|
 |---|---|---|---|---|---|---|---|---|---|
-|Q2a|`ALG/方程与方程组`｜含参二次|全解/`COMPLETED`|`REASONING-GAP`|`D4.5(L+S)`|`8/10`|`H1×1(E+)`|`U3(H)`|`09:20`|漏 $k=0$，轻推自悟|
+|Q2a|`ALG/方程与方程组`｜含参二次|全解/`COMPLETED`|`REASONING-GAP`|`D4.5(L+S)`|`9/10`|`H1×1(E+)`|`U3(H)`|`09:20`|初答漏 $k=0$，轻推后自行补全|
 
 *(非题目环节单行注起止时长，无则省。)*
 
@@ -369,16 +371,16 @@ metadata:
 - **原始时间**：`[HH:MM:SS–HH:MM:SS]` 共 `MM:SS`（可观测时注含 10x、学生 `awayfocus` 时段/时长或粗分阶段）
 - **正解思路**：答案 `<结果>`。<1 句核心解法与边界>
 - **学生过程**：`[来源: <标签>; cued:<是/否>]` <紧凑过程、转折与主动性微观察>
-- **错漏证据**：错 `<无/E-xxx(Crit/Maj/Min, Slip或系统)>`｜漏 `<无/LF-xxx(Maj/Min)>`｜证 `[HH:MM:SS]` <短证据>
-- **评分理解**：`<独立度>`｜提示 `最高 Hx(含CALC-RESCUE/CRUX) / N次(明细与效果；直跳注未测H1–H3)`｜`Ux(Conf)`（<依据>）｜`P/10`（截停标暂定；未学标 `N/A(未学前置，尝试参考 X/10)`）
+- **错漏证据**：初答/过程错 `<无/E-xxx(Crit/Maj/Min, Slip或系统, 已修正/未修正)>`｜终答漏 `<无/LF-xxx(Maj/Min)>`｜证 `[HH:MM:SS]` <短证据>
+- **评分理解**：`<独立度>`｜提示 `最高 Hx(含CALC-RESCUE/CRUX) / N次(明细与效果；直跳注未测H1–H3)`｜`Ux(Conf)`（<依据>）｜终答 `Q/10 → P/10`（截停标暂定；未学标 `N/A(未学前置，尝试参考 X/10)`）
 
 ## 三、知识与能力观察画像
 ### 3.1 知识点掌握表
 |知识点（标准 Topic / KP）|单元|`M`|`U`|`Conf`|模仿风险|降频|缺口|
 |---|---|---|---|---|---|---|---|
-|`ALG/方程与方程组`｜含参二次|Q2a|`M2`|`U3`|`H`|否|否|`LF-CASE(Maj)`|
+|`ALG/方程与方程组`｜含参二次|Q2a|`M2`|`U3`|`H`|否|否|初答 `E-LOGIC(Crit)` 已修正|
 
-### 3.2 本课八维观察表现（`MLA-v1.4`｜仅本课观察，非长期绝对能力；按 `C1–C8` 列齐）
+### 3.2 本课八维观察表现（`MLA-v1.4.1`｜仅本课观察，非长期绝对能力；按 `C1–C8` 列齐）
 |维度|观察分|`D_ver`|`Conf`|领域与证据索引（引单元号与上限）|
 |---|---|---|---|---|
 |**C1 概念理解与知识掌握**|`3.5/5`|`D4.5`|`H`|ALG 稳（Q2a）|
@@ -401,16 +403,17 @@ metadata:
 - **观测受限项**：<锁屏/纸面、交互受限原因、静音/断线、异常 `awayfocus`、截停/作业、未涉模块>
 ````
 
-## 3. 标准化 JSON Schema（`课堂数据.json`｜`MLA-v1.4` 增量兼容 `MLA-v1.3`，无 `next_lesson_actions`）
+## 3. 标准化 JSON Schema（`课堂数据.json`｜`MLA-v1.4.1` 增量兼容 `MLA-v1.3`，无 `next_lesson_actions`）
 
-合法 UTF-8 JSON，数值与报告 100% 一致；100% 保留 `MLA-v1.3` 既有键名与枚举，历史 JSON 无需重写：
+合法 UTF-8 JSON，数值与报告 100% 一致；保留 `MLA-v1.3`/`MLA-v1.4` 既有键名、枚举，`schema_version` 仍为 MLA-v1.4。新增 `rubric_version`、`quality_q`、`errors[].resolved`；旧 JSON 缺新键仍有效，不重写。跨版评分比较按实际评分版本区分：
 
 ```json
 {
   "schema_version":"MLA-v1.4",
+  "rubric_version":"MLA-v1.4.1",
   "lesson":{"student_name":"Evan","lesson_date":"2026-10-18","session_suffix":null,"track":"EUCLID_TOP25","domain":"ALG","main_topic":"方程与方程组","aux_topics":["多项式与根"],"raw_duration_sec":3520,"compressed_duration_sec":2772,"video_parts":1,"topics":["含参方程"],"domains_tested":["ALG"],"teacher_talk_ratio":0.624,"student_talk_ratio":0.376,"talk_ratio_source":"timemap","data_integrity":"H","assessment_confidence":"H","student_writing_visible":true},
-  "summary":{"total_items":1,"evaluated_items":1,"worked_examples":0,"not_taught_items":0,"homework_or_unobserved_items":0,"difficulty_min":4.5,"difficulty_max":4.5,"evaluated_difficulty_avg":4.5,"evaluated_score_avg":8.0,"comfort_zone":[4.0,4.5],"stretch_zone":[5.0,5.5],"defer_zone_min":6.5,"base_zone_leakage":false},
-  "items":[{"item_id":"Q2a","parent_id":"Q2","title":"含参方程","role":"assessment","completion_status":"COMPLETED","diagnostic_status":"REASONING-GAP","domain":"ALG","main_topic":"方程与方程组","aux_topics":["多项式与根"],"kps":["ALG/含参方程"],"response_format":"full_solution","difficulty":4.5,"difficulty_bottleneck":["L","S"],"benchmark":"Euclid Q6","start_time":"00:10:15","end_time":"00:19:35","duration_sec":560,"phase_sec":{"read":50,"plan":130,"execute":280,"verify":100,"instruction":0},"ten_x_sec":55,"score_p":8,"provisional":false,"attempt_p_ref":null,"include_in_ability_calc":true,"max_hint":"H1","hint_qualifier":null,"crux_hint_given":false,"hint_counts":{"H1":1,"H2":0,"H3":0,"H4":0,"H5":0},"hint_ladder_unprobed":false,"hint_effectiveness":"E+","understanding_u":"U3","understanding_conf":"H","cued_mimicry":false,"idea_source":["自主识别(Cold)","轻推触发(H1)"],"errors":[{"code":"E-LOGIC","severity":"Critical","slip":false}],"latent_flaws":[{"code":"LF-CASE","severity":"Major"}]}],
+  "summary":{"total_items":1,"evaluated_items":1,"worked_examples":0,"not_taught_items":0,"homework_or_unobserved_items":0,"difficulty_min":4.5,"difficulty_max":4.5,"evaluated_difficulty_avg":4.5,"evaluated_score_avg":9.0,"comfort_zone":[4.0,4.5],"stretch_zone":[5.0,5.5],"defer_zone_min":6.5,"base_zone_leakage":false},
+  "items":[{"item_id":"Q2a","parent_id":"Q2","title":"含参方程","role":"assessment","completion_status":"COMPLETED","diagnostic_status":"REASONING-GAP","domain":"ALG","main_topic":"方程与方程组","aux_topics":["多项式与根"],"kps":["ALG/含参方程"],"response_format":"full_solution","difficulty":4.5,"difficulty_bottleneck":["L","S"],"benchmark":"Euclid Q6","start_time":"00:10:15","end_time":"00:19:35","duration_sec":560,"phase_sec":{"read":50,"plan":130,"execute":280,"verify":100,"instruction":0},"ten_x_sec":55,"quality_q":10,"score_p":9,"provisional":false,"attempt_p_ref":null,"include_in_ability_calc":true,"max_hint":"H1","hint_qualifier":null,"crux_hint_given":false,"hint_counts":{"H1":1,"H2":0,"H3":0,"H4":0,"H5":0},"hint_ladder_unprobed":false,"hint_effectiveness":"E+","understanding_u":"U3","understanding_conf":"H","cued_mimicry":false,"idea_source":["自主识别(Cold)","轻推触发(H1)"],"errors":[{"code":"E-LOGIC","severity":"Critical","slip":false,"resolved":true}],"latent_flaws":[]}],
   "knowledge_points":[{"kp":"ALG/含参方程","item_ids":["Q2a"],"mastery":"M2","mastery_note":"tested","understanding":"U3","confidence":"H","reduce_drill_eligible":false}],
   "competencies":{
     "C1":{"score":3.5,"d_verified":4.5,"confidence":"H","ceiling_applied":true,"domains":["ALG"]},"C2":{"score":3.5,"d_verified":4.5,"confidence":"H","ceiling_applied":true,"domains":["ALG"]},
@@ -420,12 +423,12 @@ metadata:
   },
   "proactivity":{"score":3.5,"confidence":"H","opportunity_constrained":false,"constraint_reason":null,"cold_start_initiative":"high","inquiry_count":1,"help_seeking_style":"adaptive","extension_signals":[],"evidence":["[00:17:32] 轻推后4s自悟并阐明退化原理"]},
   "error_summary":[{"code":"E-LOGIC","severity":"Critical","slip":false,"item_ids":["Q2a"]}],
-  "latent_flaw_summary":[{"code":"LF-CASE","severity":"Major","item_ids":["Q2a"]}],
+  "latent_flaw_summary":[],
   "adaptive_homework":[{"homework_id":"HW1","source_item_ids":["Q2a"],"domain":"ALG","main_topic":"方程与方程组","aux_topics":["不等式与最值"],"target_kps":["ALG/含参方程"],"target_step":"首项退化分类与完整解答","difficulty":4.5,"purpose":"mastery_verification","design_role":"diagnostic_contrast","response_format":"full_solution","source_type":"original","source_reference":null,"source_url":null,"bank_question_id":null,"estimated_minutes":10,"anti_cheese_checked":true,"verification_status":"verified"}]
 }
 ```
 
-**枚举与不变式**：`track`=`G7_10_CONTEST|HS_UNI_FOUNDATION|EUCLID_TOP25|EUCLID_HONOUR_ROLL|HIGH_OLYMPIAD`；`domain`=`ALG|GEO|NT|COMB`（`main_topic`/`aux_topics` 逐字对齐 `topic_taxonomy.md` 且 `main_topic` 归属 `domain`）；`response_format`=`short_answer|full_solution|formal_proof`；`hint_qualifier`=`null|CALC-RESCUE|CRUX`；`role`=`assessment|worked_example|assessment_to_instruction|variant_check`；`completion_status`=`COMPLETED|TEACHER-STOP|TIME-LIMIT|HOMEWORK|NOT-OBSERVED`；`diagnostic_status`=`MASTERED|SLIP-ONLY|NOT-TAUGHT|KNOWLEDGE-GAP|APPLICATION-GAP|REASONING-GAP|NOT-APPLICABLE`；`mastery_note`=`tested|not_taught|unverified_lecture`；`errors[].severity`=`Critical|Major|Minor`；`latent_flaws[].severity`=`Major|Minor`（`Optional` 不写）；`competencies.Cx.score` 为数或 `null`；`proactivity.cold_start_initiative`=`high|moderate|low|unobserved`，`help_seeking_style`=`adaptive|passive|mostly_independent|unobserved`，`score` 豁免 `D_verified` 封顶；缺发言比时两 ratio 为 `null`；`sum(phase_sec)==duration_sec`；`adaptive_homework[]`：`purpose`=`foundation|consolidation|mastery_verification|transfer`，`design_role`=`diagnostic_contrast|variation_chain|full_solution_core|interleaved_mixed|listki_stretch`，`source_type`=`original|official|external|adapted`，`verification_status`=`verified`，`anti_cheese_checked`=`true`，非原创必填已核实 `source_reference`/`source_url`（原创 `null`），`homework_id` 唯一对 PDF 题号，`source_item_ids` 引真实 `item_id`，无作业 `[]`。
+**枚举与不变式**：`track`=`G7_10_CONTEST|HS_UNI_FOUNDATION|EUCLID_TOP25|EUCLID_HONOUR_ROLL|HIGH_OLYMPIAD`；`domain`=`ALG|GEO|NT|COMB`（`main_topic`/`aux_topics` 逐字对齐 `topic_taxonomy.md` 且 `main_topic` 归属 `domain`）；`response_format`=`short_answer|full_solution|formal_proof`；`hint_qualifier`=`null|CALC-RESCUE|CRUX`；`role`=`assessment|worked_example|assessment_to_instruction|variant_check`；`completion_status`=`COMPLETED|TEACHER-STOP|TIME-LIMIT|HOMEWORK|NOT-OBSERVED`；`diagnostic_status`=`MASTERED|SLIP-ONLY|NOT-TAUGHT|KNOWLEDGE-GAP|APPLICATION-GAP|REASONING-GAP|NOT-APPLICABLE`；`mastery_note`=`tested|not_taught|unverified_lecture`；`quality_q`（终答 Q）为整数0–10，P 为 null 时 Q 为 null；`errors[].resolved` 为 boolean（实证修正才为 true；历史缺字段不推定）；`errors[].severity`=`Critical|Major|Minor`；`latent_flaws[].severity`=`Major|Minor`（`Optional` 不写）；`competencies.Cx.score` 为数或 `null`；`proactivity.cold_start_initiative`=`high|moderate|low|unobserved`，`help_seeking_style`=`adaptive|passive|mostly_independent|unobserved`，`score` 豁免 `D_verified` 封顶；缺发言比时两 ratio 为 `null`；`sum(phase_sec)==duration_sec`；`adaptive_homework[]`：`purpose`=`foundation|consolidation|mastery_verification|transfer`，`design_role`=`diagnostic_contrast|variation_chain|full_solution_core|interleaved_mixed|listki_stretch`，`source_type`=`original|official|external|adapted`，`verification_status`=`verified`，`anti_cheese_checked`=`true`，非原创必填已核实 `source_reference`/`source_url`（原创 `null`），`homework_id` 唯一对 PDF 题号，`source_item_ids` 引真实 `item_id`，无作业 `[]`。
 
 ## 4. 自适应作业生成规范（四段式认知结构 + 词表双通道查库）
 
@@ -461,12 +464,12 @@ metadata:
 ## 5. 输出前核心自检（4 项质检门）
 
 1. **数学正确性**：可判各问与全部作业独立验算（答案/边界/充要/图形 + Python + Anti-Cheese）；出处核实无伪造。
-2. **评分与边界一致性**：分问独立；`NOT-TAUGHT`/`TEACHER-STOP`/`Optional`/`未测 H1–H3`/`CALC-RESCUE`/`CRUX`/`cued_mimicry` 隔离、`U1`/`U3`/`U4`、`D_verified` 封顶、`C3` 分轨准入、`Proactivity` 豁免封顶且 `opportunity_constrained` 与置信一致；零教师评价、零下节课计划、零人格标签。
-3. **数据与词表完整性**：原始 `HH:MM:SS` 与算术闭环一致；JSON 合法且 `MLA-v1.4` 字段/枚举/数值与报告 100% 同步；全题 `domain`/`main_topic`/`aux_topics` 逐字匹配 `topic_taxonomy.md`；每错仅在逐题详述一次。
+2. **评分与边界一致性**：分问独立；`NOT-TAUGHT`/`TEACHER-STOP`/`Optional`/`未测 H1–H3`/`CALC-RESCUE`/`CRUX`/`cued_mimicry` 隔离、`U1`/`U3`/`U4`、`D_verified` 封顶、逐问实际格式、`C3` 分轨准入、H 实给与 Q/P/初错修正一致、`Proactivity` 豁免封顶且 `opportunity_constrained` 与置信一致；零教师评价、零下节课计划、零人格标签。
+3. **数据与词表完整性**：原始 `HH:MM:SS` 与算术闭环一致；JSON 合法且 `MLA-v1.4.1` 字段/枚举/数值与报告 100% 同步；全题 `domain`/`main_topic`/`aux_topics` 逐字匹配 `topic_taxonomy.md`；每错仅在逐题详述一次。
 4. **文件交付**：前三项通过后核文件名、分页、题号与学生卷零泄密；预检通过才上传，回读核对路径、MIME（`.md` 为 `text/plain`）、类型、大小与内容。失败先修复检，仍受阻仅按 §1 降级。
 
 交付摘要末尾四行依序写 PASS/FAIL 和实数：数学（已验/可判、待核数、作业已验/应验），评分（有效问数、违规数），数据（JSON 解析、时间或词表/数值冲突数），文件（回查通过/应交、缺项）。未执行记 FAIL，零作业注明不适用。四项全过才算完成。
 
-<!-- MLA-v1.4 EOF report_template.md -->
+<!-- MLA-v1.4.1 EOF report_template.md -->
 
-<!-- MLA-v1.4 EOF -->
+<!-- MLA-v1.4.1 EOF -->
