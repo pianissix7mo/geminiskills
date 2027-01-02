@@ -1,6 +1,6 @@
 {
   "schema_version": "MLA-v1.4",
-  "rubric_version": "MLA-v1.4.1",
+  "rubric_version": "MLA-v1.4.2",
   "lesson": {
     "student_name": "Evan",
     "lesson_date": "2026-10-18",
@@ -177,7 +177,8 @@
           "code": "E-LOGIC",
           "severity": "Critical",
           "slip": false,
-          "resolved": true
+          "resolved": true,
+          "resolution_hint": "H1"
         }
       ],
       "latent_flaws": [],
@@ -365,7 +366,8 @@
           "code": "E-STRAT",
           "severity": "Major",
           "slip": false,
-          "resolved": false
+          "resolved": false,
+          "resolution_hint": null
         }
       ],
       "latent_flaws": [
@@ -499,12 +501,18 @@
   "competencies": {
     "C1": {
       "score": 3.5,
-      "d_verified": 6,
+      "d_verified": 5.5,
       "confidence": "H",
       "ceiling_applied": false,
       "domains": [
         "ALG",
         "NT"
+      ],
+      "d_verified_evidence": [
+        {
+          "item_id": "Q3",
+          "observation": "独立用复合恒等式确定两系数"
+        }
       ]
     },
     "C2": {
@@ -515,16 +523,28 @@
       "domains": [
         "ALG",
         "NT"
+      ],
+      "d_verified_evidence": [
+        {
+          "item_id": "Q3",
+          "observation": "自主代特值转为方程"
+        }
       ]
     },
     "C3": {
       "score": 2.5,
-      "d_verified": 6,
+      "d_verified": 4.5,
       "confidence": "H",
       "ceiling_applied": false,
       "domains": [
         "ALG",
         "NT"
+      ],
+      "d_verified_evidence": [
+        {
+          "item_id": "Q2b",
+          "observation": "独立写出两种情况并闭环"
+        }
       ]
     },
     "C4": {
@@ -534,16 +554,28 @@
       "ceiling_applied": true,
       "domains": [
         "ALG"
+      ],
+      "d_verified_evidence": [
+        {
+          "item_id": "Q3",
+          "observation": "独立代入消元得精确值"
+        }
       ]
     },
     "C5": {
       "score": 3,
-      "d_verified": 6,
+      "d_verified": 4.5,
       "confidence": "M",
       "ceiling_applied": false,
       "domains": [
         "ALG",
         "NT"
+      ],
+      "d_verified_evidence": [
+        {
+          "item_id": "Q2b",
+          "observation": "四分钟推进完整核心分类"
+        }
       ]
     },
     "C6": {
@@ -554,26 +586,44 @@
       "domains": [
         "ALG",
         "NT"
+      ],
+      "d_verified_evidence": [
+        {
+          "item_id": "Q3",
+          "observation": "H0 独立求得正确精确值"
+        }
       ]
     },
     "C7": {
       "score": 2.5,
-      "d_verified": 6,
+      "d_verified": 4.5,
       "confidence": "H",
       "ceiling_applied": false,
       "domains": [
         "ALG",
         "NT"
+      ],
+      "d_verified_evidence": [
+        {
+          "item_id": "Q2b",
+          "observation": "主动先查首项退化条件"
+        }
       ]
     },
     "C8": {
       "score": 3,
-      "d_verified": 6,
+      "d_verified": 4.5,
       "confidence": "M",
       "ceiling_applied": false,
       "domains": [
         "ALG",
         "NT"
+      ],
+      "d_verified_evidence": [
+        {
+          "item_id": "Q2b",
+          "observation": "独立写两类及清晰判别条件"
+        }
       ]
     }
   },

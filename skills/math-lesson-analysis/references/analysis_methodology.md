@@ -1,4 +1,4 @@
-# 逐题诊断、作答格式与错误分类标准（`MLA-v1.4.1`）
+# 逐题诊断、作答格式与错误分类标准（`MLA-v1.4.2`）
 
 ## 1. 独立核验、作答格式与耗时原则
 - **独立求解与词表**：逐小问核验答案、定义域、边界、充要性与最优思路，客观指出题面/板书瑕疵（不归咎学生）；做反工具中心核验，区分 `NOT-TAUGHT` 与 `REASONING-GAP`。每问按 `topic_taxonomy.md` 精确标 `domain/main_topic/aux_topics`，细点留 `kps`。
@@ -19,4 +19,4 @@
   - `Optional`：实数域或题干前提显然成立（$1+x^2\neq 0$、正数未写 $a\neq 0$）→ **零扣分、不入风险榜、不写 JSON**。
   - **分格式校准**：`short_answer`（含 Lightbulb）只看精确结果，跳步/未写充分性论证零扣分；只记真实实错或独立证据显示的理解缺口，不因短答未写完整过程虚构 Major；**`full_solution`**（按该小问实际要求）中省略关键求解步、“Determine all…”未证无他解（`LF-SUFF`）、小数替精确最简值（`E-ENCODE`）、无依据断言关键性质（`LF-RIGOR`）均按 **`Major`** 计；`formal_proof` 对 `LF-QUANT`/`LF-SUFF`/`LF-CASE`/`LF-RIGOR` 严格按 `Major`/`Critical` 计。
 
-<!-- MLA-v1.4.1 EOF analysis_methodology.md -->
+<!-- MLA-v1.4.2 EOF analysis_methodology.md -->

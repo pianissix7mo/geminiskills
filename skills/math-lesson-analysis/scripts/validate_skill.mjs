@@ -1,15 +1,15 @@
 #!/usr/bin/env node
 /**
- * Automated validation suite for skills/math-lesson-analysis (MLA-v1.4.1).
+ * Automated validation suite for skills/math-lesson-analysis (MLA-v1.4.2).
  * Checks:
  *  1. BUNDLE.md, Gemini export SKILL.md, legacy BUNDLE & ZIP synchronization + 28,000-36,000 char budget
  *  2. SKILL.md frontmatter, RUBRIC_VERSION consistency & exclusion of removed features
  *  3. GitHub Raw URL manifest integrity, pinned SHA & 8 complete modules
- *  4. Canonical MLA-v1.4.1 scoring, 4-domain/50-topic MathQA taxonomy, 18 difficulty anchors & 4-stage homework coverage
+ *  4. Canonical MLA-v1.4.2 scoring, 4-domain/50-topic MathQA taxonomy, 18 difficulty anchors & 4-stage homework coverage
  *  5. math-classroom technical compatibility (cross-checked against local repo if present)
  *  6. Sample report schema compliance (incl. Proactivity 3.3), concise length & no teacher-eval/next-lesson plan
- *  7. JSON MLA-v1.3 backward-compatible + MLA-v1.4.1 additive schema (template & sample_data.json), 50-topic check, enums, time closure & ceilings
- *  8. Scoring examples calibration coverage (13 cases) & privacy/PII hygiene
+ *  7. JSON MLA-v1.3 backward-compatible + MLA-v1.4.2 additive schema (template & sample_data.json), 50-topic check, enums, time closure & ceilings
+ *  8. Scoring examples calibration coverage (17 cases) & privacy/PII hygiene
  */
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -96,6 +96,76 @@ function assertTaxonomy(domain, mainTopic, auxTopics, ctx) {
   }
 }
 
+// Lesson rollups are distinct from exercise tags.
+function validateLessonTaxonomy(lesson, items, label) {
+  assert.ok(lesson.domain === 'MIXED' || DOMAIN_TOPIC_SETS[lesson.domain], label+': invalid lesson.domain');
+  assert.ok(Array.isArray(lesson.aux_topics) && lesson.aux_topics.every(t => ALL_TOPICS.has(t)), label+': invalid lesson aux_topics');
+  const actualDomains = new Set(items.map(i => i.domain));
+  if (lesson.domain === 'MIXED') {
+    assert.equal(lesson.main_topic, null, label+': mixed lesson must not invent a primary topic');
+    assert.ok(actualDomains.size >= 2, label+': MIXED requires more than one actual item domain');
+  } else {
+    assert.ok(actualDomains.has(lesson.domain), label+': lesson dominant domain not represented');
+    if (lesson.main_topic !== null) assert.ok(DOMAIN_TOPIC_SETS[lesson.domain].has(lesson.main_topic), label+': invalid lesson.main_topic');
+  }
+  assert.ok(Array.isArray(lesson.domains_tested), label+': domains_tested array required');
+  const tested = [...new Set(items.filter(i => i.include_in_ability_calc && i.diagnostic_status !== 'NOT-TAUGHT').map(i => i.domain))].sort();
+  assert.deepEqual([...lesson.domains_tested].sort(), tested, label+': domains_tested differs from actual evaluated items');
+}
+function validateHomeworkSource(hw, bankIds, label) {
+  const {source_type:type, source_reference:ref, source_url:url, bank_question_id:id} = hw;
+  if (type === 'original') {
+    assert.equal(ref,null,label+': original source_reference must be null');
+    assert.equal(url,null,label+': original source_url must be null');
+    assert.equal(id,null,label+': original bank_question_id must be null');
+    return;
+  }
+  assert.ok(typeof ref === 'string' && ref.trim(),label+': actual source_reference required');
+  assert.ok(url === null || (typeof url === 'string' && /^https?:\/\/[^\s]+$/i.test(url)),label+': source_url must be actual HTTP(S) URL or null');
+  if (type === 'official') assert.ok(url !== null,label+': official source requires verified URL');
+  const denotesBank = /MathQA|\bQB\d+\b/i.test(ref);
+  if (denotesBank || id !== null) {
+    assert.ok(['external','adapted'].includes(type),label+': bank source type invalid');
+    assert.ok(typeof id === 'string' && /^QB[0-9]+$/.test(id) && !bankIds.has(id),label+': missing, invalid or duplicate bank ID');
+    assert.ok(ref.includes(id),label+': bank reference must contain exact ID');
+    bankIds.add(id);
+  }
+}
+function validateVerifiedEvidence(dim, obj, items, label) {
+  assert.ok(Array.isArray(obj.d_verified_evidence),label+': missing dimension evidence array');
+  if (obj.d_verified === null) {
+    assert.equal(obj.score,null,label+': score must be null without verified achievement');
+    assert.equal(obj.d_verified_evidence.length,0,label+': unexpected evidence without D_verified');
+    return;
+  }
+  assert.ok(Number.isFinite(obj.d_verified) && obj.d_verified >= 1 && obj.d_verified <= 10,label+': invalid D_verified');
+  assert.ok(obj.d_verified_evidence.length > 0,label+': non-null D_verified needs evidence');
+  for (const ev of obj.d_verified_evidence) {
+    const it=items.find(i=>i.item_id===ev.item_id);
+    assert.ok(it && it.include_in_ability_calc && it.diagnostic_status !== 'NOT-TAUGHT' && !['HOMEWORK','NOT-OBSERVED'].includes(it.completion_status),label+': invalid evidence item');
+    assert.equal(it.difficulty,obj.d_verified,label+': evidence does not verify this difficulty');
+    assert.ok(typeof ev.observation === 'string' && ev.observation.trim(),label+': direct dimension-specific evidence required');
+    assert.ok(Number.isFinite(it.score_p) && it.score_p >= (['C4','C8'].includes(dim) ? 5 : 7),label+': insufficient achievement to raise verified difficulty');
+    if (dim === 'C2' || dim === 'C6') {
+      assert.ok(!it.crux_hint_given && !['H4','H5'].includes(it.max_hint) && !it.cued_mimicry,label+': crux/high-hint/cued item cannot raise this dimension');
+    }
+    if (dim === 'C3') assert.ok(['full_solution','formal_proof'].includes(it.response_format),label+': short answer cannot verify C3');
+  }
+}
+function baseZoneLeakage(items) {
+  const codes = new Set(['E-CALC','E-READ','E-ENCODE']);
+  const affected = new Set(items.filter(i=>i.include_in_ability_calc && i.difficulty <= 4 &&
+    i.diagnostic_status !== 'NOT-TAUGHT' &&
+    (i.errors.some(e=>codes.has(e.code) && !(e.resolved === true && e.resolution_hint === 'H0')) ||
+     i.latent_flaws.some(f=>f.code==='LF-DOMAIN'))).map(i=>i.item_id));
+  return affected.size >= 2;
+}
+function verifyInitialErrorSummary(items, summary, label) {
+  for (const i of items) for (const e of i.errors) {
+    assert.ok(summary.some(s=>s.code===e.code && s.severity===e.severity && s.slip===e.slip && s.item_ids.includes(i.item_id)),label+': initial error missing from summary (even when corrected)');
+  }
+}
+
 const VALID_ENUMS = {
   track: new Set(['G7_10_CONTEST', 'HS_UNI_FOUNDATION', 'EUCLID_TOP25', 'EUCLID_HONOUR_ROLL', 'HIGH_OLYMPIAD']),
   domain: new Set(['ALG', 'GEO', 'NT', 'COMB']),
@@ -146,7 +216,7 @@ const REQUIRED_KP_KEYS = [
   'kp', 'item_ids', 'mastery', 'mastery_note', 'understanding', 'confidence', 'reduce_drill_eligible',
 ];
 
-const REQUIRED_COMP_KEYS = ['score', 'd_verified', 'confidence', 'ceiling_applied', 'domains'];
+const REQUIRED_COMP_KEYS = ['score', 'd_verified', 'confidence', 'ceiling_applied', 'domains', 'd_verified_evidence'];
 
 const REQUIRED_PROACTIVITY_KEYS = [
   'score', 'confidence', 'opportunity_constrained', 'constraint_reason',
@@ -156,7 +226,7 @@ const REQUIRED_PROACTIVITY_KEYS = [
 const REQUIRED_HW_KEYS = [
   'homework_id', 'source_item_ids', 'domain', 'main_topic', 'aux_topics',
   'target_kps', 'target_step', 'difficulty', 'purpose', 'design_role', 'response_format',
-  'source_type', 'source_reference', 'source_url', 'anti_cheese_checked', 'verification_status',
+  'source_type', 'source_reference', 'source_url', 'bank_question_id', 'anti_cheese_checked', 'verification_status',
 ];
 
 function validateJsonPayload(data, label) {
@@ -166,7 +236,7 @@ function validateJsonPayload(data, label) {
 
   for (const k of REQUIRED_LESSON_KEYS) assert.ok(k in data.lesson, `${label}: missing lesson.${k}`);
   assert.ok(VALID_ENUMS.track.has(data.lesson.track), `${label}: invalid lesson.track ${data.lesson.track}`);
-  assertTaxonomy(data.lesson.domain, data.lesson.main_topic, data.lesson.aux_topics, `${label}: lesson`);
+  validateLessonTaxonomy(data.lesson, data.items, label);
   for (const d of data.lesson.domains_tested) {
     assert.ok(VALID_ENUMS.domain.has(d), `${label}: invalid lesson.domains_tested entry ${d}`);
   }
@@ -208,6 +278,11 @@ function validateJsonPayload(data, label) {
     }
     for (const err of item.errors) {
       assert.equal(typeof err.resolved, 'boolean', label + ': observed error resolution must be explicit');
+      assert.ok([null,'H0','H1','H2','H3','H4','H5'].includes(err.resolution_hint),label+': invalid resolution_hint');
+      if (!err.resolved) assert.equal(err.resolution_hint,null,label+': unresolved error cannot claim a repair hint');
+      if (err.resolution_hint !== null) {
+        assert.ok(err.resolved && typeof item.max_hint==='string' && Number(err.resolution_hint.slice(1)) <= Number(item.max_hint.slice(1)),label+': resolution hint exceeds actual max hint');
+      }
       assert.ok(VALID_ENUMS.error_severity.has(err.severity), `${label}: invalid error severity ${err.severity}`);
       assert.equal(typeof err.slip, 'boolean', `${label}: error.slip must be boolean`);
     }
@@ -246,6 +321,7 @@ function validateJsonPayload(data, label) {
     const obj = data.competencies[dim];
     assert.ok(obj, `${label}: missing competencies.${dim}`);
     for (const k of REQUIRED_COMP_KEYS) assert.ok(k in obj, `${label}: competencies.${dim} missing ${k}`);
+    validateVerifiedEvidence(dim,obj,data.items,label+' '+dim);
     if (obj.score !== null) {
       const cap = maxFor(obj.d_verified, strictDims.has(dim));
       assert.ok(obj.score <= cap, `${label}: ${dim} score ${obj.score} exceeds D_verified=${obj.d_verified} ceiling ${cap}`);
@@ -253,8 +329,9 @@ function validateJsonPayload(data, label) {
   }
 
   const hasC3Eligible = evaluated.some(it => it.response_format === 'full_solution' || it.response_format === 'formal_proof');
-  if (hasC3Eligible) {
-    assert.notEqual(data.competencies.C3.score, null, `${label}: C3 must be scored when evaluated items contain full_solution or formal_proof`);
+  if (!hasC3Eligible) {
+    assert.equal(data.competencies.C3.score, null, label+': short-answer only cannot score C3');
+    assert.equal(data.competencies.C3.d_verified, null, label+': short-answer only cannot verify C3');
   }
 
   assert.ok(data.proactivity && typeof data.proactivity === 'object', `${label}: missing proactivity block`);
@@ -271,16 +348,12 @@ function validateJsonPayload(data, label) {
   assert.ok(Array.isArray(data.latent_flaw_summary), `${label}: latent_flaw_summary must be array`);
   assert.ok(Array.isArray(data.adaptive_homework), `${label}: adaptive_homework must be array`);
 
+  verifyInitialErrorSummary(data.items,data.error_summary,label);
+  assert.equal(data.summary.base_zone_leakage,baseZoneLeakage(data.items),label+': Base-Zone Leakage must exclude evidence-backed H0 self-corrections');
   const hwIds = new Set();
   const bankIds = new Set();
   for (const hw of data.adaptive_homework) {
     if ('estimated_minutes' in hw) assert.ok(Number.isFinite(hw.estimated_minutes) && hw.estimated_minutes > 0);
-    const id = hw.bank_question_id;
-    if (id != null) {
-      assert.ok(typeof id === 'string' && /^QB[0-9]+$/.test(id) && !bankIds.has(id), label + ': invalid or duplicate bank ID');
-      assert.ok(['external', 'adapted'].includes(hw.source_type) && hw.source_reference?.includes(id));
-      bankIds.add(id);
-    }
     for (const k of REQUIRED_HW_KEYS) assert.ok(k in hw, `${label}: homework ${hw.homework_id} missing ${k}`);
     assertTaxonomy(hw.domain, hw.main_topic, hw.aux_topics, `${label}: homework ${hw.homework_id}`);
     assert.ok(VALID_ENUMS.hw_design_role.has(hw.design_role), `${label}: invalid hw design_role ${hw.design_role}`);
@@ -294,12 +367,7 @@ function validateJsonPayload(data, label) {
     assert.ok(VALID_ENUMS.hw_purpose.has(hw.purpose), `${label}: invalid hw purpose ${hw.purpose}`);
     assert.ok(VALID_ENUMS.hw_source_type.has(hw.source_type), `${label}: invalid hw source_type ${hw.source_type}`);
     assert.ok(VALID_ENUMS.hw_verification.has(hw.verification_status), `${label}: invalid hw verification_status ${hw.verification_status}`);
-    if (hw.source_type === 'original') {
-      assert.equal(hw.source_reference, null, `${label}: original homework must have null source_reference`);
-      assert.equal(hw.source_url, null, `${label}: original homework must have null source_url`);
-    } else {
-      assert.ok(hw.source_reference && hw.source_url, `${label}: non-original homework must include verified source_reference and source_url`);
-    }
+    validateHomeworkSource(hw,bankIds,label+' '+hw.homework_id);
   }
 }
 
@@ -331,7 +399,7 @@ runCheck('1. BUNDLE.md, Gemini export SKILL.md & ZIP exist, stay in sync, and me
   return `Export=${existingExport.length} chars (${Buffer.byteLength(existingExport, 'utf8')} B), BUNDLE=${existingBundle.length} chars, ZIP=${existingZip.length} B, sha256:${compiled.digest}`;
 });
 
-runCheck('2. SKILL.md YAML frontmatter, MLA-v1.4.1 consistency & removed-feature hygiene', () => {
+runCheck('2. SKILL.md YAML frontmatter, MLA-v1.4.2 consistency & removed-feature hygiene', () => {
   const skillMd = fs.readFileSync(path.join(skillDir, 'SKILL.md'), 'utf8');
   const fmMatch = skillMd.match(/^---\r?\n([\s\S]*?)\r?\n---/);
   assert.ok(fmMatch, 'Missing YAML frontmatter in SKILL.md');
@@ -391,6 +459,7 @@ runCheck('3. Every GitHub Raw URL in SKILL.md, BUNDLE.md, and README.md resolves
   const { content, exportContent } = compileBundle();
   for (const doc of [content, exportContent]) {
     assert.ok(doc.trimEnd().endsWith('<!-- ' + RELEASE + ' EOF -->'));
+    assert.ok(doc.includes('\u0060<!-- ' + RELEASE + ' EOF -->\u0060'), 'embedded EOF instruction must be visible as inline code');
     assert.equal(doc.split('<!-- MODULE ').length - 1, MODULE_ORDER.length);
     let offset = 0;
     MODULE_ORDER.forEach((mod, i) => {
@@ -407,7 +476,7 @@ runCheck('3. Every GitHub Raw URL in SKILL.md, BUNDLE.md, and README.md resolves
   return `${checked.size} main paths, pinned URL and ${MODULE_ORDER.length} complete modules`;
 });
 
-runCheck('4. Canonical MLA-v1.4.1 scoring, 50-topic taxonomy, 18 difficulty anchors & 4-stage homework coverage', () => {
+runCheck('4. Canonical MLA-v1.4.2 scoring, 50-topic taxonomy, 18 difficulty anchors & 4-stage homework coverage', () => {
   const exportSkill = fs.readFileSync(path.join(repoRoot, 'exports', 'math-lesson-analysis', 'SKILL.md'), 'utf8');
   for (const token of ['上传文件', 'Create document', '原始字节', 'application/vnd.google-apps.*', '.gdoc', '未归档/未核验', '首次上传起', '强制 MIME `text/plain`', '禁止 `text/markdown`', '不再重试另建']) {
     assert.ok(exportSkill.includes(token), 'Missing ordinary-file delivery guard: ' + token);
@@ -514,7 +583,7 @@ runCheck('6. Sample report schema compliance, concise length & no teacher-eval/n
   return `6 atomic items, ${stats.analyticalChineseChars} analytical Chinese chars, ~${stats.estTokens} est. tokens`;
 });
 
-runCheck('7. JSON MLA-v1.4.1 additive compatibility (template & sample_data.json), 50-topic check, enums, time closure & ceilings', () => {
+runCheck('7. JSON MLA-v1.4.2 additive compatibility (template & sample_data.json), 50-topic check, enums, time closure & ceilings', () => {
   const sampleData = JSON.parse(fs.readFileSync(path.join(skillDir, 'examples/sample_data.json'), 'utf8'));
   validateJsonPayload(sampleData, 'sample_data.json');
 
@@ -527,9 +596,9 @@ runCheck('7. JSON MLA-v1.4.1 additive compatibility (template & sample_data.json
   return `sample_data.json (${sampleData.items.length} items, ${sampleData.adaptive_homework.length} HW) & report_template.md schema 100% compatible`;
 });
 
-runCheck('8. Scoring examples calibration coverage (13 cases) & privacy/PII hygiene', () => {
+runCheck('8. Scoring examples calibration coverage (17 cases) & privacy/PII hygiene', () => {
   const scoring = fs.readFileSync(path.join(skillDir, 'examples/scoring_examples.md'), 'utf8');
-  for (let i = 1; i <= 13; i++) {
+  for (let i = 1; i <= 17; i++) {
     assert.ok(scoring.includes(`## 案例 ${i}：`), `Missing calibration case ${i}`);
   }
 
@@ -549,7 +618,7 @@ runCheck('8. Scoring examples calibration coverage (13 cases) & privacy/PII hygi
     }
   }
   walk(skillDir);
-  return '13 calibration cases present; zero media/PII artifacts';
+  return '17 calibration cases present; zero media/PII artifacts';
 });
 
 runCheck('9. Regression: per-item formats, actual hints, and corrected P', () => {
@@ -565,10 +634,61 @@ runCheck('9. Regression: per-item formats, actual hints, and corrected P', () =>
     assert.equal(it.score_p,9); assert.equal(it.errors[0].severity,'Critical');
     assert.equal(it.errors[0].resolved,true); assert.equal(it.latent_flaws.length,0);
   }
-  const bad = structuredClone(t); bad.items[0].errors[0].resolved = false;
+  const bad = structuredClone(t); bad.items[0].errors[0].resolved = false; bad.items[0].errors[0].resolution_hint = null;
   assert.throws(() => validateJsonPayload(bad,'unresolved omission'), /unresolved critical error/);
   assert.equal(t.schema_version,SCHEMA_VERSION); assert.equal(t.rubric_version,RUBRIC_VERSION);
   return 'short-answer no full-solution penalty; corrected Critical Q10→P9; reject unresolved omission at Q10; schema v1.4 retained';
+});
+
+
+runCheck('10. Regression: mixed lesson, single-domain items, tested domains', () => {
+  const data=JSON.parse(fs.readFileSync(path.join(skillDir,'examples/sample_data.json'),'utf8'));
+  data.lesson.domain='MIXED'; data.lesson.main_topic=null;
+  validateJsonPayload(data,'mixed class');
+  const wrong=structuredClone(data); wrong.lesson.main_topic='方程与方程组';
+  assert.throws(()=>validateJsonPayload(wrong,'mixed principal'),/must not invent/);
+  const fake=structuredClone(data); fake.items[0].domain='MIXED';
+  assert.throws(()=>validateJsonPayload(fake,'mixed item'),/invalid domain/);
+  const hw=structuredClone(data); hw.adaptive_homework[0].domain='MIXED';
+  assert.throws(()=>validateJsonPayload(hw,'mixed homework'),/invalid domain/);
+  const stale=structuredClone(data); stale.lesson.domains_tested=['ALG'];
+  assert.throws(()=>validateJsonPayload(stale,'stale tested domains'),/differs from actual/);
+  data.lesson.domain='ALG'; validateJsonPayload(data,'dominant domain no primary topic');
+  return 'mixed lesson valid, item/HW MIXED rejected, actual domains enforced, null topic accepted';
+});
+runCheck('11. Regression: real bank source with nullable link, official strict URL',()=>{
+  const b={source_type:'external',source_reference:'MathQA fixture QB00004',source_url:null,bank_question_id:'QB00004'};
+  validateHomeworkSource(b,new Set(),'bank no URL fixture');
+  validateHomeworkSource({...b,source_type:'adapted'},new Set(),'bank adaptation fixture');
+  assert.throws(()=>validateHomeworkSource({...b,bank_question_id:null},new Set(),'missing ID'),/bank ID/);
+  validateHomeworkSource({source_type:'adapted',source_reference:'Local worksheet p.5, exercise 2',source_url:null,bank_question_id:null},new Set(),'local adaptation fixture');
+  assert.throws(()=>validateHomeworkSource({...b,source_type:'official',bank_question_id:null,source_reference:'Official source fixture'},new Set(),'official missing URL'),/verified URL/);
+  assert.throws(()=>validateHomeworkSource({...b,source_type:'original'},new Set(),'fake original'),/original/);
+  return 'known bank/external source may omit URL; missing bank ID and missing official URL rejected';
+});
+runCheck('12. Regression: failed D6 P3 cannot verify higher capability',()=>{
+  const d=JSON.parse(fs.readFileSync(path.join(skillDir,'examples/sample_data.json'),'utf8'));
+  for (const dim of Object.keys(d.competencies)) {
+    const c={...d.competencies[dim],d_verified:6,d_verified_evidence:[{item_id:'Q4a',observation:'Only attempted D6'}]};
+    assert.throws(()=>validateVerifiedEvidence(dim,c,d.items,'failed high question'),/insufficient achievement/);
+  }
+  // Partial but directly observed high-load calculation in an independently completed segment.
+  const it={...d.items.find(i=>i.item_id==='Q3'),score_p:6};
+  const c={score:3,d_verified:5.5,d_verified_evidence:[{item_id:it.item_id,observation:'Independent long-chain correct elimination'}]};
+  validateVerifiedEvidence('C4',c,[it],'process exception');
+  assert.throws(()=>validateVerifiedEvidence('C2',c,[it],'not cross-domain'),/insufficient achievement/);
+  return 'failed D6 rejected for all eight dimensions; independent P6 C4 allowed, not C2';
+});
+runCheck('13. Regression: H0 self-corrected base errors retained but not leakage',()=>{
+  const items=['Q1','Q2'].map((id,j)=>({item_id:id,include_in_ability_calc:true,difficulty:3.5,errors:[{code:j?'E-READ':'E-CALC',severity:'Minor',slip:true,resolved:true,resolution_hint:'H0'}],latent_flaws:[]}));
+  const summary=items.map(i=>({...i.errors[0],item_ids:[i.item_id]}));
+  assert.equal(baseZoneLeakage(items),false);
+  verifyInitialErrorSummary(items,summary,'initial corrections retained');
+  assert.throws(()=>verifyInitialErrorSummary(items,[],'lost corrections'),/initial error missing/);
+  items[0].errors[0].resolution_hint='H1'; assert.equal(baseZoneLeakage(items),false);
+  items[1].errors[0].resolution_hint='H1'; assert.equal(baseZoneLeakage(items),true);
+  items[1].errors[0].resolved=false; items[1].errors[0].resolution_hint=null; assert.equal(baseZoneLeakage(items),true);
+  return 'two H0 fixes do not trigger; initial errors retained; two teacher-assisted or unresolved errors trigger';
 });
 
 console.log(`\nSummary: ${passed} passed, ${failed} failed.`);
